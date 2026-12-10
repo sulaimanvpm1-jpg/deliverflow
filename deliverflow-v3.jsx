@@ -3021,6 +3021,9 @@ function EditOrderModal({ order, onSave, onClose }) {
   const [name,       setName]       = useState(order.customer || "");
   const [addr,       setAddr]       = useState(order.address || "");
   const [phone,      setPhone]      = useState(order.phone || "");
+  const [payType,    setPayType]    = useState(order.paymentType || "Cash");
+  const [amount,     setAmount]     = useState(order.total !== undefined && order.total !== null ? String(order.total) : "");
+  const [amountErr,  setAmountErr]  = useState("");
   const [area,       setArea]       = useState("");
   const [areaSearch, setAreaSearch] = useState("");
   const [showAreaDrop, setShowAreaDrop] = useState(false);
@@ -3028,15 +3031,26 @@ function EditOrderModal({ order, onSave, onClose }) {
   const ALL_AREAS = ['Abdali','Abdulla Al-Salem','Abdullah Al-Mubarak','Abu Al Hasaniya','Abu Halifa','Adailiya','Adan','Ahmadi','Airport District','Ali As-Salim','Amghara','Andalus','Ardiya','Ardiya Industrial Area','Ashbelya','Bayan','Bnaid Al-Qar','Dasma','Dhajeej','Doha','Egaila','Fahad Al-Ahmad','Fahaheel','Faiha','Farwaniya','Fintas','Firdous','Granada (Kuwait)','Hadiya','Hawally','Hittin','Jaber Al-Ahmad','Jaber Al-Ali','Jabriya','Jahra','Jleeb Al-Shuyoukh','Kaifan','Khairan','Khaitan','Khaldiya','Kuwait City','Mahbula','Mangaf','Mansriya','Mishref','Mubarak Al-Kabeer','Naeem','Nasseem','North West Sulaibikhat','Nuzha','Qairawan','Qasr','Qurain','Qurtuba','Rabiya','Rawda','Riggae','Rumaithiya','Saad Al Abdullah','Sabah Al Salem','Sabah Al-Ahmad','Sabah Al-Nasser','Sabahiya','Sabhan','Salam','Salmiya','Salwa','Shaab','Shamiya','Sharq','Shuhada','Shuwaikh','Siddiq','Sulaibikhat','Sulaibiya','Surra','Waha','Yarmouk','Zahra'];
   const filteredAreas = ALL_AREAS.filter(function(a) { return a.toLowerCase().includes(areaSearch.toLowerCase()); });
 
+  // Payment options: all known payment types + the order's current one (if non-standard)
+  var payOptions = Object.keys(PAYMENT_CFG);
+  if (order.paymentType && payOptions.indexOf(order.paymentType) === -1) payOptions = [order.paymentType].concat(payOptions);
+
   function save() {
     if (!name.trim()) return;
+    var amtStr = String(amount).trim();
+    var amtNum = Number(amtStr);
+    if (amtStr === "" || isNaN(amtNum) || amtNum < 0) { setAmountErr("Enter a valid amount (0 or more)"); return; }
     var fullAddress = addr.trim() + (area ? ", " + area : "");
-    onSave(order.id || order.invoiceNo, {
+    var fields = {
       onlineOrderNo: oo.trim(),
       customer:      name.trim(),
       address:       fullAddress,
       phone:         phone.trim(),
-    });
+    };
+    // Only include payment/amount when actually changed, so nothing else is affected
+    if (payType && payType !== order.paymentType) fields.paymentType = payType;
+    if (amtNum !== Number(order.total)) fields.total = amtNum;
+    onSave(order.id || order.invoiceNo, fields);
     onClose();
   }
 
@@ -3069,6 +3083,28 @@ function EditOrderModal({ order, onSave, onClose }) {
             </div>
           );
         })}
+
+        {/* Payment method + amount */}
+        <div style={{ display:"flex", gap:10, marginBottom:14 }}>
+          <div style={{ flex:3 }}>
+            <label style={labelStyle}>Payment Method</label>
+            <select value={payType} onChange={function(e){ setPayType(e.target.value); }}
+              style={Object.assign({}, inputStyle, { appearance:"none", WebkitAppearance:"none", cursor:"pointer" })}>
+              {payOptions.map(function(p) {
+                return <option key={p} value={p} style={{ background:"#161B24", color:"#fff" }}>{p}</option>;
+              })}
+            </select>
+          </div>
+          <div style={{ flex:2 }}>
+            <label style={labelStyle}>Amount (KD)</label>
+            <input type="number" inputMode="decimal" step="0.001" min="0" value={amount}
+              onChange={function(e){ setAmount(e.target.value); setAmountErr(""); }}
+              placeholder="0.000" style={Object.assign({}, inputStyle, amountErr ? { borderColor:"#EF4444" } : {})} />
+          </div>
+        </div>
+        {amountErr && (
+          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#EF4444", fontSize:12, marginTop:-8, marginBottom:12 }}>{amountErr}</div>
+        )}
 
         {/* Area picker */}
         <div style={{ marginBottom:14, position:"relative" }}>
@@ -7752,6 +7788,8 @@ setOrders(function(prev) {
             if (fields.customer      !== undefined) row.customer         = fields.customer;
             if (fields.address       !== undefined) row.address          = fields.address;
             if (fields.phone         !== undefined) row.phone            = fields.phone;
+            if (fields.paymentType   !== undefined) row.payment_type     = fields.paymentType;
+            if (fields.total         !== undefined) row.total            = fields.total;
             sb.from("orders").update(row).eq("id", o.id)
               .then(function(){}, function(e){ console.warn("edit order err", e); });
           }
