@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.3 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.4 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -4958,6 +4958,16 @@ function smartTime(isoStr) {
   return d.toLocaleDateString("en-KW", { weekday:"short", day:"numeric", month:"short" }) + " " + time;
 }
 
+// v5.2.4: report rows in ascending invoice no., then OO no.
+function dfNumKey(v) { var d = String(v == null ? "" : v).replace(/[^0-9]/g, ""); return d ? Number(d) : Infinity; }
+function dfByInvoiceAsc(a, b) {
+  var x = dfNumKey(a.invoiceNo), y = dfNumKey(b.invoiceNo);
+  if (x !== y) return x < y ? -1 : 1;
+  var ox = dfNumKey(a.onlineOrderNo), oy = dfNumKey(b.onlineOrderNo);
+  if (ox !== oy) return ox < oy ? -1 : 1;
+  return String(a.invoiceNo || "").localeCompare(String(b.invoiceNo || ""));
+}
+
 function ReportPreview({ data, onClose }) {
   const { drvName, myOrders, deliveredOrds, cancelledOrds, postponedOrds, pendingOrds,
           exchangeOrds, nonExDel, orderedStores, collectionRows, comm,
@@ -5107,7 +5117,7 @@ function ReportPreview({ data, onClose }) {
         {/* ── BILL-WISE DETAILS ── */}
         <RPSection top>Bill-wise details</RPSection>
         {orderedStores.map(function(store) {
-          var allStoreOrds = myOrders.filter(function(o){ return o.store===store; });
+          var allStoreOrds = myOrders.filter(function(o){ return o.store===store; }).slice().sort(dfByInvoiceAsc);
           if (!allStoreOrds.length) return null;
           var sDelOrds  = allStoreOrds.filter(function(o){ return o.status==="delivered" && !isExchange(o.paymentType) && !isExchange(o.originalPaymentType); });
           var sExOrds   = allStoreOrds.filter(function(o){ return isExchange(o.paymentType)||isExchange(o.originalPaymentType); });
@@ -5763,7 +5773,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.3";
+var DF_VERSION = "5.2.4";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
