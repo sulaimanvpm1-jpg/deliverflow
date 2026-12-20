@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.1 - blue design + Kuwait-time sky (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -890,9 +890,7 @@ setProgress("Found " + result.orders.length + " orders for " + (result.driverNam
   }
 
   return (
-    <div style={{ background:"#FFFFFF", borderRadius:22, padding:16 }}>
-      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:2 }}>Upload delivery PDF</div>
-      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:12 }}>SAP Business One · Bill-wise details report</div>
+    <div>
 
       <input ref={fileRef} type="file" accept="application/pdf" style={{ display:"none" }} onChange={e => handleFile(e.target.files[0])} />
 
@@ -900,7 +898,7 @@ setProgress("Found " + result.orders.length + " orders for " + (result.driverNam
         onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); }}
         role="button" tabIndex={0} onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && !parsing) fileRef.current.click(); }}
-        style={{ background:"#2F5BEA", borderRadius:22, padding:"26px 20px", textAlign:"center", cursor:parsing?"not-allowed":"pointer", border:"none", boxShadow:"0 10px 24px rgba(47,91,234,.25)" }}>
+        style={{ background:"linear-gradient(135deg,#3B68F0,#2546C4)", borderRadius:16, padding:"12px 14px", textAlign:"left", cursor:parsing?"not-allowed":"pointer", border:"none", boxShadow:"0 6px 16px rgba(47,91,234,.22)", minHeight:44 }}>
         {parsing ? (
           <div>
             <div style={{ fontSize:32, marginBottom:10, animation:"spin 1s linear infinite", display:"inline-block" }}></div>
@@ -914,9 +912,14 @@ setProgress("Found " + result.orders.length + " orders for " + (result.driverNam
           </div>
         ) : (
           <div>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:10 }}><span style={{ width:52, height:52, borderRadius:16, background:"rgba(255,255,255,.18)", display:"flex", alignItems:"center", justifyContent:"center" }}><DFIcon name="upload" size={26} color="#FFFFFF" /></span></div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FFFFFF", fontSize:16, fontWeight:700 }}>Drop SAP delivery PDF</div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(255,255,255,.85)", fontSize:13, marginTop:6 }}>Bill-wise details report · or tap to choose</div>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <span style={{ width:40, height:40, borderRadius:12, background:"rgba(255,255,255,.18)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><DFIcon name="upload" size={21} color="#FFFFFF" /></span>
+              <div style={{ minWidth:0, flex:1 }}>
+                <div style={{ fontFamily:DF_F, color:"#FFFFFF", fontSize:14, fontWeight:700 }}>Upload SAP delivery PDF</div>
+                <div style={{ fontFamily:DF_F, color:"rgba(255,255,255,.82)", fontSize:11.5, marginTop:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>Bill-wise details report · tap or drop</div>
+              </div>
+              <span style={{ transform:"rotate(-90deg)", display:"flex" }}><DFIcon name="chev" size={18} color="rgba(255,255,255,.85)" /></span>
+            </div>
           </div>
         )}
       </div>
@@ -1029,11 +1032,11 @@ function LabelScanner({ onExtracted, onError }) {
         onClick={function(){ if (!scanning) inputRef.current && inputRef.current.click(); }}
         style={{
           display:"flex", alignItems:"center", justifyContent:"center", gap:6,
-          background:"#FFFFFF",
+          background:"#EEF2FD",
           border:"none",
-          borderRadius:999, padding:"0 18px", height:50,
-          color: scanning ? "#6B7280" : "#111317",
-          fontFamily:DF_F, fontSize:14, fontWeight:700,
+          borderRadius:14, padding:"0 12px", height:44, width:"100%",
+          color: scanning ? "#6B7280" : "#2546C4",
+          fontFamily:DF_F, fontSize:13, fontWeight:700,
           cursor: scanning ? "default" : "pointer",
           whiteSpace:"nowrap", flexShrink:0,
           transition:"opacity .2s",
@@ -1118,10 +1121,10 @@ function ManualOrderForm({ onAdd, driverList }) {
   }
 
   if (!show) return (
-    <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:8 }}>
       <button onClick={function(){ setShow(true); }}
-        style={{ flex:1, background:"#111317", border:"none", borderRadius:999, padding:"0 18px", height:50, color:"#FFFFFF", fontFamily:DF_F, fontSize:14, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
-        <DFIcon name="plus" size={18} color="#FFFFFF" /> Add manual order
+        style={{ background:"#111317", border:"none", borderRadius:14, padding:"0 12px", height:44, color:"#FFFFFF", fontFamily:DF_F, fontSize:13, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:7, whiteSpace:"nowrap" }}>
+        <DFIcon name="plus" size={17} color="#FFFFFF" /> Manual order
       </button>
       <LabelScanner
         onExtracted={function(fields){ fillFromScan(fields); }}
@@ -1571,6 +1574,8 @@ var DF_ICONS = {
   help:      <g><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></g>,
   transfer:  <path d="M4 8h13l-3-3M20 16H7l3 3"/>,
   chev:      <path d="M6 9l6 6 6-6"/>,
+  broom:     <g><path d="M19 3 11.5 10.5"/><path d="M10 9.5l4.5 4.5-2 2.5c-1.6 2-4.6 3.6-8.5 3.5.2-3.6 1.6-6.7 3.5-8.5z"/><path d="M6.5 16.5 9 14M8.5 19 11 16.5"/></g>,
+  selectbox: <g><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></g>,
   logout:    <g><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></g>,
   edit:      <g><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></g>,
   plus:      <path d="M12 5v14M5 12h14"/>,
@@ -1751,11 +1756,92 @@ function DFSkyScene({ phase }) {
   );
 }
 
-function DFRoundButton({ icon, label, onClick, dark }) {
+// v5.2: live Kuwait date + time chip for the top bar
+function dfKuwaitNow() {
+  var d = new Date();
+  try {
+    return {
+      time: new Intl.DateTimeFormat("en-US", { timeZone:"Asia/Kuwait", hour:"numeric", minute:"2-digit", second:"2-digit", hour12:true }).format(d),
+      date: new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Kuwait", weekday:"short", day:"numeric", month:"short" }).format(d)
+    };
+  } catch (e) {
+    var k = new Date(d.getTime() + (d.getTimezoneOffset() + 180) * 60000);
+    var h = k.getHours(), m = k.getMinutes(), s2 = k.getSeconds();
+    var DN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return { time: ((h % 12) || 12) + ":" + String(m).padStart(2, "0") + ":" + String(s2).padStart(2, "0") + (h < 12 ? " AM" : " PM"), date: DN[k.getDay()] + " " + k.getDate() + " " + MN[k.getMonth()] };
+  }
+}
+function DFLiveClock() {
+  const [now, setNow] = useState(dfKuwaitNow);
+  useEffect(function() {
+    var t = setInterval(function() { setNow(dfKuwaitNow()); }, 1000);
+    return function() { clearInterval(t); };
+  }, []);
+  return (
+    <div aria-label={"Kuwait time " + now.time + ", " + now.date} style={{ height:40, padding:"0 4px 0 2px", display:"flex", flexDirection:"column", justifyContent:"center", alignItems:"flex-end", flexShrink:0 }}>
+      <div style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"var(--df-ink, #111317)", lineHeight:1.1, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap" }}>{now.time}</div>
+      <div style={{ fontFamily:DF_F, fontSize:10.5, fontWeight:500, color:"var(--df-ink2, #4A505C)", lineHeight:1.25, whiteSpace:"nowrap" }}>{now.date}</div>
+    </div>
+  );
+}
+
+// v5.2: 3D parcel-box icons for the summary tiles (badge: stack, clock, truck, check, alert)
+var _df3dN = 0;
+function DF3DBox({ badge, size }) {
+  var sz = size || 30;
+  var id = React.useMemo(function(){ _df3dN += 1; return "df3d" + _df3dN; }, []);
+  var B = {
+    clock: { c1:"#FFC24D", c2:"#E08A00", g:<g stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none"><path d="M48 39v6l4 2.5"/></g> },
+    truck: { c1:"#3FC6C8", c2:"#0D8A8C", g:<g fill="#fff"><path d="M41 41h9v7h-9zM50 43.5h3.5l2.5 2.6V48H50z"/><circle cx="44" cy="49.3" r="1.9"/><circle cx="52.6" cy="49.3" r="1.9"/></g> },
+    check: { c1:"#4CD38A", c2:"#178A4C", g:<path d="M43 45.5l3.6 3.6 7-7.4" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/> },
+    alert: { c1:"#FF7A6E", c2:"#C9291B", g:<g fill="#fff"><rect x="46.6" y="38.5" width="2.8" height="8" rx="1.4"/><circle cx="48" cy="50.2" r="1.7"/></g> }
+  }[badge];
+  function box(dx, dy, sc) {
+    return (
+      <g transform={"translate(" + dx + " " + dy + ") scale(" + sc + ")"}>
+        <path d="M32 6 56 18 32 30 8 18z" fill={"url(#" + id + "t)"}/>
+        <path d="M8 18 32 30v28L8 46z" fill={"url(#" + id + "l)"}/>
+        <path d="M56 18 32 30v28l24-12z" fill={"url(#" + id + "r)"}/>
+        <path d="M20 12 44 24v8l-6 3v-8L14 15z" fill="#F7DDB0" opacity=".95"/>
+        <path d="M44 24v8l-6 3v-8z" fill="#D9AE6E"/>
+        <path d="M32 30v28" stroke="#8A5524" strokeOpacity=".35" strokeWidth="1"/>
+      </g>
+    );
+  }
+  return (
+    <svg width={sz} height={sz} viewBox="0 0 64 64" aria-hidden="true" style={{ display:"block", flexShrink:0, filter:"drop-shadow(0 3px 4px rgba(90,55,20,.22))" }}>
+      <defs>
+        <linearGradient id={id + "t"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F1C98C"/><stop offset="1" stopColor="#DFAE6C"/></linearGradient>
+        <linearGradient id={id + "l"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D69A58"/><stop offset="1" stopColor="#B97A3C"/></linearGradient>
+        <linearGradient id={id + "r"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B47534"/><stop offset="1" stopColor="#925B26"/></linearGradient>
+        {B && <linearGradient id={id + "b"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={B.c1}/><stop offset="1" stopColor={B.c2}/></linearGradient>}
+      </defs>
+      {badge === "stack" ? <g>{box(-6, 10, 0.78)}{box(20, 13, 0.7)}{box(7, -3, 0.72)}</g> : box(0, 0, 1)}
+      {B && <g transform="translate(48 46) scale(1.32) translate(-48 -46)"><circle cx="48" cy="46" r="12.5" fill="#fff"/><circle cx="48" cy="46" r="10.5" fill={"url(#" + id + "b)"}/>{badge === "clock" && <circle cx="48" cy="46" r="6.2" fill="none" stroke="#fff" strokeWidth="2.2"/>}{B.g}</g>}
+    </svg>
+  );
+}
+// v5.2: summary tile with a 3D icon
+function DFStatTile({ icon, label, value, color, compact }) {
+  return (
+    <div style={{ background:"#FFFFFF", borderRadius:compact ? 14 : 16, padding:compact ? "8px 7px 7px" : "9px 7px 8px", minWidth:0, boxShadow:"0 1px 2px rgba(20,40,90,.04)" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+        <DF3DBox badge={icon} size={compact ? 30 : 34} />
+        <div style={{ fontFamily:DF_H, fontSize:compact ? 18 : 21, fontWeight:700, color:color, lineHeight:1.1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis" }}>{value}</div>
+      </div>
+      <div style={{ fontFamily:DF_F, fontSize:10.5, color:"#4A505C", marginTop:4, letterSpacing:"-0.1px", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{label}</div>
+    </div>
+  );
+}
+
+function DFRoundButton({ icon, label, onClick, dark, tone, size }) {
+  var bs = size || 44;
+  var bg = dark ? "#111317" : (tone === "amber" ? "#FFF1D6" : "#FFFFFF");
+  var fg = dark ? "#FFFFFF" : (tone === "amber" ? "#7A4F00" : "#111317");
   return (
     <button aria-label={label} title={label} onClick={onClick}
-      style={{ width:44, height:44, borderRadius:"50%", border:"none", background:dark?"#111317":"#FFFFFF", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:dark?"none":"0 2px 8px rgba(20,40,90,.08)", cursor:"pointer", flexShrink:0 }}>
-      <DFIcon name={icon} size={20} color={dark?"#FFFFFF":"#111317"} />
+      style={{ width:bs, height:bs, borderRadius:"50%", border:"none", background:bg, display:"flex", alignItems:"center", justifyContent:"center", boxShadow:dark?"none":"0 2px 8px rgba(20,40,90,.08)", cursor:"pointer", flexShrink:0 }}>
+      <DFIcon name={icon} size={bs >= 44 ? 20 : 19} color={fg} />
     </button>
   );
 }
@@ -1869,8 +1955,8 @@ function DFTabs({ tabs, active, onPick }) {
         var on = t.id === active;
         return (
           <button key={t.id} onClick={function(){ onPick(t.id); }}
-            style={{ flexShrink:0, height:40, padding:"0 16px", borderRadius:999, border:"none", background:on?"#111317":"#FFFFFF", color:on?"#FFFFFF":"#3A404B", fontFamily:DF_F, fontSize:13, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap" }}>
-            {t.label}{t.count !== undefined ? " · " + t.count : ""}
+            style={{ flexShrink:0, height:36, padding:t.count !== undefined ? "0 6px 0 13px" : "0 13px", borderRadius:999, border:"none", background:on?"#111317":"#FFFFFF", color:on?"#FFFFFF":"#3A404B", fontFamily:DF_F, fontSize:12.5, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap", display:"flex", alignItems:"center", gap:6 }}>
+            {t.label}{t.count !== undefined && <span style={{ minWidth:22, height:22, padding:"0 6px", borderRadius:999, background:on?"rgba(255,255,255,.18)":"#F2F4F7", color:on?"#FFFFFF":"#111317", fontSize:11, fontWeight:700, display:"inline-flex", alignItems:"center", justifyContent:"center", boxSizing:"border-box" }}>{t.count}</span>}
           </button>
         );
       })}
@@ -1992,19 +2078,23 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
 
+      <div style={{ background:"#FFFFFF", borderRadius:22, padding:12, marginBottom:14 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", margin:"0 2px 10px" }}>
+        <span style={{ fontFamily:DF_H, fontSize:16, fontWeight:700, color:"#111317" }}>Add orders</span>
+        <span style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C" }}>SAP PDF · manual · label</span>
+      </div>
+      {!parsed && <PDFUploadPanel onOrdersParsed={handleParsed} />}
       <ManualOrderForm driverList={DRIVERS.filter(function(d){ return d.status==="active"; })} onAdd={function(order){
         // Manual orders always insert fresh — bypass merge logic by using addOrders directly
         // with a flag that forces fresh insert even if invoice exists
         order._forceInsert = true;
         onOrdersParsed([order], order.driverId);
       }} />
+      </div>
 
       {!parsed ? (
         <>
         <div className="df-up-grid">
-          <div style={{ minWidth:0 }}>
-            <PDFUploadPanel onOrdersParsed={handleParsed} />
-          </div>
           {(function(){
             var _todayStr = new Date().toDateString();
             function _isToday(o) {
@@ -2034,13 +2124,8 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
                   <span style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>{T.total} orders · {T.total ? Math.round(T.delivered * 100 / T.total) : 0}% delivered</span>
                 </div>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8, marginBottom:10 }}>
-                  {[["Orders",T.total,"#111317"],["To collect",T.tocollect,DF_CHIP.pending.fg],["On the way",T.onway,DF_CHIP.collected.fg],["Delivered",T.delivered,DF_CHIP.delivered.fg]].map(function(k){
-                    return (
-                      <div key={k[0]} style={{ background:"#FFFFFF", borderRadius:16, padding:"10px 12px" }}>
-                        <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C", whiteSpace:"nowrap" }}>{k[0]}</div>
-                        <div style={{ fontFamily:DF_H, fontSize:22, fontWeight:700, color:k[2], lineHeight:1.2 }}>{k[1]}</div>
-                      </div>
-                    );
+                  {[["Orders",T.total,"#111317","stack"],["To collect",T.tocollect,DF_CHIP.pending.fg,"clock"],["On the way",T.onway,DF_CHIP.collected.fg,"truck"],["Delivered",T.delivered,DF_CHIP.delivered.fg,"check"]].map(function(k){
+                    return <DFStatTile key={k[0]} icon={k[3]} label={k[0]} value={k[1]} color={k[2]} />;
                   })}
                 </div>
                 {_rows.length === 0 && (
@@ -2241,24 +2326,20 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder, al
   var _cnt = function(k) { return _base.filter(function(o){ return k === "collected" ? (o.scanned && o.status === "pending") : o.status === k; }).length; };
   var _drv = DRIVERS.filter(function(d){ return d.id === driverFilter; })[0];
   var _kpis = [
-    { label:"Total",     value:_base.length,                         color:"#111317" },
-    { label:"Pending",   value:_cnt("pending"),                      color:"#7A4F00" },
-    { label:"Delivered", value:_cnt("delivered"),                    color:"#136C3A" },
-    { label:"Issues",    value:_cnt("postponed") + _cnt("cancelled"), color:"#A3261B" },
+    { label:"Total",     value:_base.length,                         color:"#111317", icon:"stack" },
+    { label:"Pending",   value:_cnt("pending"),                      color:"#7A4F00", icon:"clock" },
+    { label:"Delivered", value:_cnt("delivered"),                    color:"#136C3A", icon:"check" },
+    { label:"Issues",    value:_cnt("postponed") + _cnt("cancelled"), color:"#A3261B", icon:"alert" },
   ];
 
   return (
     <div style={{ display:"flex", flexDirection:"column" }}>
       <DFHero topBar={topBar}>
-        {presence}
         <DFSearch value={search} onChange={setSearch} placeholder="Search invoice, OO, customer…" />
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:6 }}>
           {_kpis.map(function(k){
             return (
-              <div key={k.label} style={{ background:"#FFFFFF", borderRadius:14, padding:"8px 10px" }}>
-                <div style={{ fontFamily:DF_F, fontSize:10, color:"#4A505C" }}>{k.label}</div>
-                <div style={{ fontFamily:DF_F, fontSize:17, fontWeight:700, color:k.color }}>{k.value}</div>
-              </div>
+              <DFStatTile key={k.label} compact icon={k.icon} label={k.label} value={k.value} color={k.color} />
             );
           })}
         </div>
@@ -2284,33 +2365,33 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder, al
         { id:"cancelled", label:"Cancelled", count:_cnt("cancelled") },
       ]} />
 
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontFamily:DF_F, fontSize:12, color:"#4A505C", margin:"6px 2px 8px" }}>
-        <span>Showing {filtered.length} orders</span>
-        <span style={{ fontWeight:700, color:"#111317", fontSize:13 }}>{fmt(totalKD)}</span>
-      </div>
-
-      {/* Bulk remove toolbar */}
-      <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:10, gap:6 }}>
+      {/* v5.2: one toolbar row: order count + total on the left, select / remove on the right */}
+      <div style={{ display:"flex", alignItems:"center", gap:8, background:"#FFFFFF", borderRadius:16, padding:"8px 8px 8px 14px", margin:"6px 0 10px", minHeight:44 }}>
+        <div style={{ flex:1, minWidth:0, display:"flex", alignItems:"baseline", gap:8, whiteSpace:"nowrap", overflow:"hidden" }}>
+          {selectMode
+            ? <span style={{ fontFamily:DF_F, fontSize:13, fontWeight:700, color:"#A3261B" }}>{selected.size} selected</span>
+            : <><span style={{ fontFamily:DF_F, fontSize:13, fontWeight:700, color:"#111317" }}>{filtered.length} orders</span><span style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C", overflow:"hidden", textOverflow:"ellipsis" }}>{fmt(totalKD)}</span></>}
+        </div>
         {!selectMode ? (
           <button onClick={function(){ setSelectMode(true); setSelected(new Set()); }}
-            style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"4px 14px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
-            Select to Remove
+            style={{ display:"flex", alignItems:"center", gap:6, background:"#FDE2E0", border:"none", borderRadius:12, height:32, padding:"0 12px", color:"#A3261B", fontFamily:DF_F, fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>
+            <DFIcon name="selectbox" size={15} color="#A3261B" /> Select
           </button>
         ) : (
           <>
             <button onClick={function(){ setSelected(new Set(filtered.map(function(o){ return o.id||o.invoiceNo; }))); }}
-              style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
-              Select All
+              style={{ background:"#F2F4F7", border:"none", borderRadius:12, height:32, padding:"0 10px", color:"#111317", fontFamily:DF_F, fontSize:12, fontWeight:600, cursor:"pointer", flexShrink:0 }}>
+              All
             </button>
             {selected.size > 0 && (
               <button onClick={removeSelected}
-                style={{ background:"rgba(209,47,47,.2)", border:"1px solid rgba(209,47,47,.4)", borderRadius:8, padding:"4px 12px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600, cursor:"pointer" }}>
-                Remove ({selected.size})
+                style={{ background:"#D12F2F", border:"none", borderRadius:12, height:32, padding:"0 12px", color:"#FFFFFF", fontFamily:DF_F, fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>
+              Remove ({selected.size})
               </button>
             )}
             <button onClick={function(){ setSelectMode(false); setSelected(new Set()); }}
-              style={{ background:"none", border:"1px solid rgba(17,19,23,.11)", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.65)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
-              Cancel
+              aria-label="Cancel selection" style={{ background:"#F2F4F7", border:"none", borderRadius:12, width:32, height:32, padding:0, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0 }}>
+              <DFIcon name="close" size={15} color="#4A505C" />
             </button>
           </>
         )}
@@ -2623,7 +2704,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
       {tab === "scan" && (
         <>
           {/* Camera Scan Button - opens real camera for barcode */}
-          <div style={{ marginBottom:14 }}>
+          <div style={{ background:"#FFFFFF", borderRadius:"22px 22px 0 0", padding:"12px 12px 10px" }}>
             <button onClick={function() {
                 if (!window.BarcodeDetector) {
                   setScanError("Camera barcode not supported on iOS/Safari. Type the invoice number in the box below.");
@@ -2631,22 +2712,13 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                 }
                 setScanning(true); document.getElementById("barcode-cam-input").click();
               }}
-              style={{ width:"100%", background:"#FFFFFF", borderRadius:22, height:160, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", border:"2px dashed #9DB4F5", position:"relative", overflow:"hidden" }}>
-              {scanning ? (
-                <div style={{ textAlign:"center" }}>
-                  <div style={{ width:60, height:3, background:"#08739A", margin:"0 auto", animation:"scanLine 1s ease infinite", borderRadius:2 }} />
-                  <div style={{ color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, marginTop:12 }}>Opening camera...</div>
-                </div>
-              ) : (
-                <>
-                  <div style={{ fontSize:36, marginBottom:8 }}>[ ]</div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2546C4", fontSize:15, fontWeight:700 }}>Tap to scan barcode</div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:4 }}>Opens phone camera</div>
-                </>
-              )}
-              {["tl","tr","bl","br"].map(p => (
-                <div key={p} style={{ position:"absolute", width:22, height:22, top:p.includes("t")?10:"auto", bottom:p.includes("b")?10:"auto", left:p.includes("l")?10:"auto", right:p.includes("r")?10:"auto", borderTop:p.includes("t")?"2.5px solid #08739A":"none", borderBottom:p.includes("b")?"2.5px solid #08739A":"none", borderLeft:p.includes("l")?"2.5px solid #08739A":"none", borderRight:p.includes("r")?"2.5px solid #08739A":"none" }} />
-              ))}
+              style={{ width:"100%", background:"linear-gradient(135deg,#3B68F0,#2546C4)", borderRadius:16, minHeight:64, padding:"12px 14px", display:"flex", alignItems:"center", gap:12, cursor:"pointer", border:"none", textAlign:"left", boxShadow:"0 6px 16px rgba(47,91,234,.22)" }}>
+              <span style={{ width:42, height:42, borderRadius:12, background:"rgba(255,255,255,.18)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><DFIcon name="scan" size={22} color="#FFFFFF" /></span>
+              <span style={{ flex:1, minWidth:0 }}>
+                <span style={{ display:"block", fontFamily:DF_F, color:"#FFFFFF", fontSize:15, fontWeight:700 }}>{scanning ? "Opening camera…" : "Tap to scan barcode"}</span>
+                <span style={{ display:"block", fontFamily:DF_F, color:"rgba(255,255,255,.82)", fontSize:11.5, marginTop:2 }}>Opens phone camera</span>
+              </span>
+              <span style={{ transform:"rotate(-90deg)", display:"flex" }}><DFIcon name="chev" size={18} color="rgba(255,255,255,.85)" /></span>
             </button>
             {/* Hidden file input for camera capture */}
             <input id="barcode-cam-input" type="file" accept="image/*" capture="environment"
@@ -2681,16 +2753,19 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
           </div>
 
           {/* Manual input - auto-focused for physical barcode scanners */}
-          <div style={{ display:"flex", gap:10, marginBottom:10 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, background:"#FFFFFF", padding:"0 12px" }}>
+            <span style={{ flex:1, display:"flex", alignItems:"center", gap:8, background:"#F2F4F7", borderRadius:14, padding:"0 12px", height:46, minWidth:0 }}>
+            <DFIcon name="search" size={17} color="#7A808C" />
             <input id="scan-manual-input" value={scanInput}
               onChange={function(e) { setScanInput(e.target.value); }}
               onKeyDown={function(e) { if (e.key === "Enter") { doScan(scanInput); } }}
-              placeholder="Invoice# — or use a barcode scanner"
-              style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" }} />
-            <button onClick={function() { doScan(scanInput); }} style={{ background:"#111317", border:"none", borderRadius:999, padding:"0 20px", color:"#FFFFFF", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, cursor:"pointer" }}>Go</button>
+              placeholder="Type invoice number"
+              style={{ flex:1, minWidth:0, background:"transparent", border:"none", padding:0, height:44, color:"#111317", fontFamily:DF_F, fontSize:16, outline:"none" }} />
+            </span>
+            <button onClick={function() { doScan(scanInput); }} style={{ background:"#111317", border:"none", borderRadius:14, height:46, padding:"0 20px", color:"#FFFFFF", fontFamily:DF_F, fontSize:14, fontWeight:700, cursor:"pointer", flexShrink:0 }}>Go</button>
           </div>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11, marginBottom:14, textAlign:"center" }}>
-            Physical barcode scanner? Just scan — it types directly into the box above
+          <div style={{ background:"#FFFFFF", borderRadius:"0 0 22px 22px", padding:"8px 14px 12px", marginBottom:14, fontFamily:DF_F, color:"#7A808C", fontSize:11, textAlign:"center" }}>
+            Using a barcode scanner? Just scan, it types into the box.
           </div>
 
           {/* Generic error */}
@@ -3322,8 +3397,8 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
           {onGoScan && <DFRoundButton icon="scan" label="Scan at warehouse" onClick={onGoScan} dark />}
         </div>
         <div>
-          <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"var(--df-ink, #111317)", lineHeight:1.2 }}>
-            Hi {_firstName}, {counts.collected} {counts.collected === 1 ? "delivery" : "deliveries"}<br/>left {_isToday ? "today" : "on " + dfDateLabel(selectedDate)}
+          <div style={{ fontFamily:DF_H, fontSize:18, fontWeight:700, color:"var(--df-ink, #111317)", lineHeight:1.25, letterSpacing:"-0.2px", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+            Hi {_firstName}, {counts.collected} {counts.collected === 1 ? "delivery" : "deliveries"} left {_isToday ? "today" : "on " + dfDateLabel(selectedDate)}
           </div>
           <div style={{ fontFamily:DF_F, fontSize:13, color:"var(--df-ink2, #4A505C)", marginTop:4 }}>{counts.delivered} delivered · {fmt(_cashToCollect)} cash to collect</div>
         </div>
@@ -3825,18 +3900,6 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
         {order.extraAmount > 0 && (
           <div style={{ fontFamily:DF_F, fontSize:12, fontWeight:600, color:"#2546C4" }}>+{fmt(order.extraAmount)} extra collected</div>
         )}
-        <div>
-          <div style={{ display:"flex", alignItems:"center" }}>
-            <span style={{ width:10, height:10, borderRadius:"50%", background:"#111317" }} />
-            <span style={{ flex:1, height:3, background:_collectedOn ? "#111317" : "#D6DBE2" }} />
-            <span style={{ width:10, height:10, borderRadius:"50%", background:_collectedOn ? "#111317" : "#D6DBE2" }} />
-            <span style={{ flex:1, height:3, background:_done ? "#111317" : "#D6DBE2" }} />
-            <span style={{ width:10, height:10, borderRadius:"50%", background:_endColor }} />
-          </div>
-          <div style={{ display:"flex", justifyContent:"space-between", fontFamily:DF_F, fontSize:11, color:"#5B6270", marginTop:6 }}>
-            <span>Assigned</span><span>Collected</span><span>{_endLabel}</span>
-          </div>
-        </div>
       </div>
 
       {exp && (
@@ -5640,8 +5703,9 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.1";
-var DF_WELCOME_IMG = "/assets/van-welcome.jpg";
+var DF_VERSION = "5.2";
+var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
+var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
 
 function LoginScreen({ onLogin }) {
@@ -5669,7 +5733,7 @@ function LoginScreen({ onLogin }) {
       <style>{DF_WELCOME_CSS}</style>
       {/* Photo */}
       <div className="df-zoom" style={{ position:"absolute", left:0, right:0, top:0, height:"58%", background:"#3A4659" }}>
-        {imgOk && <img src={DF_WELCOME_IMG} alt="" onError={function(){ setImgOk(false); }} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", objectPosition:"50% 50%", display:"block" }} />}
+        {imgOk && <img src={DF_WELCOME_IMG} alt="" onError={function(e){ var el = e.currentTarget; if (el.getAttribute("data-fb") !== "1") { el.setAttribute("data-fb", "1"); el.src = DF_WELCOME_IMG_OLD; } else setImgOk(false); }} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", objectPosition:"50% 50%", display:"block" }} />}
       </div>
       <div style={{ position:"absolute", inset:0, pointerEvents:"none", background:"linear-gradient(180deg,rgba(27,34,48,.35) 0%,rgba(27,34,48,0) 20%,rgba(27,34,48,0) 40%,rgba(27,34,48,.92) 56%,#1B2230 64%)" }} />
 
@@ -6696,10 +6760,11 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 
   var _adminDate = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
   var adminTop = (
-    <DFTopBar sub={"Admin · " + _adminDate} live={syncing ? "sync" : (dbConnected ? "live" : null)}
+    <DFTopBar sub="Admin" live={syncing ? "sync" : (dbConnected ? "live" : null)}
       right={<React.Fragment>
-        <DFPillButton tone="amber" onClick={function(){ if (window.confirm("Clear all COLLECTED orders from driver dashboards?")) onClearCollected(); }}>Clear</DFPillButton>
-        <DFPillButton dark onClick={onLogout}>Sign out</DFPillButton>
+        <DFLiveClock />
+        <DFRoundButton icon="broom" tone="amber" size={40} label="Clear collected orders" onClick={function(){ if (window.confirm("Clear all COLLECTED orders from driver dashboards?")) onClearCollected(); }} />
+        <DFRoundButton icon="logout" dark size={40} label="Sign out" onClick={onLogout} />
       </React.Fragment>} />
   );
   var presence = (
@@ -6793,7 +6858,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
             history:   { kicker:"Past days", title:"History" },
             transfers: { kicker:"Review driver transfer requests", title:"Transfers" },
           }[tab] || {};
-          return <DFHero topBar={adminTop} kicker={T.kicker} title={T.title}>{presence}</DFHero>;
+          return <DFHero topBar={adminTop} kicker={T.kicker} title={T.title} />;
         })()}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
@@ -7087,7 +7152,7 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
   var _first = String(user.name || "").split(" ")[0];
   var _dateLine = new Date().toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" });
   var _selLabel = dfDateLabel(selectedDate);
-  var topBar = <DFTopBar right={<DFRoundButton icon="logout" label="Sign out" onClick={onLogout} />} />;
+  var topBar = <DFTopBar right={<React.Fragment><DFLiveClock /><DFRoundButton icon="logout" dark size={40} label="Sign out" onClick={onLogout} /></React.Fragment>} />;
   var dateDrop = allMyOrders.length > 0 ? (
     <DFDropdowns items={[{ key:"date", title:"Date", value:_selLabel, options:dfDateOptions(allMyOrders),
       onPick:function(v, o){ if (onSetSelectedDate) onSetSelectedDate(o && o.date ? dfDateFromInput(v) : v); } }]} />
