@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.2 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.3 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -1138,16 +1138,16 @@ function ManualOrderForm({ onAdd, driverList }) {
   );
 
   return (
-    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:16, marginBottom:14 }}>
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Manual Order Entry</div>
-        <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          <LabelScanner
-            onExtracted={fillFromScan}
-            onError={function(msg){ setScanMsg("⚠️ " + msg); }}
-          />
-          <button onClick={function(){ setShow(false); setErr(""); setScanMsg(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", fontSize:18, cursor:"pointer" }}>✕</button>
-        </div>
+    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:20, padding:16, marginBottom:14, boxSizing:"border-box", width:"100%", overflow:"hidden" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, marginBottom:12 }}>
+        <div style={{ fontFamily:DF_F, color:"#2546C4", fontSize:16, fontWeight:800, minWidth:0 }}>Manual Order Entry</div>
+        <button aria-label="Close" onClick={function(){ setShow(false); setErr(""); setScanMsg(""); }} style={{ width:36, height:36, borderRadius:"50%", border:"none", background:"#F2F4F7", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0, padding:0 }}><DFIcon name="close" size={16} color="#4A505C" /></button>
+      </div>
+      <div style={{ marginBottom:14 }}>
+        <LabelScanner
+          onExtracted={fillFromScan}
+          onError={function(msg){ setScanMsg("⚠️ " + msg); }}
+        />
       </div>
       {scanMsg && (
         <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:12 }}>
@@ -1580,6 +1580,25 @@ var DF_ICONS = {
   chev:      <path d="M6 9l6 6 6-6"/>,
   broom:     <g><path d="M19 3 11.5 10.5"/><path d="M10 9.5l4.5 4.5-2 2.5c-1.6 2-4.6 3.6-8.5 3.5.2-3.6 1.6-6.7 3.5-8.5z"/><path d="M6.5 16.5 9 14M8.5 19 11 16.5"/></g>,
   selectbox: <g><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></g>,
+  cash:      <g><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.8v4.4M17.5 9.8v4.4"/></g>,
+  link:      <g><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1-1"/></g>,
+  split:     <g><rect x="2.5" y="5" width="12" height="8" rx="1.6"/><circle cx="8.5" cy="9" r="1.7"/><path d="M13.5 17.5a2.6 2.6 0 0 0 3.7 0l2.3-2.3a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M11.5 19.6"/></g>,
+  prepaid:   <g><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.6"/></g>,
+  fuel:      <g><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20"/><path d="M4 20h11M7.5 8h4"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/></g>,
+  parking:   <g><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.5V7.5h3a2.6 2.6 0 0 1 0 5.2h-3"/></g>,
+  toll:      <g><path d="M8.5 3 5 21M15.5 3 19 21"/><path d="M12 4v3M12 10.5v3M12 17v3"/></g>,
+  carwash:   <g><path d="M8 4c2 3 3 4.6 3 6.2a3 3 0 0 1-6 0C5 8.6 6 7 8 4z"/><path d="M16.5 9c1.8 2.6 2.7 4 2.7 5.5a2.7 2.7 0 0 1-5.4 0c0-1.5.9-2.9 2.7-5.5z"/></g>,
+  wrench:    <path d="M14.5 6.5a4 4 0 0 0-5.3 5.1L4 16.8 7.2 20l5.2-5.2a4 4 0 0 0 5.1-5.3l-2.5 2.5-2.6-.6-.6-2.6z"/>,
+  receipt:   <g><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></g>,
+  globe:     <g><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5z"/></g>,
+  calendar:  <g><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g>,
+  hash:      <path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/>,
+  doc:       <g><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g>,
+  alert:     <g><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17.3v.2"/></g>,
+  bike:      <g><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5 10 9h5l3 7.5M10 9 8.5 6H7M13 9l2-3h2.5"/></g>,
+  inbox:     <g><path d="M4 13l2.5-7.5h11L20 13v6H4z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></g>,
+  send:      <g><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></g>,
+  trophy:    <g><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></g>,
   logout:    <g><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></g>,
   edit:      <g><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></g>,
   plus:      <path d="M12 5v14M5 12h14"/>,
@@ -1789,6 +1808,31 @@ function DFLiveClock() {
   );
 }
 
+// v5.2.3: glossy 3D icon tile (replaces emoji)
+var DF_3D_TONES = {
+  amber:["#FFCB66","#E08600","rgba(224,134,0,.35)"], purple:["#C9A2FF","#8B3FE8","rgba(139,63,232,.32)"],
+  teal:["#4FD8DA","#0B8E91","rgba(11,142,145,.32)"], green:["#63DE9C","#159A55","rgba(21,154,85,.32)"],
+  blue:["#7A9DFF","#2F5BEA","rgba(47,91,234,.32)"], red:["#FF8E82","#D12F2F","rgba(209,47,47,.32)"],
+  slate:["#A3AEC2","#5B6678","rgba(91,102,120,.3)"], orange:["#FFAA70","#E5602A","rgba(229,96,42,.32)"],
+  sky:["#74CCFF","#1F8FE0","rgba(31,143,224,.32)"], wa:["#4BE38A","#128C7E","rgba(18,140,126,.32)"]
+};
+var DF_3D_DEFAULT = { cash:"amber", link:"purple", split:"teal", prepaid:"green", fuel:"orange", parking:"blue", toll:"slate", carwash:"sky",
+  wrench:"purple", receipt:"slate", user:"blue", phone:"green", globe:"teal", calendar:"orange", hash:"purple", id:"blue", doc:"amber",
+  alert:"red", box:"amber", car:"blue", truck:"blue", bike:"blue", inbox:"slate", chat:"wa", send:"wa", trophy:"amber", check:"green", plus:"amber", card:"teal" };
+function DF3DIcon({ name, size, tone }) {
+  var P = DF_3D_TONES[tone || DF_3D_DEFAULT[name] || "blue"];
+  var sz = size || 32, r = Math.round(sz * 0.3);
+  return (
+    <span aria-hidden="true" style={{ width:sz, height:sz, borderRadius:r, flexShrink:0, display:"inline-flex", alignItems:"center", justifyContent:"center", position:"relative", verticalAlign:"middle",
+      background:"linear-gradient(145deg," + P[0] + " 0%," + P[1] + " 100%)",
+      boxShadow:"inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -2.5px 5px rgba(0,0,0,.12), 0 4px 10px " + P[2] }}>
+      <span style={{ position:"absolute", left:"12%", right:"12%", top:"6%", height:"44%", borderRadius:Math.round(r * 0.8), background:"linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))" }} />
+      <span style={{ position:"relative", display:"flex", filter:"drop-shadow(0 1px 1px rgba(0,0,0,.25))" }}><DFIcon name={name} size={Math.round(sz * 0.56)} color="#FFFFFF" width={2.2} /></span>
+    </span>
+  );
+}
+function dfExpIcon(t) { return t === "Fuel" ? "fuel" : t === "Parking" ? "parking" : t === "Toll" ? "toll" : t === "Car Wash" ? "carwash" : t === "Maintenance" ? "wrench" : "receipt"; }
+
 // v5.2: 3D parcel-box icons for the summary tiles (badge: stack, clock, truck, check, alert)
 var _df3dN = 0;
 function DF3DBox({ badge, size }) {
@@ -1862,14 +1906,14 @@ function DFPillButton({ children, onClick, dark, tone }) {
 
 // Gradient page top. Children sit below the top bar.
 var DF_SKY_TAIL = 150;
-function DFHero({ topBar, children, title, kicker, skyPhase }) {
+function DFHero({ topBar, children, title, kicker, skyPhase, tail }) {
   var phase = useDFSkyPhase(skyPhase);
   var S = DF_SKY[phase] || DF_SKY.midday;
   var vars = S.dark ? DF_SKY_INK_NIGHT : DF_SKY_INK_DAY;
   return (
     <div data-sky={phase} style={Object.assign({ position:"relative", flexShrink:0 }, vars)}>
       {/* v5.2.1: the sky colour runs on below the top area and fades into the page */}
-      <div aria-hidden="true" style={{ position:"absolute", left:0, right:0, top:0, bottom:-DF_SKY_TAIL, background:S.bg, transition:"background 1.2s ease", zIndex:-1, pointerEvents:"none" }} />
+      <div aria-hidden="true" style={{ position:"absolute", left:0, right:0, top:0, bottom:tail ? -DF_SKY_TAIL : 0, background:S.bg, transition:"background 1.2s ease", zIndex:-1, pointerEvents:"none" }} />
       <DFSkyScene phase={phase} />
       <div style={{ position:"relative", zIndex:1, padding:"calc(env(safe-area-inset-top, 0px) + 16px) 16px 14px", display:"flex", flexDirection:"column", gap:14 }}>
         {topBar}
@@ -2343,7 +2387,7 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder, al
 
   return (
     <div style={{ display:"flex", flexDirection:"column" }}>
-      <DFHero topBar={topBar}>
+      <DFHero topBar={topBar} tail>
         <DFSearch value={search} onChange={setSearch} placeholder="Search invoice, OO, customer…" />
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:6 }}>
           {_kpis.map(function(k){
@@ -3206,16 +3250,16 @@ function DriverManualOrderForm({ driverId, onAdd, extra }) {
   );
 
   return (
-    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:14, marginBottom:10 }}>
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Add Manual Order</div>
-        <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          <LabelScanner
-            onExtracted={fillFromScan}
-            onError={function(msg){ setScanMsg("⚠️ " + msg); }}
-          />
-          <button onClick={function(){ setShow(false); setErr(""); setScanMsg(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", fontSize:18, cursor:"pointer" }}>✕</button>
-        </div>
+    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:20, padding:16, marginBottom:12, boxSizing:"border-box", width:"100%", overflow:"hidden" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, marginBottom:12 }}>
+        <div style={{ fontFamily:DF_F, color:"#2546C4", fontSize:16, fontWeight:800, minWidth:0 }}>Add Manual Order</div>
+        <button aria-label="Close" onClick={function(){ setShow(false); setErr(""); setScanMsg(""); }} style={{ width:36, height:36, borderRadius:"50%", border:"none", background:"#F2F4F7", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0, padding:0 }}><DFIcon name="close" size={16} color="#4A505C" /></button>
+      </div>
+      <div style={{ marginBottom:14 }}>
+        <LabelScanner
+          onExtracted={fillFromScan}
+          onError={function(msg){ setScanMsg("⚠️ " + msg); }}
+        />
       </div>
       {scanMsg && (
         <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:10 }}>
@@ -3400,7 +3444,7 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
       )}
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
-      <DFHero topBar={topBar}>
+      <DFHero topBar={topBar} tail>
         <div style={{ display:"flex", gap:8 }}>
           <DFSearch value={searchQ} onChange={setSearchQ} placeholder="Search name, invoice, OO…" />
           {onGoScan && <DFRoundButton icon="scan" label="Scan at warehouse" onClick={onGoScan} dark />}
@@ -4312,20 +4356,20 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
           {/* COD payment options — only for Delivered */}
           {status === "delivered" && isCOD && (
             <div style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:14, padding:"14px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:10 }}>
-                💵 How was payment collected?
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:10, display:"flex", alignItems:"center", gap:8 }}>
+                <DF3DIcon name="cash" size={24} /> How was payment collected?
               </div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
                 {[
-                  { id:"",          label:"💵",  sub:"Cash Only",   color:"#A86400" },
-                  { id:"full_link", label:"🔗",  sub:"Link Only",   color:"#A855F7" },
-                  { id:"split",     label:"💵🔗", sub:"Split",       color:"#08739A" },
-                  { id:"pre_paid",  label:"✅",  sub:"Pre-Paid",    color:"#0B7A54" },
+                  { id:"",          label:"cash",    sub:"Cash Only",   color:"#A86400" },
+                  { id:"full_link", label:"link",    sub:"Link Only",   color:"#A855F7" },
+                  { id:"split",     label:"split",   sub:"Split",       color:"#08739A" },
+                  { id:"pre_paid",  label:"prepaid", sub:"Pre-Paid",    color:"#0B7A54" },
                 ].map(function(opt) {
                   return (
                     <button key={opt.id} onClick={function(){ setPayMode(opt.id); setLinkPlatform(""); setSplitLink(""); setCashAmt(""); }}
                       style={{ background:payMode===opt.id?(opt.color+"20"):"rgba(17,19,23,.055)", border:payMode===opt.id?("2px solid "+opt.color):"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"10px 6px", cursor:"pointer", textAlign:"center" }}>
-                      <div style={{ fontSize:18, marginBottom:3 }}>{opt.label}</div>
+                      <div style={{ display:"flex", justifyContent:"center", marginBottom:6 }}><DF3DIcon name={opt.label} size={34} /></div>
                       <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:payMode===opt.id?opt.color:"rgba(17,19,23,.9)", fontSize:10, fontWeight:700 }}>{opt.sub}</div>
                     </button>
                   );
@@ -4446,7 +4490,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
           {/* Extra Amount — for all delivered orders */}
           {status === "delivered" && (
             <div style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:14, padding:14, marginBottom:14 }}>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:4 }}>➕ Extra Amount to Collect?</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:4, display:"flex", alignItems:"center", gap:8 }}><DF3DIcon name="plus" size={20} />  Extra Amount to Collect?</div>
               <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
                 e.g. delivery charge, extra items not in original order
               </div>
@@ -4522,7 +4566,7 @@ function CommissionCard({ deliveredCount }) {
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
         <div>
           <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: earned?"#0B7A54":"#111317", fontSize:14, fontWeight:700 }}>
-            {earned ? "🎉 Commission Earned!" : " Commission Progress"}
+            {earned ? <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><DF3DIcon name="trophy" size={24} />Commission Earned!</span> : "Commission Progress"}
           </div>
           <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginTop:2 }}>
             {earned
@@ -4555,8 +4599,8 @@ function CommissionCard({ deliveredCount }) {
 function Row({ icon, label, value, highlight }) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 0", borderBottom:"1px solid rgba(17,19,23,.066)" }}>
-      <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-        <span style={{ fontSize:16, width:22, textAlign:"center" }}>{icon}</span>
+      <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+        {icon ? <DF3DIcon name={icon} size={30} /> : <span style={{ width:30 }} />}
         <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:13 }}>{label}</span>
       </div>
       <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: highlight || "#111317", fontSize:13, fontWeight:600, textAlign:"right", maxWidth:180 }}>{value || "-"}</span>
@@ -4579,7 +4623,7 @@ function DriverProfileTab({ user, orders, expenses }) {
   const daftarWarning = daysToExpiry !== null && daysToExpiry <= 60;
   const daftarExpired = daysToExpiry !== null && daysToExpiry <= 0;
 
-  const vehicleIcon = driver.vehicleType === "Van" ? "🚐" : driver.vehicleType === "Bike" ? "🏍" : "🚗";
+  const vehicleIcon = driver.vehicleType === "Van" ? "truck" : driver.vehicleType === "Bike" ? "bike" : "car";
 
 
 
@@ -4598,7 +4642,7 @@ function DriverProfileTab({ user, orders, expenses }) {
             {driver.status==="active" ? "Active" : "Inactive"}
           </span>
           <span style={{ background:"rgba(47,91,234,.1)", color:"#2F5BEA", border:"1px solid rgba(47,91,234,.25)", borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12 }}>
-            {vehicleIcon} {driver.vehicleType || "-"}
+            <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name={vehicleIcon} size={18} />{driver.vehicleType || "-"}</span>
           </span>
         </div>
       </div>
@@ -4606,21 +4650,21 @@ function DriverProfileTab({ user, orders, expenses }) {
       {/* Personal Details */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Personal Details</div>
-        <Row icon="👤" label="Full Name"       value={driver.name} />
-        <Row icon="📞" label="Mobile Number"   value={driver.phone} />
-        <Row icon="🌍" label="Nationality"     value={driver.nationality} />
-        <Row icon="📅" label="Joined"          value={driver.joinDate ? new Date(driver.joinDate).toLocaleDateString("en-KW",{day:"numeric",month:"long",year:"numeric"}) : "-"} />
+        <Row icon="user" label="Full Name"       value={driver.name} />
+        <Row icon="phone" label="Mobile Number"   value={driver.phone} />
+        <Row icon="globe" label="Nationality"     value={driver.nationality} />
+        <Row icon="calendar" label="Joined"          value={driver.joinDate ? new Date(driver.joinDate).toLocaleDateString("en-KW",{day:"numeric",month:"long",year:"numeric"}) : "-"} />
       </div>
 
       {/* Vehicle Details */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Vehicle Details</div>
         <Row icon={vehicleIcon} label="Vehicle Type"   value={driver.vehicleType} />
-        <Row icon="🔢"          label="Vehicle Number" value={driver.vehicleNo} />
-        <Row icon="📋"          label="License No."    value={driver.licenseNo} />
-        <Row icon="📄"          label="Daftar Renewal"
+        <Row icon="hash"          label="Vehicle Number" value={driver.vehicleNo} />
+        <Row icon="id"          label="License No."    value={driver.licenseNo} />
+        <Row icon="doc"          label="Daftar Renewal"
           value={daftarDate ? daftarDate.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"}) + (daysToExpiry !== null ? " (" + (daftarExpired ? "EXPIRED" : daysToExpiry+" days") + ")" : "") : "-"}
-          highlight={daftarExpired ? "#D12F2F" : daftarWarning ? "#A86400" : "#fff"}
+          highlight={daftarExpired ? "#D12F2F" : daftarWarning ? "#A86400" : undefined}
         />
       </div>
 
@@ -4647,7 +4691,7 @@ function DriverProfileTab({ user, orders, expenses }) {
       {/* Daftar expiry alert */}
       {(daftarWarning || daftarExpired) && (
         <div style={{ background: daftarExpired?"rgba(209,47,47,.1)":"rgba(168,100,0,.1)", border:"1px solid " + (daftarExpired?"rgba(209,47,47,.3)":"rgba(168,100,0,.3)"), borderRadius:12, padding:"12px 14px", marginBottom:14, display:"flex", gap:10, alignItems:"center" }}>
-          <span style={{ fontSize:20 }}>{daftarExpired ? "🚨" : ""}</span>
+          <DF3DIcon name="alert" size={32} tone={daftarExpired ? "red" : "amber"} />
           <div>
             <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: daftarExpired?"#D12F2F":"#A86400", fontSize:13, fontWeight:700 }}>
               {daftarExpired ? "Daftar EXPIRED!" : "Daftar expires in " + (daysToExpiry) + " days"}
@@ -4660,10 +4704,10 @@ function DriverProfileTab({ user, orders, expenses }) {
       {/* Today's Performance */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Today&apos;s Performance</div>
-        <Row icon="📦" label="Total Orders"   value={(orders.length) + " assigned"} />
-        <Row icon="" label="Delivered"       value={(delivered) + " orders"} highlight="#0B7A54" />
-        <Row icon="" label="Commission"      value={comm.earned ? fmt(comm.amount) : "Not yet (" + (Math.max(0,21-orders.filter(o=>o.status==="delivered"&&!isExchange(o.paymentType)).length)) + " more needed)"} highlight={comm.earned ? "#0B7A54" : undefined} />
-        <Row icon="" label="Vehicle Expenses" value={totalExpAmt > 0 ? "- " + (fmt(totalExpAmt)) : "None logged"} highlight={totalExpAmt > 0 ? "#D12F2F" : undefined} />
+        <Row icon="box" label="Total Orders"   value={(orders.length) + " assigned"} />
+        <Row icon="check" label="Delivered"       value={(delivered) + " orders"} highlight="#0B7A54" />
+        <Row icon="trophy" label="Commission"      value={comm.earned ? fmt(comm.amount) : "Not yet (" + (Math.max(0,21-orders.filter(o=>o.status==="delivered"&&!isExchange(o.paymentType)).length)) + " more needed)"} highlight={comm.earned ? "#0B7A54" : undefined} />
+        <Row icon="fuel" label="Vehicle Expenses" value={totalExpAmt > 0 ? "- " + (fmt(totalExpAmt)) : "None logged"} highlight={totalExpAmt > 0 ? "#D12F2F" : undefined} />
       </div>
 
       {/* Today's Order Activity */}
@@ -4755,9 +4799,9 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
         <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
           {EXPENSE_TYPES.map(t => (
             <button key={t} onClick={() => setExpType(t)}
-              style={{ background:expType===t?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:expType===t?"1.5px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"7px 14px", cursor:"pointer" }}>
+              style={{ background:expType===t?"rgba(47,91,234,.14)":"#F2F4F7", border:expType===t?"1.5px solid #3D6BF0":"1px solid rgba(17,19,23,.08)", borderRadius:20, padding:"5px 13px 5px 6px", cursor:"pointer" }}>
               <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:expType===t?"#2F5BEA":"rgba(17,19,23,.9)", fontSize:13, fontWeight:expType===t?600:400 }}>
-                {t==="Fuel"?" Fuel":t==="Parking"?"🅿 Parking":t==="Toll"?"🛣 Toll":t==="Car Wash"?"🚿 Car Wash":t==="Maintenance"?"🔧 Maintenance":"📋 "+t}
+                <span style={{ display:"inline-flex", alignItems:"center", gap:7 }}><DF3DIcon name={dfExpIcon(t)} size={22} />{t}</span>
               </span>
             </button>
           ))}
@@ -4819,8 +4863,9 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
             }
             return (
               <div key={e.id||i} style={{ background:"rgba(209,47,47,.05)", border:"1px solid rgba(209,47,47,.15)", borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <div style={{ marginRight:12 }}><DF3DIcon name={dfExpIcon(e.type)} size={36} /></div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{e.type==="Fuel"?"⛽":e.type==="Parking"?"🅿":e.type==="Toll"?"🛣":e.type==="Car Wash"?"🚿":e.type==="Maintenance"?"🔧":"📋"} {e.type}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{e.type}</div>
                   {e.note && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>{e.note}</div>}
                   <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, marginTop:2 }}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
                 </div>
@@ -5282,7 +5327,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
   if (myOrders.length === 0) {
     return (
       <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:12, padding:32 }}>
-        <span style={{ fontSize:40 }}>📭</span>
+        <DF3DIcon name="inbox" size={60} />
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:16 }}>No orders to close today</div>
       </div>
     );
@@ -5362,11 +5407,11 @@ function DayClosingTab({ orders, driverId, driverName }) {
             {/* Collection breakdown */}
             <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💵 Cash COD</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name="cash" size={20} />Cash COD</span>
                 <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700 }}>KD {stats.cashAmt.toFixed(3)}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between" }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💳 Online/Link</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name="card" size={20} />Online/Link</span>
                 <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>KD {stats.onlineAmt.toFixed(3)}</span>
               </div>
             </div>
@@ -5376,7 +5421,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
               target="_blank" rel="noopener noreferrer"
               onClick={function(){ setSentStores(function(prev){ var n={...prev}; n[store]=true; return n; }); }}
               style={{ width:"100%", background:"linear-gradient(135deg,#25D366,#128C7E)", border:"none", borderRadius:12, padding:"13px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", textDecoration:"none", boxSizing:"border-box" }}>
-              <span style={{ fontSize:18 }}>💬</span>
+              <DFIcon name="chat" size={18} color="#111317" />
               <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>
                 {isSent ? "Resend to " + store : "Send Report to " + store}
               </span>
@@ -5389,7 +5434,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
       {stores.length > 1 && (
         <button onClick={sendAllWhatsApp}
           style={{ width:"100%", background:"rgba(37,211,102,.1)", border:"1px solid rgba(37,211,102,.3)", borderRadius:12, padding:"14px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", marginTop:4 }}>
-          <span style={{ fontSize:18 }}>📤</span>
+          <DFIcon name="send" size={18} color="#25D366" />
           <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#25D366", fontSize:13, fontWeight:700 }}>Send All Reports</span>
         </button>
       )}
@@ -5718,7 +5763,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.2";
+var DF_VERSION = "5.2.3";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -6875,7 +6920,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
             history:   { kicker:"Past days", title:"History" },
             transfers: { kicker:"Review driver transfer requests", title:"Transfers" },
           }[tab] || {};
-          return <DFHero topBar={adminTop} kicker={T.kicker} title={T.title} />;
+          return <DFHero topBar={adminTop} kicker={T.kicker} title={T.title} tail={tab === "upload" || tab === "notifs"} />;
         })()}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
@@ -7038,7 +7083,10 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 
             {transfers.length === 0 ? (
               <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No transfer requests yet</div>
-            ) : transfers.slice().reverse().map(function(tr) {
+            ) : transfers.slice().sort(function(a, b) {
+              var ta = Date.parse(a.createdAt) || 0, tb = Date.parse(b.createdAt) || 0;
+              return tb - ta; // newest first
+            }).map(function(tr) {
               const fromDriver = DRIVERS.find(d => d.id === tr.fromDriverId);
               const toDriver   = DRIVERS.find(d => d.id === tr.toDriverId);
               const isPending  = tr.status === "pending";
@@ -7046,7 +7094,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                 <div key={tr.id} style={{ background:isPending?"rgba(17,19,23,.055)":"rgba(17,19,23,.022)", border:"1px solid " + (isPending?"rgba(47,91,234,.3)":tr.status==="approved"?"rgba(11,122,84,.2)":"rgba(209,47,47,.2)"), borderRadius:16, padding:16, marginBottom:12 }}>
                   {/* Status banner */}
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{new Date(tr.createdAt).toLocaleTimeString("en-KW", { hour:"2-digit", minute:"2-digit" })}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{(function(){ var d = new Date(tr.createdAt); return isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit", hour12:true }); })()}</div>
                     <span style={{ background:isPending?"rgba(168,100,0,.15)":tr.status==="approved"?"rgba(11,122,84,.15)":"rgba(209,47,47,.15)", color:isPending?"#A86400":tr.status==="approved"?"#0B7A54":"#D12F2F", borderRadius:20, padding:"3px 10px", fontSize:11, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:600 }}>
                       {isPending ? " Pending" : tr.status === "approved" ? " Approved" : "x Rejected"}
                     </span>
@@ -7190,7 +7238,7 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
       {/* ── Content (scrolls under the floating bar) ── */}
       <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
         {hero && (
-          <DFHero topBar={topBar} kicker={hero.kicker} title={hero.title}>
+          <DFHero topBar={topBar} kicker={hero.kicker} title={hero.title} tail={tab === "warehouse" || tab === "expenses" || tab === "dayclose" || tab === "profile"}>
             {hero.date ? dateDrop : null}
           </DFHero>
         )}
@@ -7411,7 +7459,7 @@ async function dbLoadTransfers() {
   return data.map(function(r) { return {
     id: r.id, order: r.order_data ? JSON.parse(r.order_data) : {},
     fromDriverId: r.from_driver_id, toDriverId: r.to_driver_id,
-    reason: r.reason||"", status: r.status,
+    reason: r.reason||"", status: r.status, createdAt: r.created_at || "",
   }; });
 }
 
