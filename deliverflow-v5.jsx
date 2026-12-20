@@ -423,11 +423,11 @@ function detectArea(address) {
 }
 
 const STATUS_CFG = {
-  pending:   { label:"Pending",   color:"#A86400", bg:"rgba(168,100,0,.15)",  icon:"" },
-  collected: { label:"Collected", color:"#08739A", bg:"rgba(8,115,154,.15)",   icon:"📦" },
-  delivered: { label:"Delivered", color:"#0B7A54", bg:"rgba(11,122,84,.15)",  icon:"" },
-  cancelled: { label:"Cancelled", color:"#D12F2F", bg:"rgba(209,47,47,.15)",   icon:"" },
-  postponed: { label:"Postponed", color:"#6D45D9", bg:"rgba(109,69,217,.15)",  icon:"" },
+  pending:   { label:"Pending",   color:"#7A4F00", bg:"#FFF1D6",  icon:"" },
+  collected: { label:"Collected", color:"#0D6A6B", bg:"#DDF3F2",   icon:"📦" },
+  delivered: { label:"Delivered", color:"#136C3A", bg:"#DDF5E7",  icon:"" },
+  cancelled: { label:"Cancelled", color:"#A3261B", bg:"#FDE2E0",   icon:"" },
+  postponed: { label:"Postponed", color:"#5B3CC4", bg:"#ECE6FD",  icon:"" },
 };
 
 const fmt = n => "KD " + Number(n).toFixed(3);
@@ -444,16 +444,16 @@ function uid() {
 /*  Shared UI  */
 const Badge = ({ status }) => {
   const c = STATUS_CFG[status] || STATUS_CFG.pending;
-  return <span style={{ background:c.bg, color:c.color, borderRadius:20, padding:"3px 10px", fontSize:11, fontWeight:600, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", whiteSpace:"nowrap" }}>{c.icon} {c.label}</span>;
+  return <span style={{ background:c.bg, color:c.color, borderRadius:999, padding:"5px 10px", fontSize:11, fontWeight:700, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", whiteSpace:"nowrap" }}>{c.icon} {c.label}</span>;
 };
 const Pill = ({ label, active, onClick, count }) => (
-  <button onClick={onClick} style={{ background:active?"#08739A":"rgba(17,19,23,.077)", color:active?"#F2F4F7":"rgba(17,19,23,.9)", border:"none", borderRadius:20, padding:"6px 14px", fontSize:12, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontWeight:active?600:400, cursor:"pointer", whiteSpace:"nowrap", display:"flex", alignItems:"center", gap:5 }}>
-    {label}{count!==undefined&&<span style={{background:active?"rgba(17,19,23,.052)":"rgba(17,19,23,.195)",borderRadius:10,padding:"1px 6px",fontSize:10}}>{count}</span>}
+  <button onClick={onClick} style={{ background:active?"#111317":"#FFFFFF", color:active?"#FFFFFF":"#3A404B", border:"none", borderRadius:999, padding:"8px 14px", fontSize:12, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:active?600:400, cursor:"pointer", whiteSpace:"nowrap", display:"flex", alignItems:"center", gap:5 }}>
+    {label}{count!==undefined&&<span style={{background:active?"rgba(255,255,255,.18)":"#F1F3F6",borderRadius:10,padding:"1px 6px",fontSize:10}}>{count}</span>}
   </button>
 );
 const Toast = ({ msg, toastKind="info" }) => {
   const c2 = { info:"rgba(8,115,154,.9)", success:"rgba(11,122,84,.9)", warn:"rgba(168,100,0,.9)", error:"rgba(209,47,47,.9)" }[toastKind] || "rgba(8,115,154,.9)";
-  return <div style={{ position:"fixed", top:16, left:"50%", transform:"translateX(-50%)", background:c2, borderRadius:30, padding:"10px 20px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, zIndex:400, whiteSpace:"nowrap", boxShadow:"0 8px 32px rgba(17,19,23,.14)", animation:"fadeIn .3s" }}>{msg}</div>;
+  return <div style={{ position:"fixed", top:16, left:"50%", transform:"translateX(-50%)", background:c2, borderRadius:30, padding:"10px 20px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, zIndex:400, whiteSpace:"nowrap", boxShadow:"0 8px 32px rgba(17,19,23,.14)", animation:"fadeIn .3s" }}>{msg}</div>;
 };
 
 // ============================================================
@@ -890,37 +890,38 @@ setProgress("Found " + result.orders.length + " orders for " + (result.driverNam
   }
 
   return (
-    <div style={{ background:"rgba(17,19,23,.044)", border:"1.5px dashed rgba(8,115,154,.35)", borderRadius:18, padding:24 }}>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:4 }}> Upload Delivery PDF</div>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginBottom:18 }}>SAP Business One   Bill-wise Details report</div>
+    <div style={{ background:"#FFFFFF", borderRadius:22, padding:16 }}>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:2 }}>Upload delivery PDF</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:12 }}>SAP Business One · Bill-wise details report</div>
 
       <input ref={fileRef} type="file" accept="application/pdf" style={{ display:"none" }} onChange={e => handleFile(e.target.files[0])} />
 
       <div onClick={() => !parsing && fileRef.current.click()}
         onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); }}
-        style={{ background:"rgba(8,115,154,.05)", borderRadius:14, padding:"28px 20px", textAlign:"center", cursor:parsing?"not-allowed":"pointer", border:"1px solid rgba(8,115,154,.15)" }}>
+        role="button" tabIndex={0} onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && !parsing) fileRef.current.click(); }}
+        style={{ background:"#2F5BEA", borderRadius:22, padding:"26px 20px", textAlign:"center", cursor:parsing?"not-allowed":"pointer", border:"none", boxShadow:"0 10px 24px rgba(47,91,234,.25)" }}>
         {parsing ? (
           <div>
             <div style={{ fontSize:32, marginBottom:10, animation:"spin 1s linear infinite", display:"inline-block" }}></div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:14 }}>{progress}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FFFFFF", fontSize:14 }}>{progress}</div>
           </div>
         ) : file ? (
           <div>
             <div style={{ fontSize:32, marginBottom:8 }}></div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:700 }}>{file.name}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:4 }}>{progress || "Click to upload a different file"}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FFFFFF", fontSize:14, fontWeight:700 }}>{file.name}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(255,255,255,.85)", fontSize:12, marginTop:4 }}>{progress || "Tap to upload a different file"}</div>
           </div>
         ) : (
           <div>
-            <div style={{ fontSize:40, marginBottom:10 }}></div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:600 }}>Drop PDF here or click to browse</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:6 }}>Supports SAP Business One delivery reports</div>
+            <div style={{ display:"flex", justifyContent:"center", marginBottom:10 }}><span style={{ width:52, height:52, borderRadius:16, background:"rgba(255,255,255,.18)", display:"flex", alignItems:"center", justifyContent:"center" }}><DFIcon name="upload" size={26} color="#FFFFFF" /></span></div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FFFFFF", fontSize:16, fontWeight:700 }}>Drop SAP delivery PDF</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(255,255,255,.85)", fontSize:13, marginTop:6 }}>Bill-wise details report · or tap to choose</div>
           </div>
         )}
       </div>
 
-      {error && <div style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.3)", borderRadius:10, padding:"10px 12px", marginTop:10, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A86400", fontSize:13 }}> {error}</div>}
+      {error && <div style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.3)", borderRadius:10, padding:"10px 12px", marginTop:10, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13 }}> {error}</div>}
 
 
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
@@ -1032,7 +1033,7 @@ function LabelScanner({ onExtracted, onError }) {
           border: "1.5px solid rgba(8,115,154,.35)",
           borderRadius:10, padding:"8px 14px",
           color: scanning ? "rgba(8,115,154,.5)" : "#08739A",
-          fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, fontWeight:600,
+          fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600,
           cursor: scanning ? "default" : "pointer",
           whiteSpace:"nowrap", flexShrink:0,
           transition:"opacity .2s",
@@ -1119,7 +1120,7 @@ function ManualOrderForm({ onAdd, driverList }) {
   if (!show) return (
     <div style={{ display:"flex", gap:8, marginBottom:12 }}>
       <button onClick={function(){ setShow(true); }}
-        style={{ flex:1, background:"rgba(47,91,234,.08)", border:"1px dashed rgba(47,91,234,.4)", borderRadius:12, padding:"12px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+        style={{ flex:1, background:"rgba(47,91,234,.08)", border:"1px dashed rgba(47,91,234,.4)", borderRadius:12, padding:"12px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
         + Add Manual Order
       </button>
       <LabelScanner
@@ -1130,9 +1131,9 @@ function ManualOrderForm({ onAdd, driverList }) {
   );
 
   return (
-    <div style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:16, marginBottom:14 }}>
+    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:16, marginBottom:14 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Manual Order Entry</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Manual Order Entry</div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
           <LabelScanner
             onExtracted={fillFromScan}
@@ -1142,33 +1143,33 @@ function ManualOrderForm({ onAdd, driverList }) {
         </div>
       </div>
       {scanMsg && (
-        <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:12 }}>
+        <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:12 }}>
           {scanMsg}
         </div>
       )}
 
       {/* Store */}
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>STORE</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>STORE</div>
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:8 }}>
         {["Trikart Online","Webstore Online","ReStore Online","GadgetPro Online","Other"].map(function(s){
           return <button key={s} onClick={function(){ setStore(s); if(s!=="Other") setCustomStoreName(""); }}
-            style={{ background:store===s?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:store===s?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:store===s?"#08739A":"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{s}</button>;
+            style={{ background:store===s?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:store===s?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:store===s?"#08739A":"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{s}</button>;
         })}
       </div>
       {store === "Other" && (
         <div style={{ marginBottom:12 }}>
           <input type="text" value={customStoreName} onChange={function(e){ setCustomStoreName(e.target.value); }}
             placeholder="Enter store name..."
-            style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"9px 12px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+            style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"9px 12px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
         </div>
       )}
 
       {/* Driver */}
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>ASSIGN TO DRIVER</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>ASSIGN TO DRIVER</div>
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
         {driverList.map(function(d){
           return <button key={d.id} onClick={function(){ setDriver(d.id); }}
-            style={{ background:driver===d.id?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:driver===d.id?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:driver===d.id?"#08739A":"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{d.name}</button>;
+            style={{ background:driver===d.id?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:driver===d.id?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:driver===d.id?"#08739A":"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{d.name}</button>;
         })}
       </div>
 
@@ -1181,30 +1182,30 @@ function ManualOrderForm({ onAdd, driverList }) {
       ].map(function(f){
         return (
           <div key={f[0]} style={{ marginBottom:10 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>{f[0].toUpperCase()}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>{f[0].toUpperCase()}</div>
             <input type={f[3]} value={f[1]} onChange={function(e){ f[2](e.target.value); }} placeholder={f[4]}
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
           </div>
         );
       })}
 
       {/* Area selector — after address */}
       <div style={{ marginBottom:10 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>AREA (KUWAIT)</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>AREA (KUWAIT)</div>
         <input type="text" value={areaSearch}
           onChange={function(e){ setAreaSearch(e.target.value); setArea(""); }}
           placeholder="Type to search area..."
-          style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:area?"10px 10px 0 0":"10", padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", borderBottom:areaSearch&&!area?"none":"1px solid rgba(17,19,23,.156)" }} />
+          style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:area?"10px 10px 0 0":"10", padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", borderBottom:areaSearch&&!area?"none":"1px solid rgba(17,19,23,.156)" }} />
         {area ? (
           <div style={{ background:"rgba(8,115,154,.1)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"8px 12px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:600 }}>{area}</span>
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:600 }}>{area}</span>
             <button onClick={function(){ setArea(""); setAreaSearch(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", cursor:"pointer", fontSize:14 }}>✕</button>
           </div>
         ) : areaSearch ? (
           <div style={{ background:"#1A2035", border:"1px solid rgba(255,255,255,.15)", borderRadius:"0 0 10px 10px", maxHeight:160, overflowY:"auto" }}>
             {ALL_AREAS.filter(function(a){ return a.toLowerCase().includes(areaSearch.toLowerCase()); }).slice(0,20).map(function(a){
               return <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); }}
-                style={{ padding:"8px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
+                style={{ padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
             })}
           </div>
         ) : null}
@@ -1217,26 +1218,26 @@ function ManualOrderForm({ onAdd, driverList }) {
       ].map(function(f){
         return (
           <div key={f[0]} style={{ marginBottom:10 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>{f[0].toUpperCase()}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>{f[0].toUpperCase()}</div>
             <input type={f[3]} value={f[1]} onChange={function(e){ f[2](e.target.value); }} placeholder={f[4]}
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
           </div>
         );
       })}
 
       {/* Payment */}
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>PAYMENT TYPE</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>PAYMENT TYPE</div>
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:14 }}>
         {MANUAL_PAYS.map(function(p){
           return <button key={p} onClick={function(){ setPay(p); }}
-            style={{ background:pay===p?"rgba(11,122,84,.15)":"rgba(17,19,23,.066)", border:pay===p?"1.5px solid #0B7A54":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:pay===p?"#0B7A54":"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{p}</button>;
+            style={{ background:pay===p?"rgba(11,122,84,.15)":"rgba(17,19,23,.066)", border:pay===p?"1.5px solid #0B7A54":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", color:pay===p?"#0B7A54":"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{p}</button>;
         })}
       </div>
 
-      {err && <div style={{ color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>{err}</div>}
+      {err && <div style={{ color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>{err}</div>}
 
       <button onClick={submit}
-        style={{ width:"100%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:12, padding:"13px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:14, fontWeight:700, cursor:"pointer" }}>
+        style={{ width:"100%", background:"#2F5BEA", border:"none", borderRadius:12, padding:"13px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, fontWeight:700, cursor:"pointer" }}>
         Add Order
       </button>
     </div>
@@ -1392,7 +1393,7 @@ function SupabaseDBManager({ onOrdersRefresh }) {
       {/* Header */}
       <button onClick={function(){ setOpen(function(p){return !p;}); if (!open) fetchCounts(); }}
         style={{ width:"100%", background:"#FFFFFF", border:"none", padding:"12px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
           🗄️ Supabase DB Manager
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -1405,19 +1406,19 @@ function SupabaseDBManager({ onOrdersRefresh }) {
         <div style={{ background:"#FFFFFF", padding:"14px 16px" }}>
 
           {/* Status message */}
-          {msg && <div style={{ background: msg.startsWith("✅") ? "rgba(21,128,61,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (msg.startsWith("✅") ? "rgba(21,128,61,.3)" : "rgba(209,47,47,.3)"), borderRadius:8, padding:"8px 12px", marginBottom:12, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color: msg.startsWith("✅") ? "#15803D" : "#D12F2F", fontSize:12 }}>{msg}</div>}
+          {msg && <div style={{ background: msg.startsWith("✅") ? "rgba(21,128,61,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (msg.startsWith("✅") ? "rgba(21,128,61,.3)" : "rgba(209,47,47,.3)"), borderRadius:8, padding:"8px 12px", marginBottom:12, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: msg.startsWith("✅") ? "#15803D" : "#D12F2F", fontSize:12 }}>{msg}</div>}
 
           {/* Confirm dialog */}
           {confirm && (
             <div style={{ background:"rgba(209,47,47,.08)", border:"1px solid rgba(209,47,47,.3)", borderRadius:10, padding:"12px 14px", marginBottom:12 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, marginBottom:10 }}>{confirm.label}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, marginBottom:10 }}>{confirm.label}</div>
               <div style={{ display:"flex", gap:8 }}>
                 <button onClick={function(){ confirm.action(); setConfirm(null); }}
-                  style={{ background:"#D12F2F", border:"none", borderRadius:8, padding:"7px 16px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+                  style={{ background:"#D12F2F", border:"none", borderRadius:8, padding:"7px 16px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
                   Yes, Delete
                 </button>
                 <button onClick={function(){ setConfirm(null); }}
-                  style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:8, padding:"7px 16px", color:"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+                  style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:8, padding:"7px 16px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
                   Cancel
                 </button>
               </div>
@@ -1427,8 +1428,8 @@ function SupabaseDBManager({ onOrdersRefresh }) {
           {/* Count panel */}
           <div style={{ marginBottom:16 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600 }}>ORDER COUNTS</div>
-              <button onClick={fetchCounts} style={{ background:"none", border:"none", color:"#08739A", fontSize:12, cursor:"pointer", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif" }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600 }}>ORDER COUNTS</div>
+              <button onClick={fetchCounts} style={{ background:"none", border:"none", color:"#08739A", fontSize:12, cursor:"pointer", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
                 {loading ? "Loading..." : "↻ Refresh"}
               </button>
             </div>
@@ -1440,8 +1441,8 @@ function SupabaseDBManager({ onOrdersRefresh }) {
                   var c = counts.byDriver[d.id] || { today:0, total:0 };
                   return (
                     <div key={d.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 0", borderBottom:"1px solid rgba(17,19,23,.055)" }}>
-                      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600, width:90 }}>{d.name}</div>
-                      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, flex:1 }}>
+                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600, width:90 }}>{d.name}</div>
+                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, flex:1 }}>
                         Today: <span style={{ color:"#08739A", fontWeight:700 }}>{c.today}</span>
                         {"  "}Total: <span style={{ color:"#2F5BEA", fontWeight:700 }}>{c.total}</span>
                       </div>
@@ -1453,8 +1454,8 @@ function SupabaseDBManager({ onOrdersRefresh }) {
 
                 {/* Totals row */}
                 <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 0" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, fontWeight:700, width:90 }}>ALL</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, flex:1 }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, fontWeight:700, width:90 }}>ALL</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, flex:1 }}>
                     Today: <span style={{ color:"#08739A", fontWeight:700 }}>{counts.todayTotal}</span>
                     {"  "}Total: <span style={{ color:"#2F5BEA", fontWeight:700 }}>{counts.grandTotal}</span>
                   </div>
@@ -1463,7 +1464,7 @@ function SupabaseDBManager({ onOrdersRefresh }) {
                 </div>
               </div>
             ) : (
-              <button onClick={fetchCounts} style={{ width:"100%", background:"rgba(17,19,23,.044)", border:"1px dashed rgba(17,19,23,.156)", borderRadius:10, padding:"12px", color:"rgba(17,19,23,.65)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>
+              <button onClick={fetchCounts} style={{ width:"100%", background:"#FFFFFF", border:"1px dashed rgba(17,19,23,.156)", borderRadius:10, padding:"12px", color:"rgba(17,19,23,.65)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>
                 Tap to load order counts from Supabase
               </button>
             )}
@@ -1471,15 +1472,15 @@ function SupabaseDBManager({ onOrdersRefresh }) {
 
           {/* Search & Delete */}
           <div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600, marginBottom:10 }}>SEARCH & DELETE SPECIFIC ORDER</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600, marginBottom:10 }}>SEARCH & DELETE SPECIFIC ORDER</div>
             <div style={{ display:"flex", gap:8, marginBottom:10 }}>
               <input
                 value={searchQ} onChange={function(e){ setSearchQ(e.target.value); }}
                 onKeyDown={function(e){ if(e.key==="Enter") doSearch(); }}
                 placeholder="Invoice no / customer / phone / driver..."
-                style={{ flex:1, background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }}
+                style={{ flex:1, background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }}
               />
-              <button onClick={doSearch} style={{ background:"#2F5BEA", border:"none", borderRadius:10, padding:"9px 16px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+              <button onClick={doSearch} style={{ background:"#2F5BEA", border:"none", borderRadius:10, padding:"9px 16px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
                 {searching ? "..." : "Search"}
               </button>
             </div>
@@ -1487,24 +1488,24 @@ function SupabaseDBManager({ onOrdersRefresh }) {
             {results !== null && (
               <div>
                 {results.length === 0 ? (
-                  <div style={{ textAlign:"center", padding:"16px 0", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13 }}>No results found</div>
+                  <div style={{ textAlign:"center", padding:"16px 0", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13 }}>No results found</div>
                 ) : (
                   <div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11, marginBottom:8 }}>{results.length} result{results.length!==1?"s":""} (max 50)</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11, marginBottom:8 }}>{results.length} result{results.length!==1?"s":""} (max 50)</div>
                     {results.map(function(r) {
                       var drvName = (DRIVERS.find(function(d){ return d.id===r.driver_id; })||{}).name || r.driver_id;
                       var statusColor = { pending:"#A86400", delivered:"#15803D", cancelled:"#D12F2F", postponed:"#6D45D9", collected:"#08739A" }[r.status] || "#fff";
                       return (
-                        <div key={r.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 10px", background:"rgba(17,19,23,.033)", borderRadius:8, marginBottom:6, border:"1px solid rgba(17,19,23,.066)" }}>
+                        <div key={r.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 10px", background:"#FFFFFF", borderRadius:8, marginBottom:6, border:"1px solid rgba(17,19,23,.066)" }}>
                           <div style={{ flex:1, minWidth:0 }}>
                             <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{r.invoice_no}</span>
-                              {r.online_order_no && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:11 }}>OO#{r.online_order_no}</span>}
-                              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}>{drvName}</span>
-                              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{r.assigned_date||"—"}</span>
-                              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:statusColor, fontSize:11, fontWeight:600 }}>{r.status}</span>
+                              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{r.invoice_no}</span>
+                              {r.online_order_no && <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:11 }}>OO#{r.online_order_no}</span>}
+                              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}>{drvName}</span>
+                              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{r.assigned_date||"—"}</span>
+                              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:statusColor, fontSize:11, fontWeight:600 }}>{r.status}</span>
                             </div>
-                            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11, marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{r.customer||"—"}  {r.store||""}</div>
+                            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11, marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{r.customer||"—"}  {r.store||""}</div>
                           </div>
                           <button onClick={function(){ setConfirm({ label:"Delete " + r.invoice_no + " (" + drvName + ", " + r.status + ")?", action:function(){ deleteOrder(r.id, r.invoice_no); } }); }}
                             style={{ background:"rgba(209,47,47,.12)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"6px 10px", color:"#D12F2F", fontSize:13, cursor:"pointer", flexShrink:0 }}>
@@ -1541,6 +1542,299 @@ function useIsDesktop() {
 function dfGrid(isDesktop) {
   return isDesktop ? { display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(360px, 1fr))", columnGap:14, alignItems:"start" } : undefined;
 }
+// ============================================================
+// v5.0 REDESIGN UI KIT (Dec 2026): shared pieces for the new layout
+// Pure presentation: no data logic lives here.
+// ============================================================
+var DF_F = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+var DF_H = "'Space Grotesk',Inter,-apple-system,BlinkMacSystemFont,sans-serif";
+var DF_HERO_BG = "linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 60%,#F2F4F7 100%)";
+var DF_UI_CSS = "@keyframes dfCardIn{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes dfMenuIn{from{transform:translateY(-6px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes dfLive{0%,100%{opacity:1}50%{opacity:.35}}.df-card{animation:dfCardIn .4s ease-out both}.df-menu{animation:dfMenuIn .18s ease-out both;transform-origin:top left}.df-live{animation:dfLive 1.4s ease-in-out infinite}.df-noscroll::-webkit-scrollbar{display:none}.df-noscroll{scrollbar-width:none}@media (prefers-reduced-motion: reduce){.df-card,.df-menu,.df-live{animation:none}}";
+
+function DFLogo({ size }) {
+  var s = size || 30;
+  return (
+    <svg width={s} height={s} viewBox="0 0 200 200" aria-hidden="true">
+      <rect width="200" height="200" rx="48" fill="#2F5BEA"/>
+      <polygon points="100,42 154,73 100,104 46,73" fill="#fff"/>
+      <polygon points="46,73 100,104 100,162 46,131" fill="#fff" fillOpacity=".6"/>
+      <polygon points="154,73 100,104 100,162 154,131" fill="#fff" fillOpacity=".35"/>
+    </svg>
+  );
+}
+
+var DF_ICONS = {
+  warehouse: <g><path d="M3 10 12 4l9 6v10H3z"/><path d="M8 20v-6h8v6"/></g>,
+  truck:     <g><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></g>,
+  chart:     <path d="M5 20V10M12 20V4M19 20v-7"/>,
+  card:      <g><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></g>,
+  lock:      <g><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>,
+  user:      <g><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></g>,
+  upload:    <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>,
+  box:       <g><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></g>,
+  bell:      <g><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></g>,
+  pin:       <g><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></g>,
+  search:    <g><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g>,
+  scan:      <path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M8 9v6M11 9v6M14 9v6M17 9v6"/>,
+  phone:     <path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>,
+  chat:      <path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/>,
+  help:      <g><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></g>,
+  transfer:  <path d="M4 8h13l-3-3M20 16H7l3 3"/>,
+  chev:      <path d="M6 9l6 6 6-6"/>,
+  logout:    <g><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></g>,
+  edit:      <g><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></g>,
+  plus:      <path d="M12 5v14M5 12h14"/>,
+  close:     <path d="M6 6l12 12M18 6 6 18"/>,
+  route:     <g><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></g>,
+  id:        <g><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2M14 10h4M14 13h3"/></g>,
+  car:       <g><path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></g>,
+  history:   <g><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4l3 2"/></g>,
+  more:      <g><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></g>,
+  check:     <path d="M5 12.5l4.5 4.5L19 7"/>
+};
+
+function DFIcon({ name, size, color, width }) {
+  var s = size || 20;
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={color || "currentColor"} strokeWidth={width || 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: color || "currentColor", flexShrink:0, display:"block" }}>
+      {DF_ICONS[name] || null}
+    </svg>
+  );
+}
+
+// Status chip colours from the redesign
+var DF_CHIP = {
+  collected: { label:"On the way", bg:"#DDF3F2", fg:"#0D6A6B" },
+  pending:   { label:"Pending",    bg:"#FFF1D6", fg:"#7A4F00" },
+  delivered: { label:"Delivered",  bg:"#DDF5E7", fg:"#136C3A" },
+  postponed: { label:"Postponed",  bg:"#ECE6FD", fg:"#5B3CC4" },
+  cancelled: { label:"Cancelled",  bg:"#FDE2E0", fg:"#A3261B" }
+};
+function dfChipKey(order, adminView) {
+  if (!order) return "pending";
+  if (order.status === "pending" && order.scanned) return "collected";
+  return DF_CHIP[order.status] ? order.status : "pending";
+}
+function DFChip({ k, label, small }) {
+  var c = DF_CHIP[k] || DF_CHIP.pending;
+  return <span style={{ flexShrink:0, fontFamily:DF_F, fontSize:11, fontWeight:700, padding:small?"3px 8px":"5px 10px", borderRadius:999, background:c.bg, color:c.fg, whiteSpace:"nowrap" }}>{label || c.label}</span>;
+}
+function DFTag({ children, tone }) {
+  var tones = { grey:["#F1F3F6","#3A404B"], blue:["#2F5BEA","#FFFFFF"], amber:["#FFF1D6","#7A4F00"], teal:["#DDF3F2","#0D6A6B"] };
+  var t = tones[tone || "grey"];
+  return <span style={{ fontFamily:DF_F, fontSize:12, fontWeight:tone==="blue"?700:600, padding:"4px 9px", borderRadius:8, background:t[0], color:t[1], whiteSpace:"nowrap" }}>{children}</span>;
+}
+
+// Top bar: logo + name on the left, anything on the right
+function DFTopBar({ sub, live, right }) {
+  return (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
+        <DFLogo size={30} />
+        <div style={{ minWidth:0 }}>
+          <div style={{ fontFamily:DF_H, fontSize:20, fontWeight:700, color:"#2546C4", lineHeight:1.05 }}>DeliverFlow</div>
+          {sub && (
+            <div style={{ fontFamily:DF_F, fontSize:11, color:"#3A404B", display:"flex", alignItems:"center", gap:5, marginTop:3, whiteSpace:"nowrap" }}>
+              {sub}
+              {live === "live" && <span className="df-live" style={{ width:7, height:7, borderRadius:"50%", background:"#1E9E5A" }} />}
+              {live === "live" && <span style={{ color:"#136C3A", fontWeight:600 }}>Live</span>}
+              {live === "sync" && <span style={{ color:"#7A4F00", fontWeight:600 }}>Syncing…</span>}
+            </div>
+          )}
+        </div>
+      </div>
+      <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>{right}</div>
+    </div>
+  );
+}
+
+function DFRoundButton({ icon, label, onClick, dark }) {
+  return (
+    <button aria-label={label} title={label} onClick={onClick}
+      style={{ width:44, height:44, borderRadius:"50%", border:"none", background:dark?"#111317":"#FFFFFF", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:dark?"none":"0 2px 8px rgba(20,40,90,.08)", cursor:"pointer", flexShrink:0 }}>
+      <DFIcon name={icon} size={20} color={dark?"#FFFFFF":"#111317"} />
+    </button>
+  );
+}
+
+function DFPillButton({ children, onClick, dark, tone }) {
+  var fg = dark ? "#FFFFFF" : (tone === "amber" ? "#7A4F00" : "#111317");
+  return (
+    <button onClick={onClick}
+      style={{ height:40, padding:"0 14px", borderRadius:999, border:"none", background:dark?"#111317":"#FFFFFF", color:fg, fontFamily:DF_F, fontSize:12, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap" }}>
+      {children}
+    </button>
+  );
+}
+
+// Gradient page top. Children sit below the top bar.
+function DFHero({ topBar, children, title, kicker }) {
+  return (
+    <div style={{ background:DF_HERO_BG, padding:"calc(env(safe-area-inset-top, 0px) + 16px) 16px 14px", display:"flex", flexDirection:"column", gap:14, flexShrink:0 }}>
+      {topBar}
+      {(title || kicker) && (
+        <div>
+          {kicker && <div style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C" }}>{kicker}</div>}
+          {title && <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"#111317", lineHeight:1.2 }}>{title}</div>}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
+// Search field in the redesign's pill style
+function DFSearch({ value, onChange, placeholder }) {
+  return (
+    <div style={{ flex:1, display:"flex", alignItems:"center", gap:8, background:"rgba(255,255,255,.88)", borderRadius:999, height:48, padding:"0 8px 0 16px", minWidth:0 }}>
+      <DFIcon name="search" size={16} color="#4A505C" />
+      <input type="search" value={value} onChange={function(e){ onChange(e.target.value); }} placeholder={placeholder}
+        style={{ flex:1, minWidth:0, border:"none", outline:"none", background:"transparent", fontFamily:DF_F, fontSize:16, color:"#111317", height:44 }} />
+      {value ? (
+        <button aria-label="Clear search" onClick={function(){ onChange(""); }}
+          style={{ width:36, height:36, borderRadius:"50%", border:"none", background:"#EEF1F5", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+          <DFIcon name="close" size={14} color="#3A404B" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+// Row of dropdown boxes (Date / Store / Payment …). items: [{ key, title, value, options:[{ label, value, count, date }], onPick }]
+function DFDropdowns({ items }) {
+  const [open, setOpen] = useState(null);
+  var n = items.length;
+  var openIdx = -1;
+  items.forEach(function(it, i){ if (it.key === open) openIdx = i; });
+  var openItem = openIdx >= 0 ? items[openIdx] : null;
+  var menuPos = openIdx <= 0 ? { left:0 } : (openIdx === n - 1 ? { right:0 } : { left:"calc(" + (openIdx * 100 / n) + "% - 20px)" });
+  return (
+    <div style={{ display:"flex", gap:8, position:"relative" }}>
+      {open && <div onClick={function(){ setOpen(null); }} style={{ position:"fixed", inset:0, zIndex:40 }} />}
+      {items.map(function(it) {
+        var isOpen = open === it.key;
+        return (
+          <button key={it.key} onClick={function(){ setOpen(isOpen ? null : it.key); }} aria-expanded={isOpen}
+            style={{ flex:1, minWidth:0, height:48, borderRadius:16, border:"1px solid " + (isOpen ? "#2F5BEA" : "#D6DBE2"), background:"#FFFFFF", display:"flex", alignItems:"center", gap:6, padding:"0 10px", textAlign:"left", cursor:"pointer", position:"relative", zIndex:isOpen?41:"auto" }}>
+            <span style={{ display:"flex", flexDirection:"column", minWidth:0, flex:1 }}>
+              <span style={{ fontFamily:DF_F, fontSize:10, fontWeight:600, color:"#5B6270", textTransform:"uppercase", letterSpacing:".4px" }}>{it.title}</span>
+              <span style={{ fontFamily:DF_F, fontSize:13, fontWeight:700, color:"#111317", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{it.value}</span>
+            </span>
+            <span style={{ transform:"rotate(" + (isOpen ? 180 : 0) + "deg)", transition:"transform .2s" }}><DFIcon name="chev" size={14} color="#111317" width={2.4} /></span>
+          </button>
+        );
+      })}
+      {openItem && (
+        <div className="df-menu" role="listbox"
+          style={Object.assign({ position:"absolute", top:54, width:220, maxWidth:"100%", maxHeight:320, overflowY:"auto", zIndex:42, background:"#FFFFFF", borderRadius:18, padding:6, boxShadow:"0 16px 40px rgba(20,40,90,.18)", display:"flex", flexDirection:"column" }, menuPos)}>
+          {openItem.options.map(function(o, i) {
+            if (o.date) {
+              return (
+                <label key={"d" + i} style={{ minHeight:44, borderRadius:12, display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, padding:"0 12px", fontFamily:DF_F, fontSize:14, fontWeight:500, color:"#111317" }}>
+                  {o.label}
+                  <input type="date" onChange={function(e){ if (e.target.value) { openItem.onPick(e.target.value, o); setOpen(null); } }}
+                    style={{ fontFamily:DF_F, fontSize:14, border:"1px solid #D6DBE2", borderRadius:10, padding:"6px 8px", colorScheme:"light", maxWidth:140 }} />
+                </label>
+              );
+            }
+            var sel = o.label === openItem.value;
+            return (
+              <button key={String(o.value) + i} role="option" aria-selected={sel} onClick={function(){ openItem.onPick(o.value, o); setOpen(null); }}
+                style={{ minHeight:44, border:"none", borderRadius:12, background:sel?"#EEF2FD":"transparent", display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, padding:"0 12px", fontFamily:DF_F, fontSize:14, fontWeight:sel?700:500, color:"#111317", cursor:"pointer", textAlign:"left" }}>
+                <span>{o.label}{o.count !== undefined && <span style={{ color:"#5B6270", fontWeight:500 }}> · {o.count}</span>}</span>
+                {sel && <span style={{ fontFamily:DF_F, fontSize:12, fontWeight:600, color:"#2546C4" }}>Selected</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Status tabs: black pill when active
+function DFTabs({ tabs, active, onPick }) {
+  return (
+    <div className="df-noscroll" style={{ display:"flex", gap:6, overflowX:"auto", padding:"2px 0 4px" }}>
+      {tabs.map(function(t) {
+        var on = t.id === active;
+        return (
+          <button key={t.id} onClick={function(){ onPick(t.id); }}
+            style={{ flexShrink:0, height:40, padding:"0 16px", borderRadius:999, border:"none", background:on?"#111317":"#FFFFFF", color:on?"#FFFFFF":"#3A404B", fontFamily:DF_F, fontSize:13, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap" }}>
+            {t.label}{t.count !== undefined ? " · " + t.count : ""}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Floating dark bottom bar. items: [{ id, label, icon, badge }]
+function DFFloatNav({ items, active, onPick, activeLabel }) {
+  return (
+    <nav aria-label="Main" style={{ position:"absolute", left:0, right:0, bottom:"calc(env(safe-area-inset-bottom, 0px) + 14px)", display:"flex", justifyContent:"center", padding:"0 16px", pointerEvents:"none", zIndex:30 }}>
+      <div style={{ width:"100%", maxWidth:560, height:64, borderRadius:999, background:"#111317", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 8px", boxShadow:"0 10px 30px rgba(17,19,23,.25)", pointerEvents:"auto", gap:2 }}>
+        {items.map(function(it) {
+          var on = it.id === active;
+          var badge = it.badge > 0 ? (
+            <span style={{ position:"absolute", top:4, right:on?2:4, minWidth:16, height:16, borderRadius:8, background:it.badgeTone==="blue"?"#2F5BEA":"#E5484D", color:"#fff", fontFamily:DF_F, fontSize:10, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", padding:"0 4px", border:"2px solid #111317" }}>{it.badge > 99 ? "99+" : it.badge}</span>
+          ) : null;
+          if (on) {
+            return (
+              <button key={it.id} onClick={function(){ onPick(it.id); }} aria-current="page"
+                style={{ position:"relative", height:48, borderRadius:999, border:"none", background:"#FFFFFF", display:"flex", alignItems:"center", gap:6, padding:"0 14px", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:700, cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
+                <DFIcon name={it.icon} size={18} color="#2F5BEA" />{(on && activeLabel) || it.label}{badge}
+              </button>
+            );
+          }
+          return (
+            <button key={it.id} onClick={function(){ onPick(it.id); }} aria-label={it.label} title={it.label}
+              style={{ position:"relative", width:44, height:44, borderRadius:"50%", border:"none", background:"transparent", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0 }}>
+              <DFIcon name={it.icon} size={20} color="#A9AEB8" />{badge}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+// Date choices shared by driver + admin: Today, Yesterday, each date that has orders, pick a date
+function dfParseDMY(d) {
+  var p = String(d || "").split("/");
+  if (p.length !== 3) return null;
+  var dt = new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
+  return isNaN(dt.getTime()) ? null : dt;
+}
+function dfDateLabel(ds) {
+  var today = new Date().toDateString();
+  var yest = new Date(Date.now() - 86400000).toDateString();
+  if (!ds || ds === today) return "Today";
+  if (ds === yest) return "Yesterday";
+  if (ds === "all7") return "Last 7 days";
+  var dt = new Date(ds);
+  if (isNaN(dt.getTime())) return "Today";
+  return dt.getDate() + " " + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()] + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][dt.getMonth()];
+}
+function dfDateOptions(orders, withWeek) {
+  var counts = {};
+  (orders || []).forEach(function(o) {
+    var dt = dfParseDMY(o.assignedDate || o.date || "");
+    if (dt) { var k = dt.toDateString(); counts[k] = (counts[k] || 0) + 1; }
+  });
+  var today = new Date().toDateString();
+  var yest = new Date(Date.now() - 86400000).toDateString();
+  var opts = [{ label:"Today", value:null, count:counts[today] || 0 }, { label:"Yesterday", value:yest, count:counts[yest] || 0 }];
+  if (withWeek) opts.push({ label:"Last 7 days", value:"all7" });
+  Object.keys(counts).sort(function(a, b){ return new Date(b) - new Date(a); }).forEach(function(k) {
+    if (k === today || k === yest) return;
+    opts.push({ label:dfDateLabel(k), value:k, count:counts[k] });
+  });
+  opts.push({ label:"Pick date", date:true });
+  return opts;
+}
+function dfDateFromInput(v) { return new Date(v + "T12:00:00").toDateString(); }
+
 function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpdate, onOrdersRefresh }) {
   const [parsed, setParsed] = useState(null);
   const [assignTo, setAssignTo] = useState("");
@@ -1602,7 +1896,7 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
 
           {allOrders.length > 0 && (
             <div style={{ marginTop:20 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:12 }}>Today&apos;s Assigned Orders</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:12 }}>Today&apos;s Assigned Orders</div>
               {DRIVERS.map(function(d) {
                 var _todayStr = new Date().toDateString();
                 const dOrders = allOrders.filter(function(o) {
@@ -1621,34 +1915,34 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
                 const postponed = dOrders.filter(function(o) { return o.status === "postponed"; }).length;
                 if (!dOrders.length) return null;
                 return (
-                  <div key={d.id} style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.088)", borderRadius:14, padding:14, marginBottom:10 }}>
+                  <div key={d.id} style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:14, padding:14, marginBottom:10 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
-                      <div style={{ width:38, height:38, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:800, color:"#fff", fontSize:13 }}>{d.avatar}</div>
+                      <div style={{ width:38, height:38, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:800, color:"#fff", fontSize:13 }}>{d.avatar}</div>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{d.name}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{dOrders.length} orders</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{d.name}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{dOrders.length} orders</div>
                       </div>
                       <div style={{ textAlign:"right" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:700 }}>{done + cancelled + postponed}/{dOrders.length}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>updated</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:700 }}>{done + cancelled + postponed}/{dOrders.length}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>updated</div>
                       </div>
                     </div>
                     <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:6 }}>
                       <div style={{ background:"rgba(8,115,154,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:800 }}>{collected}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Collected</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:800 }}>{collected}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Collected</div>
                       </div>
                       <div style={{ background:"rgba(11,122,84,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:800 }}>{done}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Delivered</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:800 }}>{done}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Delivered</div>
                       </div>
                       <div style={{ background:"rgba(209,47,47,.1)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>{cancelled}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Cancelled</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>{cancelled}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Cancelled</div>
                       </div>
                       <div style={{ background:"rgba(109,69,217,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#6D45D9", fontSize:14, fontWeight:800 }}>{postponed}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Postponed</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#6D45D9", fontSize:14, fontWeight:800 }}>{postponed}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Postponed</div>
                       </div>
                     </div>
                   </div>
@@ -1660,30 +1954,30 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
       ) : (
         <div>
           <div style={{ background:"rgba(8,115,154,.08)", border:"1px solid rgba(8,115,154,.3)", borderRadius:16, padding:16, marginBottom:16 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:15, fontWeight:700 }}>Orders Extracted: {parsed.orders.length}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:2 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:15, fontWeight:700 }}>Orders Extracted: {parsed.orders.length}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:2 }}>
               {parsed.company} &nbsp; Suggested: <strong style={{ color:"#111317" }}>{parsed.driverName}</strong>
             </div>
             <div style={{ display:"flex", gap:12, marginTop:10 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12 }}>New: {parsed.fresh ? parsed.fresh.length : parsed.orders.length}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:12 }}>New: {parsed.fresh ? parsed.fresh.length : parsed.orders.length}</div>
               {parsed.dupes && parsed.dupes.length > 0 && (
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:600 }}>Duplicates: {parsed.dupes.length}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:600 }}>Duplicates: {parsed.dupes.length}</div>
               )}
             </div>
           </div>
 
           {parsed.dupes && parsed.dupes.length > 0 && (
             <div style={{ background:"rgba(168,100,0,.08)", border:"1px solid rgba(168,100,0,.3)", borderRadius:14, padding:"12px 14px", marginBottom:14 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:6 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:6 }}>
                 {parsed.dupes.length} Duplicate Order{parsed.dupes.length > 1 ? "s" : ""} Found
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:10, lineHeight:1.5 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:10, lineHeight:1.5 }}>
                 These invoices already exist. They are unchecked by default. You can include them if needed.
               </div>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                 {parsed.dupes.map(function(o) {
                   return (
-                    <span key={o.invoiceNo} style={{ background:"rgba(168,100,0,.15)", border:"1px solid rgba(168,100,0,.3)", borderRadius:20, padding:"3px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A86400", fontSize:11 }}>
+                    <span key={o.invoiceNo} style={{ background:"rgba(168,100,0,.15)", border:"1px solid rgba(168,100,0,.3)", borderRadius:20, padding:"3px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:11 }}>
                       #{o.invoiceNo} - {o.customer}
                     </span>
                   );
@@ -1696,21 +1990,21 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
             const so = parsed.orders.filter(function(o) { return o.store === s; });
             if (!so.length) return null;
             return (
-              <div key={s} style={{ background:"rgba(17,19,23,.033)", borderRadius:10, padding:"8px 12px", marginBottom:6, display:"flex", justifyContent:"space-between" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{s}</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{so.length} orders</span>
+              <div key={s} style={{ background:"#FFFFFF", borderRadius:10, padding:"8px 12px", marginBottom:6, display:"flex", justifyContent:"space-between" }}>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{s}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{so.length} orders</span>
               </div>
             );
           })}
 
           <div style={{ marginTop:16, marginBottom:12 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:8 }}>ASSIGN TO DRIVER</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:8 }}>ASSIGN TO DRIVER</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {DRIVERS.map(function(d) {
                 return (
                   <button key={d.id} onClick={function() { setAssignTo(d.id); }} style={{ display:"flex", alignItems:"center", gap:8, background:assignTo===d.id?"rgba(8,115,154,.15)":"rgba(17,19,23,.055)", border:assignTo===d.id?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"10px 14px", cursor:"pointer" }}>
-                    <div style={{ width:30, height:30, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:11, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
-                    <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:assignTo===d.id?"#08739A":"#111317", fontSize:13, fontWeight:600 }}>{d.name}</span>
+                    <div style={{ width:30, height:30, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
+                    <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:assignTo===d.id?"#08739A":"#111317", fontSize:13, fontWeight:600 }}>{d.name}</span>
                   </button>
                 );
               })}
@@ -1718,7 +2012,7 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
           </div>
 
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{selected.size} of {parsed.orders.length} selected</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{selected.size} of {parsed.orders.length} selected</div>
             <button onClick={function() {
               if (selectAll) {
                 setSelected(new Set());
@@ -1728,7 +2022,7 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
                 setSelected(s);
               }
               setSelectAll(function(v) { return !v; });
-            }} style={{ background:"none", border:"none", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+            }} style={{ background:"none", border:"none", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
               {selectAll ? "Deselect All" : "Select All"}
             </button>
           </div>
@@ -1743,13 +2037,13 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
                     {selected.has(i) ? "v" : ""}
                   </div>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{o.customer}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>#{o.invoiceNo} · {o.store}</div>
-                    {o.onlineOrderNo ? <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>Online Order: {o.onlineOrderNo}</div> : null}
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{o.customer}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>#{o.invoiceNo} · {o.store}</div>
+                    {o.onlineOrderNo ? <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>Online Order: {o.onlineOrderNo}</div> : null}
                   </div>
                   <div style={{ textAlign:"right", flexShrink:0 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10 }}><PaymentBadge payType={o.paymentType} small /></div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10 }}><PaymentBadge payType={o.paymentType} small /></div>
                   </div>
                 </div>
               );
@@ -1757,9 +2051,9 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
           </div>
 
           <div style={{ display:"flex", gap:10 }}>
-            <button onClick={function() { setParsed(null); setSelected(new Set()); }} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:14, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", cursor:"pointer" }}>Back</button>
+            <button onClick={function() { setParsed(null); setSelected(new Set()); }} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:14, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", cursor:"pointer" }}>Back</button>
             <button onClick={handleAssign} disabled={!assignTo || selected.size===0}
-              style={{ flex:2, background:assignTo&&selected.size>0?"linear-gradient(135deg,#08739A,#7C3AED)":"rgba(17,19,23,.11)", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:assignTo?"pointer":"default" }}>
+              style={{ flex:2, background:assignTo&&selected.size>0?"#111317":"rgba(17,19,23,.11)", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:assignTo?"pointer":"default" }}>
               Assign {selected.size} Orders
             </button>
           </div>
@@ -1778,7 +2072,7 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
 // Fix admin order display/edit issues here
 // ============================================================
 /*  Admin: All Orders View  */
-function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder }) {
+function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder, allOrders, selectedDate, onSetSelectedDate, topBar, presence }) {
   const [driverFilter, setDriverFilter] = useState("all");
   const isDesktop = useIsDesktop();
   const [storeFilter, setStoreFilter]   = useState("All Stores");
@@ -1799,56 +2093,88 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder }) 
   const filtered = orders.filter(o =>
     (driverFilter === "all" || o.driverId === driverFilter) &&
     (storeFilter === "All Stores" || o.store === storeFilter) &&
-    (statusFilter === "all" || o.status === statusFilter) &&
+    (statusFilter === "all" || (statusFilter === "collected" ? (o.scanned && o.status === "pending") : o.status === statusFilter)) &&
     (o.customer?.toLowerCase().includes(search.toLowerCase()) || o.invoiceNo?.includes(search) || o.onlineOrderNo?.includes(search))
   );
 
+  const _base = orders.filter(o =>
+    (driverFilter === "all" || o.driverId === driverFilter) &&
+    (storeFilter === "All Stores" || o.store === storeFilter) &&
+    (o.customer?.toLowerCase().includes(search.toLowerCase()) || o.invoiceNo?.includes(search) || o.onlineOrderNo?.includes(search))
+  );
   const totalKD = filtered.reduce((a, o) => a + Number(o.total), 0);
+  var _cnt = function(k) { return _base.filter(function(o){ return k === "collected" ? (o.scanned && o.status === "pending") : o.status === k; }).length; };
+  var _drv = DRIVERS.filter(function(d){ return d.id === driverFilter; })[0];
+  var _kpis = [
+    { label:"Total",     value:_base.length,                         color:"#111317" },
+    { label:"Pending",   value:_cnt("pending"),                      color:"#7A4F00" },
+    { label:"Delivered", value:_cnt("delivered"),                    color:"#136C3A" },
+    { label:"Issues",    value:_cnt("postponed") + _cnt("cancelled"), color:"#A3261B" },
+  ];
 
   return (
-    <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
-      <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Search customer, invoice, order no..."
-        style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 16px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, marginBottom:12, boxSizing:"border-box", outline:"none" }} />
+    <div style={{ display:"flex", flexDirection:"column" }}>
+      <DFHero topBar={topBar}>
+        {presence}
+        <DFSearch value={search} onChange={setSearch} placeholder="Search invoice, OO, customer…" />
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:6 }}>
+          {_kpis.map(function(k){
+            return (
+              <div key={k.label} style={{ background:"#FFFFFF", borderRadius:14, padding:"8px 10px" }}>
+                <div style={{ fontFamily:DF_F, fontSize:10, color:"#4A505C" }}>{k.label}</div>
+                <div style={{ fontFamily:DF_F, fontSize:17, fontWeight:700, color:k.color }}>{k.value}</div>
+              </div>
+            );
+          })}
+        </div>
+        <DFDropdowns items={[
+          { key:"date", title:"Date", value:dfDateLabel(selectedDate), options:dfDateOptions(allOrders, true),
+            onPick:function(v, o){ if (onSetSelectedDate) onSetSelectedDate(o && o.date ? dfDateFromInput(v) : v); } },
+          { key:"store", title:"Store", value:storeFilter === "All Stores" ? "All stores" : String(storeFilter).replace(" Online", ""),
+            options:STORES.map(function(s){ return { label:s === "All Stores" ? "All stores" : String(s).replace(" Online", ""), value:s }; }),
+            onPick:setStoreFilter },
+          { key:"driver", title:"Driver", value:_drv ? _drv.name : "All drivers",
+            options:[{ label:"All drivers", value:"all" }].concat(DRIVERS.map(function(d){ return { label:d.name, value:d.id, count:orders.filter(function(o){ return o.driverId === d.id; }).length }; })),
+            onPick:setDriverFilter }
+        ]} />
+      </DFHero>
 
-      <div style={{ display:"flex", gap:8, overflowX:"auto", marginBottom:10, paddingBottom:2 }}>
-        <Pill label="All Drivers" active={driverFilter==="all"} onClick={() => setDriverFilter("all")} />
-        {DRIVERS.map(d => <Pill key={d.id} label={d.name} active={driverFilter===d.id} onClick={() => setDriverFilter(d.id)} count={orders.filter(o=>o.driverId===d.id).length} />)}
-      </div>
-      <div style={{ display:"flex", gap:8, overflowX:"auto", marginBottom:10, paddingBottom:2 }}>
-        {STORES.map(s => <Pill key={s} label={s} active={storeFilter===s} onClick={() => setStoreFilter(s)} />)}
-      </div>
-      <div style={{ display:"flex", gap:8, overflowX:"auto", marginBottom:14, paddingBottom:2 }}>
-        {[["all","All"],["pending","Pending"],["collected","Collected"],["delivered","Delivered"],["postponed","Postponed"],["cancelled","Cancelled"]].map(function(item) { const v=item[0],l=item[1]; return (
-          <Pill key={v} label={l} active={statusFilter===v} onClick={() => setStatusFilter(v)} count={v==="all"?undefined:orders.filter(o=>o.status===v).length} />
-        )})}
-      </div>
+      <div style={{ padding:"0 16px 120px" }}>
+      <DFTabs active={statusFilter} onPick={setStatusFilter} tabs={[
+        { id:"all",       label:"All",       count:_base.length },
+        { id:"pending",   label:"Pending",   count:_cnt("pending") },
+        { id:"collected", label:"Collected", count:_cnt("collected") },
+        { id:"delivered", label:"Delivered", count:_cnt("delivered") },
+        { id:"postponed", label:"Postponed", count:_cnt("postponed") },
+        { id:"cancelled", label:"Cancelled", count:_cnt("cancelled") },
+      ]} />
 
-      <div style={{ background:"rgba(47,91,234,.08)", border:"1px solid rgba(47,91,234,.2)", borderRadius:12, padding:"10px 14px", marginBottom:10, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}>Showing {filtered.length} orders</span>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:700 }}>{fmt(totalKD)}</span>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontFamily:DF_F, fontSize:12, color:"#4A505C", margin:"6px 2px 8px" }}>
+        <span>Showing {filtered.length} orders</span>
+        <span style={{ fontWeight:700, color:"#111317", fontSize:13 }}>{fmt(totalKD)}</span>
       </div>
 
       {/* Bulk remove toolbar */}
       <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:10, gap:6 }}>
         {!selectMode ? (
           <button onClick={function(){ setSelectMode(true); setSelected(new Set()); }}
-            style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"4px 14px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+            style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"4px 14px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
             Select to Remove
           </button>
         ) : (
           <>
             <button onClick={function(){ setSelected(new Set(filtered.map(function(o){ return o.id||o.invoiceNo; }))); }}
-              style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+              style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
               Select All
             </button>
             {selected.size > 0 && (
               <button onClick={removeSelected}
-                style={{ background:"rgba(209,47,47,.2)", border:"1px solid rgba(209,47,47,.4)", borderRadius:8, padding:"4px 12px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+                style={{ background:"rgba(209,47,47,.2)", border:"1px solid rgba(209,47,47,.4)", borderRadius:8, padding:"4px 12px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600, cursor:"pointer" }}>
                 Remove ({selected.size})
               </button>
             )}
             <button onClick={function(){ setSelectMode(false); setSelected(new Set()); }}
-              style={{ background:"none", border:"1px solid rgba(17,19,23,.11)", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.65)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+              style={{ background:"none", border:"1px solid rgba(17,19,23,.11)", borderRadius:8, padding:"4px 10px", color:"rgba(17,19,23,.65)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
               Cancel
             </button>
           </>
@@ -1856,7 +2182,7 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder }) 
       </div>
 
       {filtered.length === 0 ? (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>No orders found</div>
+        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No orders found</div>
       ) : <div style={dfGrid(isDesktop)}>{filtered.map(function(o, i) {
         var oid = o.id||o.invoiceNo;
         var isChk = selected.has(oid);
@@ -1872,6 +2198,7 @@ function AdminOrdersTab({ orders, onStatusUpdate, onRemoveOrder, onEditOrder }) 
           </div>
         );
       })}</div>}
+      </div>
     </div>
   );
 }
@@ -1880,31 +2207,38 @@ function AdminOrderCard({ order, onStatusUpdate, onEditOrder }) {
   const [exp, setExp] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const driver = DRIVERS.find(d => d.id === order.driverId);
+  var _area = detectArea(order.address);
   return (
-    <div style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.077)", borderRadius:14, marginBottom:8, overflow:"hidden" }}>
-      <div onClick={() => setExp(e => !e)} style={{ padding:"12px 14px", cursor:"pointer" }}>
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:4 }}>
-          <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{order.customer}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:1 }}>#{order.invoiceNo}{order.onlineOrderNo ? <span style={{ display:"inline-block", margin:"0 6px", padding:"1px 7px", borderRadius:6, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.45)", color:"#08739A", fontWeight:700, letterSpacing:.3 }}>OO:{String(order.onlineOrderNo)}</span> : " "}{order.store}</div>
-          </div>
-          <Badge status={order.status} />
+    <div className="df-card" style={{ background:"#FFFFFF", borderRadius:18, marginBottom:8, overflow:"hidden", boxShadow:"0 1px 3px rgba(20,40,90,.06)", border:"1px solid " + (exp ? "#D6DBE2" : "transparent") }}>
+      <div onClick={() => setExp(e => !e)} aria-expanded={exp} style={{ padding:"12px 14px", cursor:"pointer", display:"flex", flexDirection:"column", gap:6 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+          <div style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#111317", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{order.customer}</div>
+          <DFChip k={dfChipKey(order)} label={dfChipKey(order) === "collected" ? "Collected" : null} small />
         </div>
-        <div style={{ display:"flex", gap:10, alignItems:"center", flexWrap:"wrap" }}>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(order.total)}</span>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11 }}><PaymentBadge payType={order.paymentType} small /></span>
-          {driver && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}> {driver.name}</span>}
-          {order.scanned && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:11 }}> Collected</span>}
+        <div style={{ display:"flex", alignItems:"center", gap:6, fontFamily:DF_F, fontSize:12, color:"#5B6270", flexWrap:"wrap" }}>
+          <span>#{order.invoiceNo}</span>
+          {order.onlineOrderNo ? <span style={{ fontWeight:700, padding:"2px 8px", borderRadius:7, background:"#2F5BEA", color:"#FFFFFF" }}>OO {String(order.onlineOrderNo)}</span> : null}
+          <span>{String(order.store || "").replace(" Online", "")}</span>
+        </div>
+        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+          <span style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317" }}>{fmt(order.total)}</span>
+          {order.paymentType && <span style={{ fontFamily:DF_F, fontSize:11, fontWeight:600, padding:"3px 8px", borderRadius:7, background:"#F1F3F6", color:"#3A404B" }}>{order.paymentType}</span>}
+          <span style={{ marginLeft:"auto", fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>{driver ? driver.name : ""}</span>
         </div>
       </div>
       {exp && (
-        <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", padding:"12px 14px", background:"rgba(17,19,23,.052)" }}>
-          <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:4, marginBottom:4  }}>{(function(){ var _a = detectArea(order.address); return _a ? <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"1px 9px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700, marginRight:6 }}>{_a}</span> : null; })()}<span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.875)", fontSize:12  }}>{order.address}</span></div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.875)", fontSize:12, marginBottom:4 }}> {order.phone}</div>
-          {order.note && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#C4B5FD", fontSize:12 }}> {order.note}</div>}
+        <div style={{ padding:"0 14px 14px", display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={{ background:"#F2F4F7", borderRadius:14, padding:"10px 12px", display:"flex", flexDirection:"column", gap:4, fontFamily:DF_F, fontSize:13, color:"#111317" }}>
+            <div style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
+              <span style={{ marginTop:2 }}><DFIcon name="pin" size={15} color="#2546C4" /></span>
+              <span>{_area ? <b style={{ fontWeight:600 }}>{_area} · </b> : null}{order.address || "No address"}</span>
+            </div>
+            <div style={{ color:"#4A505C" }}>{order.phone || "No phone"}</div>
+            {order.note && <div style={{ color:"#5B3CC4", fontSize:12 }}>Note: {order.note}</div>}
+          </div>
           <button onClick={function(e){ e.stopPropagation(); setEditOpen(true); }}
-            style={{ marginTop:10, width:"100%", background:"rgba(47,91,234,.08)", border:"1px solid rgba(47,91,234,.25)", borderRadius:10, padding:"9px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>
-            ✏️ Edit Order Details
+            style={{ height:44, borderRadius:999, border:"1px solid #D6DBE2", background:"#FFFFFF", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:600, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            <DFIcon name="edit" size={16} color="#2F5BEA" />Edit order details
           </button>
         </div>
       )}
@@ -1945,57 +2279,57 @@ function TransferModal({ order, fromDriverId, onRequestTransfer, onClose }) {
         {sent ? (
           <div style={{ textAlign:"center", padding:"20px 0" }}>
             <div style={{ fontSize:48, marginBottom:12 }}></div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:18, fontWeight:700 }}>Transfer Requested!</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:8 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:18, fontWeight:700 }}>Transfer Requested!</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:8 }}>
               Admin has been notified. Awaiting approval.
             </div>
-            <button onClick={onClose} style={{ marginTop:20, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:"12px 32px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", cursor:"pointer" }}>Close</button>
+            <button onClick={onClose} style={{ marginTop:20, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:"12px 32px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", cursor:"pointer" }}>Close</button>
           </div>
         ) : (
           <>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}> Transfer Order</div>
-              <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>x</button>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}> Transfer Order</div>
+              <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>x</button>
             </div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:16 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:16 }}>
               This order belongs to <span style={{ color:"#2F5BEA", fontWeight:600 }}>{ownerDriver?.name}</span>. Request admin to transfer it.
             </div>
 
             {/* Order preview */}
             <div style={{ background:"rgba(47,91,234,.07)", border:"1px solid rgba(47,91,234,.2)", borderRadius:14, padding:"12px 14px", marginBottom:16 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{order.customer}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>#{order.invoiceNo}   {order.store}   {fmt(order.total)}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{order.customer}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>#{order.invoiceNo}   {order.store}   {fmt(order.total)}</div>
             </div>
 
             {/* Transfer type */}
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginBottom:8 }}>TRANSFER TO</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginBottom:8 }}>TRANSFER TO</div>
             <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
               {/* Option: take myself */}
               <button onClick={() => setToDriver(fromDriverId)} style={{ display:"flex", alignItems:"center", gap:10, background:toDriver===fromDriverId?"rgba(8,115,154,.12)":"rgba(17,19,23,.055)", border:toDriver===fromDriverId?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", cursor:"pointer" }}>
-                <div style={{ width:32, height:32, borderRadius:"50%", background:"linear-gradient(135deg,#08739A,#7C3AED)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>ME</div>
+                <div style={{ width:32, height:32, borderRadius:"50%", background:"#111317", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>ME</div>
                 <div style={{ textAlign:"left" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:toDriver===fromDriverId?"#08739A":"#111317", fontSize:13, fontWeight:600 }}>Take to me ({DRIVERS.find(d=>d.id===fromDriverId)?.name})</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Request to take this order from {ownerDriver?.name}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:toDriver===fromDriverId?"#08739A":"#111317", fontSize:13, fontWeight:600 }}>Take to me ({DRIVERS.find(d=>d.id===fromDriverId)?.name})</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Request to take this order from {ownerDriver?.name}</div>
                 </div>
               </button>
               {/* Other drivers */}
               {otherDrivers.filter(d => d.id !== order.driverId).map(d => (
                 <button key={d.id} onClick={() => setToDriver(d.id)} style={{ display:"flex", alignItems:"center", gap:10, background:toDriver===d.id?"rgba(109,69,217,.12)":"rgba(17,19,23,.055)", border:toDriver===d.id?"1.5px solid #6D45D9":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", cursor:"pointer" }}>
-                  <div style={{ width:32, height:32, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>{d.avatar}</div>
+                  <div style={{ width:32, height:32, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>{d.avatar}</div>
                   <div style={{ textAlign:"left" }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:toDriver===d.id?"#6D45D9":"#111317", fontSize:13, fontWeight:600 }}>Transfer to {d.name}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Send to {d.name}&apos;s order list</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:toDriver===d.id?"#6D45D9":"#111317", fontSize:13, fontWeight:600 }}>Transfer to {d.name}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Send to {d.name}&apos;s order list</div>
                   </div>
                 </button>
               ))}
             </div>
 
             <textarea value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason for transfer (optional)..."
-              style={{ width:"100%", background:"rgba(17,19,23,.055)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:12, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, resize:"none", height:60, boxSizing:"border-box", outline:"none", marginBottom:14 }} />
+              style={{ width:"100%", background:"rgba(17,19,23,.055)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:12, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, resize:"none", height:60, boxSizing:"border-box", outline:"none", marginBottom:14 }} />
 
             <div style={{ display:"flex", gap:10 }}>
-              <button onClick={onClose} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", cursor:"pointer" }}>Cancel</button>
-              <button onClick={submit} disabled={!toDriver} style={{ flex:2, background:toDriver?"linear-gradient(135deg,#3D6BF0,#C2185B)":"rgba(17,19,23,.11)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, cursor:toDriver?"pointer":"default" }}>
+              <button onClick={onClose} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", cursor:"pointer" }}>Cancel</button>
+              <button onClick={submit} disabled={!toDriver} style={{ flex:2, background:toDriver?"#2F5BEA":"rgba(17,19,23,.11)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, cursor:toDriver?"pointer":"default" }}>
                 Send Transfer Request ->
               </button>
             </div>
@@ -2132,23 +2466,23 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
       {/* Progress bar */}
       <div style={{ background:"rgba(17,19,23,.055)", borderRadius:16, padding:16, marginBottom:14 }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}>Collection Progress</span>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>{scanned.length}/{myOrders.length}</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}>Collection Progress</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>{scanned.length}/{myOrders.length}</span>
         </div>
         <div style={{ background:"rgba(17,19,23,.088)", borderRadius:30, height:8, overflow:"hidden" }}>
-          <div style={{ height:"100%", width:(myOrders.length>0?scanned.length/myOrders.length*100:0) + "%", background:"linear-gradient(90deg,#08739A,#7C3AED)", borderRadius:30, transition:"width .6s ease" }} />
+          <div style={{ height:"100%", width:(myOrders.length>0?scanned.length/myOrders.length*100:0) + "%", background:"#2F5BEA", borderRadius:30, transition:"width .6s ease" }} />
         </div>
         <div style={{ display:"flex", gap:12, marginTop:10 }}>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:12 }}> {scanned.length} collected</span>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A86400", fontSize:12 }}> {unscanned.length} remaining</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12 }}> {scanned.length} collected</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12 }}> {unscanned.length} remaining</span>
         </div>
       </div>
 
       {/* Tab toggle */}
       <div style={{ display:"flex", gap:6, marginBottom:14, overflowX:"auto", paddingBottom:2 }}>
-        <Pill label="📷 Scan Order"    active={tab==="scan"} onClick={() => setTab("scan")} />
-        <Pill label={"📋 My Orders (" + (myOrders.length) + ")"} active={tab==="list"} onClick={() => setTab("list")} />
-        <Pill label={" Pending Pickup (" + (unscanned.length) + ")"} active={tab==="pending"} onClick={() => setTab("pending")} count={undefined} />
+        <Pill label="Scan order"    active={tab==="scan"} onClick={() => setTab("scan")} />
+        <Pill label={"My orders · " + myOrders.length} active={tab==="list"} onClick={() => setTab("list")} />
+        <Pill label={"To collect · " + unscanned.length} active={tab==="pending"} onClick={() => setTab("pending")} count={undefined} />
       </div>
 
       {tab === "scan" && (
@@ -2162,17 +2496,17 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                 }
                 setScanning(true); document.getElementById("barcode-cam-input").click();
               }}
-              style={{ width:"100%", background:"#000", borderRadius:16, height:160, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", border:"2px dashed rgba(8,115,154,.4)", position:"relative", overflow:"hidden" }}>
+              style={{ width:"100%", background:"#FFFFFF", borderRadius:22, height:160, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", border:"2px dashed #9DB4F5", position:"relative", overflow:"hidden" }}>
               {scanning ? (
                 <div style={{ textAlign:"center" }}>
                   <div style={{ width:60, height:3, background:"#08739A", margin:"0 auto", animation:"scanLine 1s ease infinite", borderRadius:2 }} />
-                  <div style={{ color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, marginTop:12 }}>Opening camera...</div>
+                  <div style={{ color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, marginTop:12 }}>Opening camera...</div>
                 </div>
               ) : (
                 <>
                   <div style={{ fontSize:36, marginBottom:8 }}>[ ]</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>Tap to Scan Barcode</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:4 }}>Opens phone camera</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2546C4", fontSize:15, fontWeight:700 }}>Tap to scan barcode</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:4 }}>Opens phone camera</div>
                 </>
               )}
               {["tl","tr","bl","br"].map(p => (
@@ -2217,10 +2551,10 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
               onChange={function(e) { setScanInput(e.target.value); }}
               onKeyDown={function(e) { if (e.key === "Enter") { doScan(scanInput); } }}
               placeholder="Invoice# — or use a barcode scanner"
-              style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, outline:"none" }} />
-            <button onClick={function() { doScan(scanInput); }} style={{ background:"#08739A", border:"none", borderRadius:12, padding:"0 16px", color:"#F2F4F7", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, cursor:"pointer" }}>Go</button>
+              style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" }} />
+            <button onClick={function() { doScan(scanInput); }} style={{ background:"#111317", border:"none", borderRadius:999, padding:"0 20px", color:"#FFFFFF", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, cursor:"pointer" }}>Go</button>
           </div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11, marginBottom:14, textAlign:"center" }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11, marginBottom:14, textAlign:"center" }}>
             Physical barcode scanner? Just scan — it types directly into the box above
           </div>
 
@@ -2228,7 +2562,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
           {scanError && (
             <div style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.3)", borderRadius:12, padding:"12px 14px", marginBottom:12, display:"flex", alignItems:"center", gap:10 }}>
               <span style={{ fontSize:20 }}></span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#D12F2F", fontSize:13 }}>{scanError}</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:13 }}>{scanError}</span>
             </div>
           )}
 
@@ -2238,24 +2572,24 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
               <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
                 <div style={{ width:36, height:36, borderRadius:10, background:"rgba(209,47,47,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}></div>
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:700 }}>Not in your order list!</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:700 }}>Not in your order list!</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>
                     This order belongs to <span style={{ color:"#2F5BEA", fontWeight:600 }}>{DRIVERS.find(d=>d.id===wrongDriver.driverId)?.name || "another driver"}</span>
                   </div>
                 </div>
               </div>
               <div style={{ background:"rgba(17,19,23,.07)", borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{wrongDriver.customer}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>#{wrongDriver.invoiceNo}   {wrongDriver.store}   {fmt(wrongDriver.total)}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{wrongDriver.customer}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>#{wrongDriver.invoiceNo}   {wrongDriver.store}   {fmt(wrongDriver.total)}</div>
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginBottom:8 }}>Do you want to request a transfer?</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginBottom:8 }}>Do you want to request a transfer?</div>
               <div style={{ display:"flex", gap:8 }}>
                 <button onClick={() => { setWrongDriver(null); setScanInput(""); }}
-                  style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:10, padding:"10px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>
+                  style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:10, padding:"10px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>
                   Dismiss
                 </button>
                 <button onClick={() => { onOpenTransfer(wrongDriver); setWrongDriver(null); setScanInput(""); setScanError(""); }}
-                  style={{ flex:2, background:"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  style={{ flex:2, background:"#2F5BEA", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                    Request Transfer
                 </button>
               </div>
@@ -2267,17 +2601,17 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
             <div style={{ background:"rgba(8,115,154,.08)", border:"1px solid rgba(8,115,154,.35)", borderRadius:16, padding:16, marginBottom:10 }}>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
                 <span style={{ fontSize:18 }}></span>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>Your Order - Ready to Collect</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>Your Order - Ready to Collect</div>
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{scanResult.customer}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:2 }}>Invoice #{scanResult.invoiceNo}{scanResult.onlineOrderNo ? "   OO: " + (scanResult.onlineOrderNo) : ""}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}> {scanResult.store}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{scanResult.customer}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13, marginTop:2 }}>Invoice #{scanResult.invoiceNo}{scanResult.onlineOrderNo ? "   OO: " + (scanResult.onlineOrderNo) : ""}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}> {scanResult.store}</div>
               <div style={{ display:"flex", gap:10, marginTop:8, alignItems:"center" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:16, fontWeight:800 }}>{fmt(scanResult.total)}</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12 }}><PaymentBadge payType={scanResult.paymentType} /></span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:16, fontWeight:800 }}>{fmt(scanResult.total)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12 }}><PaymentBadge payType={scanResult.paymentType} /></span>
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginTop:6 }}> {scanResult.address}</div>
-              <button onClick={confirmScan} style={{ width:"100%", marginTop:12, background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginTop:6 }}> {scanResult.address}</div>
+              <button onClick={confirmScan} style={{ width:"100%", marginTop:12, background:"#111317", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
                  Confirm Collection
               </button>
             </div>
@@ -2287,16 +2621,16 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
           {scanned.length > 0 && (
             <>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8, marginTop:8 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:13, fontWeight:700 }}>Collected ({scanned.length})</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:13, fontWeight:700 }}>Collected ({scanned.length})</div>
                 {!removeMode ? (
                   <button onClick={function(){ setRemoveMode(true); }}
-                    style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"3px 12px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                    style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"3px 12px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                     Select
                   </button>
                 ) : (
                   <div style={{ display:"flex", gap:6 }}>
                     <button onClick={function(){ setBulkSelected(new Set(scanned.map(function(o){ return o.id||o.invoiceNo; }))); }}
-                      style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:8, padding:"3px 10px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                      style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:8, padding:"3px 10px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                       All
                     </button>
                     {bulkSelected.size > 0 && (
@@ -2304,12 +2638,12 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                         if(!window.confirm("Remove "+bulkSelected.size+" orders?")) return;
                         scanned.filter(function(o){ return bulkSelected.has(o.id||o.invoiceNo); }).forEach(function(o){ onRemoveOrder && onRemoveOrder(o.id||o.invoiceNo); });
                         setBulkSelected(new Set()); setRemoveMode(false);
-                      }} style={{ background:"rgba(209,47,47,.2)", border:"1px solid rgba(209,47,47,.4)", borderRadius:8, padding:"3px 10px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, fontWeight:600, cursor:"pointer" }}>
+                      }} style={{ background:"rgba(209,47,47,.2)", border:"1px solid rgba(209,47,47,.4)", borderRadius:8, padding:"3px 10px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:600, cursor:"pointer" }}>
                         Remove ({bulkSelected.size})
                       </button>
                     )}
                     <button onClick={function(){ setRemoveMode(false); setBulkSelected(new Set()); }}
-                      style={{ background:"none", border:"none", borderRadius:8, padding:"3px 8px", color:"rgba(17,19,23,.575)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                      style={{ background:"none", border:"none", borderRadius:8, padding:"3px 8px", color:"rgba(17,19,23,.575)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                       Cancel
                     </button>
                   </div>
@@ -2329,16 +2663,16 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                         </div>
                       )}
                       <div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{o.customer}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo} · {o.store}</div>
-                        {o.onlineOrderNo ? <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>Online Order: {o.onlineOrderNo}</div> : null}
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:500 }}>{o.customer}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo} · {o.store}</div>
+                        {o.onlineOrderNo ? <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>Online Order: {o.onlineOrderNo}</div> : null}
                       </div>
                     </div>
                     <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4 }}>
-                      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>{fmt(o.total)}</div>
+                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>{fmt(o.total)}</div>
                       {!removeMode && (
                         <button onClick={function(e){ e.stopPropagation(); if(window.confirm("Remove this order?")) onRemoveOrder && onRemoveOrder(oid); }}
-                          style={{ background:"rgba(209,47,47,.12)", border:"1px solid rgba(209,47,47,.25)", borderRadius:6, padding:"2px 8px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, cursor:"pointer" }}>
+                          style={{ background:"rgba(209,47,47,.12)", border:"1px solid rgba(209,47,47,.25)", borderRadius:6, padding:"2px 8px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, cursor:"pointer" }}>
                           Remove
                         </button>
                       )}
@@ -2355,20 +2689,20 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
         <>
           {myOrders.length === 0 ? (
             <div style={{ textAlign:"center", padding:40 }}>
-              <div style={{ color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, marginBottom:16 }}>
+              <div style={{ color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, marginBottom:16 }}>
                 No orders assigned yet.<br/>Please wait for admin to upload.
               </div>
-              <div style={{ color:"rgba(17,19,23,.35)", fontSize:11, marginBottom:16, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif" }}>
+              <div style={{ color:"rgba(17,19,23,.35)", fontSize:11, marginBottom:16, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
                 v2026-05-02 · Driver: {driverId} · All: {orders.length} · Mine: {_allMine.length} · Today: {(function(){ var t=_allMine.filter(function(o){var d=o.assignedDate||o.date||"";if(!d)return true;var p=d.split("/");if(p.length===3){var dt=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));return dt.toDateString()===new Date().toDateString();}return false;}).length; return t; })()}
               </div>
               <button onClick={function(){
                 if (refreshing || !onRefresh) return;
                 setRefreshing(true);
                 onRefresh(function(){ setRefreshing(false); });
-              }} style={{ background:"rgba(8,115,154,.1)", border:"1px solid rgba(8,115,154,.3)", borderRadius:12, padding:"10px 20px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+              }} style={{ background:"rgba(8,115,154,.1)", border:"1px solid rgba(8,115,154,.3)", borderRadius:12, padding:"10px 20px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                 {refreshing ? "⟳ Syncing..." : "⟳ Sync Now"}
               </button>
-              <div style={{ color:"rgba(17,19,23,.35)", fontSize:11, marginTop:10, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif" }}>
+              <div style={{ color:"rgba(17,19,23,.35)", fontSize:11, marginTop:10, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
                 Auto-checking every 10 seconds...
               </div>
             </div>
@@ -2388,7 +2722,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                     style={{ width:22, height:22, borderRadius:6, background: unscanned.every(o=>bulkSelected.has(o.id||o.invoiceNo))?"#08739A":"rgba(17,19,23,.11)", border:"1.5px solid rgba(8,115,154,.5)", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0, fontSize:13, color:"#F2F4F7" }}>
                     {unscanned.every(o=>bulkSelected.has(o.id||o.invoiceNo)) ? "v" : ""}
                   </button>
-                  <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13, flex:1 }}>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13, flex:1 }}>
                     {bulkSelected.size > 0 ? (bulkSelected.size) + " selected" : "Select all to bulk collect"}
                   </span>
                   {bulkSelected.size > 0 && (
@@ -2396,7 +2730,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
                       playSound("bulk"); bulkSelected.forEach(id => onScan(id));
                       setBulkSelected(new Set());
                     }}
-                      style={{ background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+                      style={{ background:"#111317", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
                        Collect {bulkSelected.size}
                     </button>
                   )}
@@ -2404,7 +2738,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
               )}
               {scanned.length > 0 && unscanned.length === 0 && (
                 <div style={{ background:"rgba(11,122,84,.08)", border:"1px solid rgba(11,122,84,.25)", borderRadius:12, padding:"10px 14px", marginBottom:12, textAlign:"center" }}>
-                  <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:13 }}> All orders collected! Head out for delivery.</span>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:13 }}> All orders collected! Head out for delivery.</span>
                 </div>
               )}
               {myOrders.map((o) => (
@@ -2432,35 +2766,35 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
           {unscanned.length === 0 ? (
             <div style={{ textAlign:"center", padding:40 }}>
               <div style={{ fontSize:40, marginBottom:10 }}></div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:16, fontWeight:700 }}>All Collected!</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:6 }}>You have collected all assigned orders.</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:16, fontWeight:700 }}>All Collected!</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:6 }}>You have collected all assigned orders.</div>
             </div>
           ) : (
             <>
               <div style={{ background:"rgba(168,100,0,.08)", border:"1px solid rgba(168,100,0,.2)", borderRadius:14, padding:"12px 14px", marginBottom:12, display:"flex", alignItems:"center", gap:10 }}>
                 <span style={{ fontSize:18 }}></span>
                 <div style={{ flex:1 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700 }}>{unscanned.length} orders not yet collected</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>These orders are waiting at the warehouse</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700 }}>{unscanned.length} orders not yet collected</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>These orders are waiting at the warehouse</div>
                 </div>
               </div>
               {/* Bulk collect all pending */}
               <button onClick={() => { playSound("bulk"); unscanned.forEach(o => onScan(o.id||o.invoiceNo)); }}
-                style={{ width:"100%", background:"linear-gradient(135deg,#A86400,#3D6BF0)", border:"none", borderRadius:12, padding:"13px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", marginBottom:14 }}>
+                style={{ width:"100%", background:"#2F5BEA", border:"none", borderRadius:12, padding:"13px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", marginBottom:14 }}>
                  Collect All {unscanned.length} Pending Orders
               </button>
               {unscanned.map((o) => (
                 <div key={o.id||o.invoiceNo} style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{o.customer}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""} · {o.store}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}> {o.address?.slice(0,40)}{o.address?.length>40?"...":""}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{o.customer}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""} · {o.store}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}> {o.address?.slice(0,40)}{o.address?.length>40?"...":""}</div>
                   </div>
                   <div style={{ textAlign:"right", flexShrink:0, marginLeft:8 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, marginTop:2 }}><PaymentBadge payType={o.paymentType} small /></div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, marginTop:2 }}><PaymentBadge payType={o.paymentType} small /></div>
                     <button onClick={() => { playSound('collect'); onScan(o.id||o.invoiceNo); }}
-                      style={{ marginTop:6, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.3)", borderRadius:8, padding:"4px 10px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:11, cursor:"pointer" }}>
+                      style={{ marginTop:6, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.3)", borderRadius:8, padding:"4px 10px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:11, cursor:"pointer" }}>
                       Collect
                     </button>
                   </div>
@@ -2500,19 +2834,19 @@ function DriverOrderRow({ order, onTransfer, selected, onToggleSelect }) {
         <div onClick={function() { setExp(function(e) { return !e; }); }} style={{ flex:1, minWidth:0, cursor:"pointer" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{order.customer}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{order.customer}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>
                 {"#" + order.invoiceNo + "   " + order.store}
               </div>
               {order.onlineOrderNo ? (
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:11, fontWeight:600 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:11, fontWeight:600 }}>
                   {"Online Order: " + order.onlineOrderNo}
                 </div>
               ) : null}
             </div>
             <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(order.total)}</span>
-              {(order.extraAmount > 0) && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2546C4", fontSize:11, fontWeight:700 }}>{"+"+fmt(order.extraAmount)}</span>}
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(order.total)}</span>
+              {(order.extraAmount > 0) && <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2546C4", fontSize:11, fontWeight:700 }}>{"+"+fmt(order.extraAmount)}</span>}
               <span style={{ color:"rgba(17,19,23,.5)", fontSize:11 }}>{exp ? "^" : "v"}</span>
             </div>
           </div>
@@ -2522,39 +2856,39 @@ function DriverOrderRow({ order, onTransfer, selected, onToggleSelect }) {
         <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", padding:"12px 14px", background:"rgba(17,19,23,.063)" }}>
           {order.onlineOrderNo ? (
             <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Online Order No:</span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>{order.onlineOrderNo}</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>Online Order No:</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>{order.onlineOrderNo}</span>
             </div>
           ) : null}
-          <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:6, marginBottom:6  }}>{(function(){ var _a = detectArea(order.address); return _a ? <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"1px 9px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700, marginRight:6 }}>{_a}</span> : null; })()}<span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12  }}>{order.address}</span></div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:8 }}>{"📞 " + order.phone}</div>
+          <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:6, marginBottom:6  }}>{(function(){ var _a = detectArea(order.address); return _a ? <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"1px 9px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700, marginRight:6 }}>{_a}</span> : null; })()}<span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12  }}>{order.address}</span></div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:8 }}>{"📞 " + order.phone}</div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
             <button onClick={function(e){e.preventDefault();window.location.href=callHref;}} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(11,122,84,.12)", border:"1px solid rgba(11,122,84,.3)", borderRadius:10, padding:"10px 8px", textDecoration:"none" }}>
               <span style={{ fontSize:16 }}></span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>Call</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>Call</span>
             </button>
             <button onClick={function(e){ e.preventDefault(); var callUrl = "whatsapp://call?phone=" + waPhone; window.location.href = callUrl; }} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(37,211,102,.12)", border:"1px solid rgba(37,211,102,.35)", borderRadius:10, padding:"10px 8px" }}>
               <span style={{ fontSize:16 }}></span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#25D366", fontSize:12, fontWeight:700 }}>WA Call</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#25D366", fontSize:12, fontWeight:700 }}>WA Call</span>
             </button>
           </div>
           <div style={{ background:"rgba(37,211,102,.07)", border:"1px solid rgba(37,211,102,.2)", borderRadius:10, padding:"10px 12px", marginBottom:10 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:6, textTransform:"uppercase", letterSpacing:.5 }}>Out-for-Delivery Notification</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:11, lineHeight:1.6, marginBottom:8 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:6, textTransform:"uppercase", letterSpacing:.5 }}>Out-for-Delivery Notification</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:11, lineHeight:1.6, marginBottom:8 }}>
               Dear Customer, your order from <span style={{ color:"#25D366", fontWeight:600 }}>{order.store}</span> is out for delivery.
               {isCOD && <span style={{ color:"#A86400", fontWeight:600 }}> Please have <span style={{ color:"#111317" }}>{fmt(order.total)}</span> ready for cash payment.</span>}
             </div>
             <button onClick={function(){window.open(waHref,"_blank");}} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, width:"100%", background:"linear-gradient(135deg,#25D366,#128C7E)", borderRadius:10, padding:"11px", textDecoration:"none" }}>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>Notify - Out for Delivery</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>Notify - Out for Delivery</span>
             </button>
           </div>
           <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11 }}><PaymentBadge payType={order.paymentType} small /></span>
-            {order.onlineOrderNo && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{"Online Order: " + order.onlineOrderNo}</span>}
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11 }}><PaymentBadge payType={order.paymentType} small /></span>
+            {order.onlineOrderNo && <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{"Online Order: " + order.onlineOrderNo}</span>}
           </div>
           {!order.scanned && onTransfer && (
             <button onClick={function(e) { e.stopPropagation(); onTransfer(order); }}
-              style={{ width:"100%", marginTop:10, background:"rgba(47,91,234,.1)", border:"1px solid rgba(47,91,234,.3)", borderRadius:10, padding:"9px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>
+              style={{ width:"100%", marginTop:10, background:"rgba(47,91,234,.1)", border:"1px solid rgba(47,91,234,.3)", borderRadius:10, padding:"9px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>
               Request Transfer to Another Driver
             </button>
           )}
@@ -2642,7 +2976,7 @@ function DriverManualOrderForm({ driverId, onAdd }) {
   if (!show) return (
     <div style={{ display:"flex", gap:8, marginBottom:10 }}>
       <button onClick={function(){ setShow(true); }}
-        style={{ flex:1, background:"rgba(47,91,234,.07)", border:"1px dashed rgba(47,91,234,.35)", borderRadius:12, padding:"11px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+        style={{ flex:1, background:"rgba(47,91,234,.07)", border:"1px dashed rgba(47,91,234,.35)", borderRadius:12, padding:"11px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
         + Add Manual Order
       </button>
       <LabelScanner
@@ -2653,9 +2987,9 @@ function DriverManualOrderForm({ driverId, onAdd }) {
   );
 
   return (
-    <div style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:14, marginBottom:10 }}>
+    <div style={{ background:"#FFFFFF", border:"1px solid rgba(47,91,234,.3)", borderRadius:14, padding:14, marginBottom:10 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Add Manual Order</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:800 }}>Add Manual Order</div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
           <LabelScanner
             onExtracted={fillFromScan}
@@ -2665,24 +2999,24 @@ function DriverManualOrderForm({ driverId, onAdd }) {
         </div>
       </div>
       {scanMsg && (
-        <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:10 }}>
+        <div style={{ background: scanMsg.startsWith("✅") ? "rgba(11,122,84,.1)" : "rgba(209,47,47,.1)", border:"1px solid " + (scanMsg.startsWith("✅") ? "rgba(11,122,84,.3)" : "rgba(209,47,47,.3)"), borderRadius:10, padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color: scanMsg.startsWith("✅") ? "#0B7A54" : "#D12F2F", marginBottom:10 }}>
           {scanMsg}
         </div>
       )}
 
       {/* Store */}
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>STORE</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>STORE</div>
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:8 }}>
         {["Trikart Online","Webstore Online","ReStore Online","GadgetPro Online","Other"].map(function(s){
           return <button key={s} onClick={function(){ setStore(s); if(s!=="Other") setCustomStoreName(""); }}
-            style={{ background:store===s?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:store===s?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 10px", color:store===s?"#08739A":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{s}</button>;
+            style={{ background:store===s?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:store===s?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 10px", color:store===s?"#08739A":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{s}</button>;
         })}
       </div>
       {store === "Other" && (
         <div style={{ marginBottom:12 }}>
           <input type="text" value={customStoreName} onChange={function(e){ setCustomStoreName(e.target.value); }}
             placeholder="Enter store name..."
-            style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"9px 12px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+            style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"9px 12px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
         </div>
       )}
 
@@ -2695,30 +3029,30 @@ function DriverManualOrderForm({ driverId, onAdd }) {
       ].map(function(f){
         return (
           <div key={f[0]} style={{ marginBottom:8 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>{f[0].toUpperCase()}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>{f[0].toUpperCase()}</div>
             <input type={f[3]} value={f[1]} onChange={function(e){ f[2](e.target.value); }} placeholder={f[4]}
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
           </div>
         );
       })}
 
       {/* Area selector — right after address */}
       <div style={{ marginBottom:8 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>AREA (KUWAIT)</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>AREA (KUWAIT)</div>
         <input type="text" value={areaSearch}
           onChange={function(e){ setAreaSearch(e.target.value); setArea(""); }}
           placeholder="Type to search area..."
-          style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:area||!areaSearch?"10px":"10px 10px 0 0", padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+          style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:area||!areaSearch?"10px":"10px 10px 0 0", padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
         {area ? (
           <div style={{ background:"rgba(8,115,154,.1)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"7px 12px", display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:4 }}>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:600 }}>{area}</span>
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:600 }}>{area}</span>
             <button onClick={function(){ setArea(""); setAreaSearch(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", cursor:"pointer", fontSize:14 }}>✕</button>
           </div>
         ) : areaSearch ? (
           <div style={{ background:"#1A2035", border:"1px solid rgba(255,255,255,.15)", borderTop:"none", borderRadius:"0 0 10px 10px", maxHeight:150, overflowY:"auto" }}>
             {ALL_AREAS.filter(function(a){ return a.toLowerCase().includes(areaSearch.toLowerCase()); }).slice(0,15).map(function(a){
               return <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); }}
-                style={{ padding:"7px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
+                style={{ padding:"7px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
             })}
           </div>
         ) : null}
@@ -2731,25 +3065,25 @@ function DriverManualOrderForm({ driverId, onAdd }) {
       ].map(function(f){
         return (
           <div key={f[0]} style={{ marginBottom:8 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>{f[0].toUpperCase()}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:3 }}>{f[0].toUpperCase()}</div>
             <input type={f[3]} value={f[1]} onChange={function(e){ f[2](e.target.value); }} placeholder={f[4]}
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
           </div>
         );
       })}
 
       {/* Payment */}
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:6, marginTop:4 }}>PAYMENT</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:6, marginTop:4 }}>PAYMENT</div>
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
         {PAYS.map(function(p){
           return <button key={p} onClick={function(){ setPay(p); }}
-            style={{ background:pay===p?"rgba(11,122,84,.15)":"rgba(17,19,23,.066)", border:pay===p?"1.5px solid #0B7A54":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 10px", color:pay===p?"#0B7A54":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{p}</button>;
+            style={{ background:pay===p?"rgba(11,122,84,.15)":"rgba(17,19,23,.066)", border:pay===p?"1.5px solid #0B7A54":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 10px", color:pay===p?"#0B7A54":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{p}</button>;
         })}
       </div>
 
-      {err && <div style={{ color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>{err}</div>}
+      {err && <div style={{ color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>{err}</div>}
       <button onClick={submit}
-        style={{ width:"100%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:12, padding:"12px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+        style={{ width:"100%", background:"#2F5BEA", border:"none", borderRadius:12, padding:"12px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
         Add to My Orders
       </button>
     </div>
@@ -2761,7 +3095,7 @@ function DriverManualOrderForm({ driverId, onAdd }) {
 // Lines: DriverDeliveryTab, DeliveryOrderCard, OTP system
 // Fix delivery/OTP/status issues here — myOrders filter at ~line 2392
 // ============================================================
-function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpenTransfer, onRequestHelp, orderTags, onSetTag, onAddOrder, onEditOrder, selectedDate }) {
+function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpenTransfer, onRequestHelp, orderTags, onSetTag, onAddOrder, onEditOrder, selectedDate, onSetSelectedDate, topBar, onGoScan }) {
   const [statusModal, setStatusModal] = useState(null);
   const isDesktop = useIsDesktop();
   const [filter,      setFilter]      = useState("collected");
@@ -2828,8 +3162,14 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
     cancelled: myOrders.filter(function(o) { return o.status === "cancelled"; }).length,
   };
 
+  var _cashToCollect = myOrders.filter(function(o){ return o.scanned && o.status === "pending" && (o.paymentType === "Cash" || o.paymentType === "COD") && !isExchange(o.paymentType); }).reduce(function(a, o){ return a + Number(o.total || 0); }, 0);
+  var _firstName = String(driverName || "").split(" ")[0];
+  var _isToday = !selectedDate || selectedDate === _todayDS;
+  var _storeLabel = storeFilter === "all" ? "All stores" : String(storeFilter).replace(" Online", "");
+  var _payLabel = payFilter === "all" ? "All" : payFilter;
+
   return (
-    <div style={{ flex:1, display:"flex", flexDirection:"column", minHeight:0, position:"relative" }}>
+    <div style={{ display:"flex", flexDirection:"column", position:"relative" }}>
       {statusModal && (
         <StatusUpdateModal order={statusModal} driverName={driverName} onUpdate={function(id, status, note, newPaymentType, newTotal, extraAmount) {
           onStatusUpdate(id, status, note, newPaymentType, newTotal, extraAmount);
@@ -2839,69 +3179,48 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
           if (status !== "delivered") setStatusModal(null); // for delivered, Civil ID step closes
         }} onClose={function() { setStatusModal(null); }} />
       )}
-      <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
-      {/* Search bar - top position for easy access */}
-      <div style={{ position:"relative", marginBottom:10 }}>
-        <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", color:"rgba(17,19,23,.5)", fontSize:15, pointerEvents:"none" }}>🔍</span>
-        <input
-          type="text"
-          value={searchQ}
-          onChange={function(e){ setSearchQ(e.target.value); }}
-          placeholder="Search name, invoice no, OO no, phone..."
-          style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:12, padding:"11px 40px 11px 40px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }}
-        />
-        {searchQ ? (
-          <button onClick={function(){ setSearchQ(""); }}
-            style={{ position:"absolute", right:12, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", color:"rgba(17,19,23,.8)", fontSize:18, cursor:"pointer", lineHeight:1 }}>✕</button>
-        ) : null}
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:14 }}>
-        {[["",counts.collected,"Collected","#08739A"],["",counts.delivered,"Delivered","#0B7A54"],["",counts.postponed,"Postponed","#6D45D9"],["x",counts.cancelled,"Cancelled","#D12F2F"]].map(function(item) {
-          const icon=item[0],v=item[1],l=item[2],c=item[3];
-          return (
-            <div key={l} style={{ background:c+"10", border:"1px solid "+c+"25", borderRadius:12, padding:"10px 6px", textAlign:"center" }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:c, fontSize:18, fontWeight:800 }}>{v}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10 }}>{l}</div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div style={{ display:"flex", gap:8, overflowX:"auto", marginBottom:10, paddingBottom:2 }}>
-        {[["collected","To Deliver"],["delivered","Delivered"],["postponed","Postponed"],["cancelled","Cancelled"],["all","All"]].map(function(item) {
-          const v=item[0],l=item[1];
-          return (
-            <Pill key={v} label={l} active={filter===v} onClick={function() { setFilter(v); }} count={v==="all"?myOrders.length:counts[v]} />
-          );
-        })}
-      </div>
-
-      {myStores.length > 2 && (
-        <div style={{ display:"flex", gap:6, overflowX:"auto", marginBottom:10, paddingBottom:2 }}>
-          {myStores.map(function(s) {
-            return <Pill key={s} label={s === "all" ? "All Stores" : s.replace("Online","").trim()} active={storeFilter===s} onClick={function() { setStoreFilter(s); }} />;
-          })}
+      <DFHero topBar={topBar}>
+        <div style={{ display:"flex", gap:8 }}>
+          <DFSearch value={searchQ} onChange={setSearchQ} placeholder="Search name, invoice, OO…" />
+          {onGoScan && <DFRoundButton icon="scan" label="Scan at warehouse" onClick={onGoScan} dark />}
         </div>
-      )}
-
-      {myPayments.length > 2 && (
-        <div style={{ display:"flex", gap:6, overflowX:"auto", marginBottom:14, paddingBottom:2 }}>
-          {myPayments.map(function(p) {
-            return <Pill key={p} label={p === "all" ? "All Payments" : p} active={payFilter===p} onClick={function() { setPayFilter(p); }} />;
-          })}
+        <div>
+          <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"#111317", lineHeight:1.2 }}>
+            Hi {_firstName}, {counts.collected} {counts.collected === 1 ? "delivery" : "deliveries"}<br/>left {_isToday ? "today" : "on " + dfDateLabel(selectedDate)}
+          </div>
+          <div style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C", marginTop:4 }}>{counts.delivered} delivered · {fmt(_cashToCollect)} cash to collect</div>
         </div>
-      )}
+        <DFDropdowns items={[
+          { key:"date", title:"Date", value:dfDateLabel(selectedDate), options:dfDateOptions(_allMine),
+            onPick:function(v, o){ if (onSetSelectedDate) onSetSelectedDate(o && o.date ? dfDateFromInput(v) : v); } },
+          { key:"store", title:"Store", value:_storeLabel,
+            options:myStores.map(function(s){ return { label:s === "all" ? "All stores" : String(s).replace(" Online", ""), value:s, count:s === "all" ? undefined : myOrders.filter(function(o){ return o.store === s; }).length }; }),
+            onPick:setStoreFilter },
+          { key:"pay", title:"Payment", value:_payLabel,
+            options:myPayments.map(function(p){ return { label:p === "all" ? "All" : p, value:p }; }),
+            onPick:setPayFilter }
+        ]} />
+      </DFHero>
+
+      <div style={{ padding:"0 16px 120px" }}>
+      <DFTabs active={filter} onPick={setFilter} tabs={[
+        { id:"collected", label:"To deliver", count:counts.collected },
+        { id:"delivered", label:"Delivered",  count:counts.delivered },
+        { id:"postponed", label:"Postponed",  count:counts.postponed },
+        { id:"cancelled", label:"Cancelled",  count:counts.cancelled },
+        { id:"all",       label:"All",        count:myOrders.length }
+      ]} />
 
       {(storeFilter !== "all" || payFilter !== "all") && (
-        <div style={{ background:"rgba(17,19,23,.055)", borderRadius:10, padding:"8px 12px", marginBottom:12, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>Showing {filtered.length} of {myOrders.length} orders</span>
-          <button onClick={function() { setStoreFilter("all"); setPayFilter("all"); }} style={{ background:"none", border:"none", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>Clear x</button>
+        <div style={{ background:"#FFFFFF", borderRadius:14, padding:"8px 8px 8px 14px", margin:"6px 0 4px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <span style={{ fontFamily:DF_F, color:"#4A505C", fontSize:13 }}>Showing {filtered.length} of {myOrders.length} orders</span>
+          <button onClick={function() { setStoreFilter("all"); setPayFilter("all"); }} style={{ height:36, padding:"0 12px", borderRadius:999, border:"none", background:"#EEF2FD", color:"#2546C4", fontFamily:DF_F, fontSize:12, fontWeight:600, cursor:"pointer" }}>Clear filters</button>
         </div>
       )}
 
+      <div style={{ height:8 }} />
       {/* Manual Order Entry for driver */}
       <DriverManualOrderForm driverId={driverId} onAdd={onAddOrder} />
 
@@ -2911,20 +3230,20 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
           {!rearranging ? (
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
               <button onClick={function(){ setRearranging(true); setTouchOrder([]); }}
-                style={{ background:"rgba(124,58,237,.12)", border:"1px solid rgba(124,58,237,.3)", borderRadius:10, padding:"6px 14px", color:"#6D45D9", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
+                style={{ background:"#FFFFFF", border:"none", borderRadius:999, height:40, padding:"0 16px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
                 <span>⇅</span> Rearrange Route
               </button>
               {Object.keys(orderSeq).length > 0 && (
                 <button onClick={function(){ setOrderSeq({}); try{ localStorage.removeItem("df_route_seq_" + driverId); }catch(e){} }}
-                  style={{ background:"none", border:"none", color:"rgba(17,19,23,.425)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Reset order</button>
+                  style={{ background:"none", border:"none", color:"rgba(17,19,23,.425)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Reset order</button>
               )}
             </div>
           ) : (
             <div>
               <div style={{ display:"flex", gap:8, marginBottom:8 }}>
                 <div style={{ flex:1, background:"rgba(124,58,237,.1)", border:"1px solid rgba(124,58,237,.25)", borderRadius:10, padding:"8px 12px" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#6D45D9", fontSize:12, fontWeight:700 }}>Tap orders in delivery order</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#6D45D9", fontSize:12, fontWeight:700 }}>Tap orders in delivery order</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>
                     {touchOrder.length === 0 ? "Tap first order → second order → ..." : touchOrder.length + " of " + filtered.length + " tapped"}
                   </div>
                 </div>
@@ -2942,18 +3261,18 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
                     setOrderSeq(newSeq);
                     setTouchOrder([]);
                     setRearranging(false);
-                  }} style={{ background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+                  }} style={{ background:"#111317", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
                     Done
                   </button>
                   <button onClick={function(){ setRearranging(false); setTouchOrder([]); }}
-                    style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:10, padding:"7px 10px", color:"rgba(17,19,23,.65)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                    style={{ background:"rgba(17,19,23,.077)", border:"none", borderRadius:10, padding:"7px 10px", color:"rgba(17,19,23,.65)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                     Cancel
                   </button>
                 </div>
               </div>
               {touchOrder.length > 0 && (
                 <button onClick={function(){ setTouchOrder([]); }}
-                  style={{ background:"none", border:"none", color:"rgba(17,19,23,.35)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                  style={{ background:"none", border:"none", color:"rgba(17,19,23,.35)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                   ↺ Start over
                 </button>
               )}
@@ -2963,7 +3282,7 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
       )}
 
       {filtered.length === 0 ? (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>
+        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>
           {filter === "collected" ? "No collected orders yet - scan at warehouse first!" : "No orders match the filters"}
         </div>
       ) : (function() {
@@ -2995,18 +3314,18 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
                 style={{ display:"flex", alignItems:"center", gap:10, background:isTapped?"rgba(8,115,154,.08)":"rgba(17,19,23,.044)", border:"1.5px solid "+(isTapped?"rgba(8,115,154,.4)":"rgba(17,19,23,.088)"), borderRadius:14, padding:"12px 14px", marginBottom:8, cursor:"pointer", userSelect:"none" }}>
                 <div style={{ width:36, height:36, borderRadius:10, background:isTapped?"rgba(8,115,154,.2)":"rgba(17,19,23,.066)", border:"1.5px solid "+(isTapped?"#08739A":"rgba(17,19,23,.195)"), display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                   {isTapped ? (
-                    <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:16, fontWeight:900 }}>{tapIdx+1}</span>
+                    <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:16, fontWeight:900 }}>{tapIdx+1}</span>
                   ) : (
-                    <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.35)", fontSize:11 }}>tap</span>
+                    <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.35)", fontSize:11 }}>tap</span>
                   )}
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:isTapped?"#111317":"rgba(17,19,23,.9)", fontSize:13, fontWeight:700 }}>{o.customer}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>#{o.invoiceNo} · {o.store}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:isTapped?"#111317":"rgba(17,19,23,.9)", fontSize:13, fontWeight:700 }}>{o.customer}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>#{o.invoiceNo} · {o.store}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""}</div>
                   <div style={{ display:"flex", gap:6, marginTop:3, flexWrap:"wrap" }}>
-                    <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:700 }}>{fmt(o.total)}</span>
-                    {area && <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.2)", borderRadius:20, padding:"1px 8px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>{area}</span>}
-                    {orderTags && orderTags[o.invoiceNo] && <span style={{ background:"rgba(168,100,0,.15)", borderRadius:20, padding:"1px 8px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:10, fontWeight:700 }}>{orderTags[o.invoiceNo]}</span>}
+                    <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:700 }}>{fmt(o.total)}</span>
+                    {area && <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.2)", borderRadius:20, padding:"1px 8px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700 }}>{area}</span>}
+                    {orderTags && orderTags[o.invoiceNo] && <span style={{ background:"rgba(168,100,0,.15)", borderRadius:20, padding:"1px 8px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:10, fontWeight:700 }}>{orderTags[o.invoiceNo]}</span>}
                   </div>
                 </div>
                 {isTapped && <span style={{ color:"rgba(17,19,23,.35)", fontSize:16 }}>✓</span>}
@@ -3037,29 +3356,29 @@ function TagButton({ invoiceNo, orderTags, onSetTag }) {
     return (
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
         {currentTag ? (
-          <span style={{ background:"rgba(168,100,0,.15)", border:"1px solid rgba(168,100,0,.35)", borderRadius:20, padding:"3px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700 }}>
+          <span style={{ background:"rgba(168,100,0,.15)", border:"1px solid rgba(168,100,0,.35)", borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700 }}>
             {currentTag}
           </span>
         ) : null}
         <button onClick={function(){ setVal(currentTag||""); setEditing(true); }}
-          style={{ background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.156)", borderRadius:20, padding:"3px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, cursor:"pointer" }}>
+          style={{ background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.156)", borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, cursor:"pointer" }}>
           {currentTag ? "Edit Tag" : "+ Add Tag"}
         </button>
         {currentTag && (
           <button onClick={function(){ if(onSetTag) onSetTag(invoiceNo, null); }}
-            style={{ background:"none", border:"none", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Remove</button>
+            style={{ background:"none", border:"none", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Remove</button>
         )}
       </div>
     );
   }
   return (
     <div style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700, marginBottom:8 }}>Tag this order</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700, marginBottom:8 }}>Tag this order</div>
       <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:10 }}>
         {PRESET_TAGS.map(function(t) {
           return (
             <button key={t} onClick={function(){ if(onSetTag) onSetTag(invoiceNo, t); setEditing(false); }}
-              style={{ background: currentTag===t?"rgba(168,100,0,.25)":"rgba(17,19,23,.066)", border:"1px solid "+(currentTag===t?"rgba(168,100,0,.5)":"rgba(17,19,23,.11)"), borderRadius:20, padding:"4px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:currentTag===t?"#A86400":"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer" }}>
+              style={{ background: currentTag===t?"rgba(168,100,0,.25)":"rgba(17,19,23,.066)", border:"1px solid "+(currentTag===t?"rgba(168,100,0,.5)":"rgba(17,19,23,.11)"), borderRadius:20, padding:"4px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:currentTag===t?"#A86400":"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer" }}>
               {t}
             </button>
           );
@@ -3067,13 +3386,13 @@ function TagButton({ invoiceNo, orderTags, onSetTag }) {
       </div>
       <div style={{ display:"flex", gap:8 }}>
         <input value={val} onChange={function(e){ setVal(e.target.value); }} placeholder="Custom tag name..."
-          style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"8px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+          style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"8px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
         <button onClick={function(){ if(val.trim() && onSetTag) onSetTag(invoiceNo, val.trim()); setEditing(false); }}
-          style={{ background:"rgba(168,100,0,.2)", border:"1px solid rgba(168,100,0,.4)", borderRadius:10, padding:"8px 14px", color:"#A86400", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+          style={{ background:"rgba(168,100,0,.2)", border:"1px solid rgba(168,100,0,.4)", borderRadius:10, padding:"8px 14px", color:"#A86400", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
           Set
         </button>
         <button onClick={function(){ setEditing(false); }}
-          style={{ background:"rgba(17,19,23,.055)", border:"none", borderRadius:10, padding:"8px 10px", color:"rgba(17,19,23,.65)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+          style={{ background:"rgba(17,19,23,.055)", border:"none", borderRadius:10, padding:"8px 10px", color:"rgba(17,19,23,.65)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
           Cancel
         </button>
       </div>
@@ -3119,17 +3438,17 @@ function EditOrderModal({ order, onSave, onClose }) {
     onClose();
   }
 
-  const inputStyle = { width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:"12px 14px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, outline:"none" };
-  const labelStyle = { fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11, marginBottom:5, textTransform:"uppercase", letterSpacing:.5, display:"block" };
+  const inputStyle = { width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:"12px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" };
+  const labelStyle = { fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11, marginBottom:5, textTransform:"uppercase", letterSpacing:.5, display:"block" };
 
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:9100, display:"flex", alignItems:"flex-end" }} onClick={onClose}>
       <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"24px 24px 0 0", padding:"24px 20px 32px", maxHeight:"90dvh", overflowY:"auto" }} onClick={function(e){ e.stopPropagation(); }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}>✏️ Edit Order Details</div>
-          <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>✕</button>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}>✏️ Edit Order Details</div>
+          <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>✕</button>
         </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:20 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:20 }}>
           #{order.invoiceNo} · {order.store}
         </div>
 
@@ -3168,7 +3487,7 @@ function EditOrderModal({ order, onSave, onClose }) {
           </div>
         </div>
         {amountErr && (
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginTop:-8, marginBottom:12 }}>{amountErr}</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginTop:-8, marginBottom:12 }}>{amountErr}</div>
         )}
 
         {/* Area picker */}
@@ -3187,7 +3506,7 @@ function EditOrderModal({ order, onSave, onClose }) {
               {filteredAreas.slice(0,10).map(function(a) {
                 return (
                   <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); setShowAreaDrop(false); }}
-                    style={{ padding:"10px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>
+                    style={{ padding:"10px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>
                     {a}
                   </div>
                 );
@@ -3197,10 +3516,10 @@ function EditOrderModal({ order, onSave, onClose }) {
         </div>
 
         <div style={{ display:"flex", gap:10, marginTop:8 }}>
-          <button onClick={onClose} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", cursor:"pointer" }}>
+          <button onClick={onClose} style={{ flex:1, background:"rgba(17,19,23,.077)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", cursor:"pointer" }}>
             Cancel
           </button>
-          <button onClick={save} style={{ flex:2, background:"linear-gradient(135deg,#2F5BEA,#2546C4)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+          <button onClick={save} style={{ flex:2, background:"linear-gradient(135deg,#2F5BEA,#2546C4)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
             Save Changes
           </button>
         </div>
@@ -3218,8 +3537,8 @@ class OrderCardErrorBoundary extends React.Component {
     if (this.state.error) {
       return (
         <div style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.3)", borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, fontWeight:700, marginBottom:4 }}>Order card error</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{String(this.state.error.message||this.state.error)}</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, fontWeight:700, marginBottom:4 }}>Order card error</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{String(this.state.error.message||this.state.error)}</div>
         </div>
       );
     }
@@ -3309,157 +3628,160 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
     onUpdate();
   }
 
+  function saveOO() { setEditingOO(false); if (ooVal.trim() && onEditOrder) onEditOrder(order.id || order.invoiceNo, { onlineOrderNo:ooVal.trim() }); }
   function renderOOSection() {
     if (editingOO) {
       return (
-        <div style={{ display:"flex", alignItems:"center", gap:4, marginTop:3 }} onClick={function(e){ e.stopPropagation(); }}>
+        <span style={{ display:"inline-flex", alignItems:"center", gap:4 }} onClick={function(e){ e.stopPropagation(); }}>
           <input autoFocus type="text" value={ooVal} onChange={function(e){ setOoVal(e.target.value); }}
             onKeyDown={function(e){
-              if (e.key==="Enter") { setEditingOO(false); if (ooVal.trim()&&onEditOrder) onEditOrder(order.id||order.invoiceNo,{onlineOrderNo:ooVal.trim()}); }
-              if (e.key==="Escape") { setEditingOO(false); setOoVal(order.onlineOrderNo||""); }
+              if (e.key === "Enter") saveOO();
+              if (e.key === "Escape") { setEditingOO(false); setOoVal(order.onlineOrderNo || ""); }
             }}
-            placeholder="Enter Online Order No"
-            style={{ width:90, background:"rgba(8,115,154,.1)", border:"1px solid #08739A", borderRadius:6, padding:"2px 6px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, outline:"none" }} />
-          <button onClick={function(e){ e.stopPropagation(); setEditingOO(false); if(ooVal.trim()&&onEditOrder) onEditOrder(order.id||order.invoiceNo,{onlineOrderNo:ooVal.trim()}); }}
-            style={{ background:"#08739A", border:"none", borderRadius:4, padding:"2px 6px", color:"#000", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, fontWeight:700, cursor:"pointer" }}>✓</button>
-        </div>
+            placeholder="Online order no"
+            style={{ width:120, height:30, background:"#EEF2FD", border:"1px solid #2F5BEA", borderRadius:8, padding:"0 8px", color:"#111317", fontFamily:DF_F, fontSize:16, outline:"none" }} />
+          <button aria-label="Save online order number" onClick={function(e){ e.stopPropagation(); saveOO(); }}
+            style={{ width:32, height:30, background:"#2F5BEA", border:"none", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+            <DFIcon name="check" size={16} color="#FFFFFF" width={3} />
+          </button>
+        </span>
       );
     }
-    if (order.onlineOrderNo) {
-      return (
-        <div style={{ display:"flex", alignItems:"center", gap:4, marginTop:3 }}>
-          <span style={{ background:"rgba(8,115,154,.15)", borderRadius:6, padding:"1px 7px", border:"1px solid rgba(8,115,154,.3)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:11, fontWeight:700 }}>
-            Online Order: {order.onlineOrderNo}
-          </span>
-        </div>
-      );
-    }
+    if (order.onlineOrderNo) return <DFTag tone="blue">OO {order.onlineOrderNo}</DFTag>;
     return (
       <button onClick={function(e){ e.stopPropagation(); setEditingOO(true); }}
-        style={{ marginTop:3, background:"rgba(17,19,23,.066)", border:"1px dashed rgba(17,19,23,.35)", borderRadius:6, padding:"1px 8px", color:"rgba(17,19,23,.575)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, cursor:"pointer" }}>
-        + Online Order
+        style={{ fontFamily:DF_F, fontSize:12, fontWeight:600, padding:"3px 9px", borderRadius:8, border:"1px dashed #9AA3B2", background:"transparent", color:"#4A505C", cursor:"pointer" }}>
+        + Online order
       </button>
     );
   }
 
+  var _chipKey = dfChipKey(order);
+  var _area = detectArea(order.address);
+  var _collectedOn = !!order.scanned || order.status !== "pending";
+  var _endColor = isDelivered ? "#1E9E5A" : isCancelled ? "#C7372A" : isPostponed ? "#6D4FD8" : "#D6DBE2";
+  var _endLabel = isCancelled ? "Cancelled" : isPostponed ? "Postponed" : "Delivered";
+  var _done = isDelivered || isCancelled || isPostponed;
+  var _tile = { height:56, border:"none", borderRadius:16, background:"#F2F4F7", color:"#111317", fontFamily:DF_F, fontSize:11, fontWeight:600, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, cursor:"pointer", padding:0 };
+  var _canTransfer = onOpenTransfer && !isDelivered;
+
   return (
-    <div style={{ background:bgColor, border:"1px solid " + borderColor, borderRadius:14, marginBottom:10, overflow:"hidden" }}>
-      <div onClick={function() { setExp(function(v) { return !v; }); }} style={{ padding:"13px 15px", cursor:"pointer" }}>
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:5 }}>
-          <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{order.customer}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:1 }}>
-              {"#" + order.invoiceNo + "   " + order.store}
-            </div>
-            {renderOOSection()}
+    <div className="df-card" style={{ background:"#FFFFFF", borderRadius:22, marginBottom:10, boxShadow:"0 1px 3px rgba(20,40,90,.06)", overflow:"hidden", border:"1px solid " + (exp ? "#D6DBE2" : "transparent") }}>
+      <div onClick={function() { setExp(function(v) { return !v; }); }} aria-expanded={exp}
+        style={{ padding:14, display:"flex", flexDirection:"column", gap:10, cursor:"pointer" }}>
+        <div style={{ display:"flex", alignItems:"flex-start", gap:10 }}>
+          <div style={{ width:40, height:40, borderRadius:12, background:"#EEF2F8", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <DFIcon name="box" size={20} color="#111317" width={1.8} />
           </div>
-          <Badge status={isActive ? "collected" : order.status} />
+          <div style={{ flex:1, minWidth:0 }}>
+            <div style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{order.customer}</div>
+            <div style={{ fontFamily:DF_F, fontSize:12, color:"#5B6270" }}>#{order.invoiceNo} · {String(order.store || "").replace(" Online", "")}</div>
+          </div>
+          <DFChip k={_chipKey} />
         </div>
-        <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700 }}>{fmt(order.total)}</span>
-          {(order.extraAmount > 0) && (
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2546C4", fontSize:11, fontWeight:700, background:"rgba(37,70,196,.12)", borderRadius:20, padding:"2px 8px", border:"1px solid rgba(37,70,196,.3)" }}>+{fmt(order.extraAmount)} extra</span>
-          )}
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11 }}><PaymentBadge payType={order.paymentType} small /></span>
-          {isExchangeOrder && (
-            <span style={{ background:"rgba(107,114,128,.2)", color:"#5B6270", borderRadius:20, padding:"2px 10px", fontSize:11, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, border:"1px solid rgba(107,114,128,.3)" }}>Exchange</span>
-          )}
-          {(function(){ var _a = detectArea(order.address); return _a ? (
-            <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.3)", borderRadius:20, padding:"2px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:11, fontWeight:700 }}>{_a}</span>
-          ) : null; })()}
-          {orderTags && orderTags[order.invoiceNo] && (
-            <span style={{ background:"rgba(168,100,0,.15)", border:"1px solid rgba(168,100,0,.35)", borderRadius:20, padding:"2px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:11, fontWeight:700 }}>{orderTags[order.invoiceNo]}</span>
-          )}
+        <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
+          {renderOOSection()}
+          {order.paymentType && <DFTag>{order.paymentType}</DFTag>}
+          {isExchangeOrder && order.paymentType !== "Exchange" && <DFTag>Exchange</DFTag>}
+          {_area && <DFTag>{_area}</DFTag>}
+          {orderTags && orderTags[order.invoiceNo] && <DFTag tone="amber">{orderTags[order.invoiceNo]}</DFTag>}
+          <span style={{ marginLeft:"auto", fontFamily:DF_F, fontSize:16, fontWeight:700, color:"#111317", whiteSpace:"nowrap" }}>{fmt(order.total)}</span>
+        </div>
+        {order.extraAmount > 0 && (
+          <div style={{ fontFamily:DF_F, fontSize:12, fontWeight:600, color:"#2546C4" }}>+{fmt(order.extraAmount)} extra collected</div>
+        )}
+        <div>
+          <div style={{ display:"flex", alignItems:"center" }}>
+            <span style={{ width:10, height:10, borderRadius:"50%", background:"#111317" }} />
+            <span style={{ flex:1, height:3, background:_collectedOn ? "#111317" : "#D6DBE2" }} />
+            <span style={{ width:10, height:10, borderRadius:"50%", background:_collectedOn ? "#111317" : "#D6DBE2" }} />
+            <span style={{ flex:1, height:3, background:_done ? "#111317" : "#D6DBE2" }} />
+            <span style={{ width:10, height:10, borderRadius:"50%", background:_endColor }} />
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", fontFamily:DF_F, fontSize:11, color:"#5B6270", marginTop:6 }}>
+            <span>Assigned</span><span>Collected</span><span>{_endLabel}</span>
+          </div>
         </div>
       </div>
 
       {exp && (
-        <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", padding:"14px 15px", background:"rgba(17,19,23,.052)" }}>
-          <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:6, marginBottom:6  }}>{(function(){ var _a = detectArea(order.address); return _a ? <span style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"1px 9px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:10, fontWeight:700, marginRight:6 }}>{_a}</span> : null; })()}<span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12  }}>{order.address}</span></div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:10 }}>{"📞 " + order.phone}</div>
-
-          {isExchangeOrder && (
-            <div style={{ background:"rgba(107,114,128,.1)", border:"1px solid rgba(107,114,128,.3)", borderRadius:12, padding:"12px 14px", marginBottom:12 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#5B6270", fontSize:13, fontWeight:700 }}>Exchange Order - No cash collection required.</div>
+        <div style={{ padding:"0 14px 14px", display:"flex", flexDirection:"column", gap:10 }}>
+          <div style={{ background:"#F2F4F7", borderRadius:16, padding:"12px 14px", display:"flex", flexDirection:"column", gap:6 }}>
+            <div style={{ display:"flex", gap:8, alignItems:"flex-start", color:"#111317", fontFamily:DF_F, fontSize:13, lineHeight:1.45 }}>
+              <span style={{ marginTop:2 }}><DFIcon name="pin" size={16} color="#2546C4" /></span>
+              <span>{order.address || "No address"}</span>
             </div>
-          )}
-
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
-            <button onClick={function(e){e.preventDefault();window.location.href=callHref;}} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(11,122,84,.12)", border:"1px solid rgba(11,122,84,.3)", borderRadius:10, padding:"10px 8px", textDecoration:"none" }}>
-              <span style={{ fontSize:16 }}></span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>Call</span>
-            </button>
-            <button onClick={function(e){ e.preventDefault(); var callUrl = "whatsapp://call?phone=" + waPhone; window.location.href = callUrl; }} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(37,211,102,.12)", border:"1px solid rgba(37,211,102,.35)", borderRadius:10, padding:"10px 8px" }}>
-              <span style={{ fontSize:16 }}></span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#25D366", fontSize:12, fontWeight:700 }}>WA Call</span>
-            </button>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", fontFamily:DF_F, fontSize:13, color:"#4A505C" }}>
+              <span>{order.phone || "No phone"}</span><span>·</span>
+              <span style={{ color:"#7A4F00", fontWeight:600 }}>{fmt(order.total)} {order.paymentType || ""}</span>
+            </div>
           </div>
 
-          {/* OTP via WhatsApp removed (Dec 2026) — drivers use "Update Status" below */}
+          {isExchangeOrder && (
+            <div style={{ background:"#F1F3F6", borderRadius:14, padding:"10px 14px", fontFamily:DF_F, color:"#3A404B", fontSize:13, fontWeight:600 }}>Exchange order: no cash to collect.</div>
+          )}
 
-          {/* Help Request */}
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8 }}>
+            <button style={_tile} onClick={function(e){ e.preventDefault(); window.location.href = callHref; }}>
+              <DFIcon name="phone" size={18} color="#136C3A" />Call
+            </button>
+            <button style={_tile} onClick={function(e){ e.preventDefault(); window.location.href = "whatsapp://call?phone=" + waPhone; }}>
+              <DFIcon name="chat" size={18} color="#136C3A" />WA Call
+            </button>
+            <button style={Object.assign({}, _tile, helpOpen ? { background:"#FDE2E0" } : null)} onClick={function(){ setHelpOpen(function(v){ return !v; }); }} aria-expanded={helpOpen}>
+              <DFIcon name="help" size={18} color="#C7372A" />Help
+            </button>
+            {_canTransfer ? (
+              <button style={_tile} onClick={function(){ onOpenTransfer(order); }}>
+                <DFIcon name="transfer" size={18} color="#2F5BEA" />Transfer
+              </button>
+            ) : (
+              <button style={_tile} onClick={function(e){ e.stopPropagation(); setEditOpen(true); }}>
+                <DFIcon name="edit" size={18} color="#2F5BEA" />Edit
+              </button>
+            )}
+          </div>
+
           {helpOpen && (
-            <div style={{ background:"rgba(209,47,47,.06)", border:"1px solid rgba(209,47,47,.2)", borderRadius:12, padding:14, marginBottom:10 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:700, marginBottom:10 }}>Request Help - Select Issue</div>
+            <div style={{ background:"#FFF5F4", border:"1px solid #F6C9C4", borderRadius:16, padding:12 }}>
+              <div style={{ fontFamily:DF_F, color:"#A3261B", fontSize:13, fontWeight:700, marginBottom:8 }}>Request help: choose the issue</div>
               {[
-                { key:"no_answer",    label:"Call Not Answering",          icon:"SOS" },
-                { key:"wrong_number", label:"Wrong Phone Number",           icon:"!" },
-                { key:"not_at_loc",   label:"Customer Not at Location",     icon:"?" },
-                { key:"delay",        label:"Driver Delayed - En Route",    icon:"..." },
-                { key:"other",        label:"Other Issue",                  icon:"*" },
+                { key:"no_answer",    label:"Call not answering" },
+                { key:"wrong_number", label:"Wrong phone number" },
+                { key:"not_at_loc",   label:"Customer not at location" },
+                { key:"delay",        label:"Driver delayed, en route" },
+                { key:"other",        label:"Other issue" },
               ].map(function(h) {
                 return (
                   <button key={h.key} onClick={function() {
                     if (onRequestHelp) onRequestHelp(order, h.key, h.label);
                     setHelpOpen(false);
                     playSound("collect");
-                  }} style={{ width:"100%", background:"rgba(17,19,23,.055)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"10px 14px", marginBottom:6, display:"flex", alignItems:"center", gap:10, cursor:"pointer", textAlign:"left" }}>
-                    <span style={{ background:"rgba(209,47,47,.15)", color:"#D12F2F", borderRadius:6, padding:"2px 6px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:10, fontWeight:700, flexShrink:0 }}>{h.icon}</span>
-                    <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13 }}>{h.label}</span>
+                  }} style={{ width:"100%", minHeight:44, background:"#FFFFFF", border:"none", borderRadius:12, padding:"0 14px", marginBottom:6, display:"flex", alignItems:"center", cursor:"pointer", textAlign:"left", fontFamily:DF_F, color:"#111317", fontSize:14 }}>
+                    {h.label}
                   </button>
                 );
               })}
-              <button onClick={function(){ setHelpOpen(false); }} style={{ width:"100%", background:"none", border:"none", color:"rgba(17,19,23,.575)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, padding:"6px 0", cursor:"pointer" }}>Cancel</button>
+              <button onClick={function(){ setHelpOpen(false); }} style={{ width:"100%", minHeight:40, background:"none", border:"none", color:"#4A505C", fontFamily:DF_F, fontSize:13, cursor:"pointer" }}>Cancel</button>
             </div>
           )}
 
-          <div style={{ display:"flex", gap:8, marginBottom:8 }}>
-            {!helpOpen && (
-              <button onClick={function(){ setHelpOpen(true); }} style={{ flex:1, background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:12, padding:12, color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
-                Need Help
-              </button>
-            )}
-            {isPostponed && (
-              <button onClick={onUpdate} style={{ flex:2, background:"linear-gradient(135deg,#6D45D9,#7C3AED)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
-                Retry ->
-              </button>
-            )}
-            {isActive && (
-              <button onClick={onUpdate} style={{ flex:2, background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
-                Update Status ->
-              </button>
-            )}
-          </div>
-
-          {order.note && (
-            <div style={{ background:"rgba(17,19,23,.044)", borderRadius:10, padding:"8px 12px", marginBottom:8 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>Note: {order.note}</div>
-            </div>
-          )}
-          {/* Tag */}
-          <TagButton invoiceNo={order.invoiceNo} orderTags={orderTags} onSetTag={onSetTag} />
-
-          {onOpenTransfer && !isDelivered && (
-            <button onClick={function() { onOpenTransfer(order); }}
-              style={{ width:"100%", background:"rgba(47,91,234,.1)", border:"1px solid rgba(47,91,234,.3)", borderRadius:12, padding:11, color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
-              Request Transfer to Another Driver
+          {(isActive || isPostponed) && (
+            <button onClick={onUpdate}
+              style={{ height:56, borderRadius:999, border:"none", background:"#111317", color:"#FFFFFF", fontFamily:DF_F, fontSize:15, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+              {isActive ? "Update status" : "Retry delivery"}
             </button>
           )}
 
-          {/* Edit Order Details */}
+          {order.note && (
+            <div style={{ background:"#F2F4F7", borderRadius:12, padding:"8px 12px", fontFamily:DF_F, color:"#4A505C", fontSize:12 }}>Note: {order.note}</div>
+          )}
+
+          <TagButton invoiceNo={order.invoiceNo} orderTags={orderTags} onSetTag={onSetTag} />
+
           <button onClick={function(e) { e.stopPropagation(); setEditOpen(true); }}
-            style={{ width:"100%", marginTop:8, background:"rgba(8,115,154,.08)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:11, color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
-            ✏️ Edit Order Details
+            style={{ height:44, borderRadius:999, border:"1px solid #D6DBE2", background:"#FFFFFF", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:600, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            <DFIcon name="edit" size={16} color="#2F5BEA" />Edit order details
           </button>
         </div>
       )}
@@ -3576,33 +3898,33 @@ function CivilIdScanner({ order, driverName, onSaved, onSkip }) {
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
         <span style={{ fontSize:22 }}>🪪</span>
         <div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>Collect Customer Civil ID</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11 }}>Enter details from customer's Civil ID card</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>Collect Customer Civil ID</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11 }}>Enter details from customer's Civil ID card</div>
         </div>
       </div>
 
       {saved ? (
         <div style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:12, padding:"14px", textAlign:"center" }}>
           <div style={{ fontSize:28, marginBottom:6 }}>✅</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:700 }}>Civil ID Saved Successfully!</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:700 }}>Civil ID Saved Successfully!</div>
         </div>
 
       ) : confirmed ? (
         // Review step before saving
         <div>
           <div style={{ background:"rgba(17,19,23,.087)", borderRadius:12, padding:"12px 14px", marginBottom:12 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:8, letterSpacing:1 }}>PLEASE VERIFY BEFORE SAVING</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>{manualName}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:14, letterSpacing:2 }}>{manualId}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:8, letterSpacing:1 }}>PLEASE VERIFY BEFORE SAVING</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>{manualName}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, letterSpacing:2 }}>{manualId}</div>
           </div>
-          {err && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}>{err}</div>}
+          {err && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}>{err}</div>}
           <div style={{ display:"flex", gap:8 }}>
             <button onClick={function(){ setConfirmed(false); setErr(""); }}
-              style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"11px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+              style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"11px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
               ← Edit
             </button>
             <button onClick={handleSave} disabled={saving}
-              style={{ flex:2, background:saving?"rgba(11,122,84,.2)":"linear-gradient(135deg,#0B7A54,#08739A)", border:"none", borderRadius:10, padding:"11px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:saving?"default":"pointer" }}>
+              style={{ flex:2, background:saving?"rgba(11,122,84,.2)":"#1E9E5A", border:"none", borderRadius:10, padding:"11px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:saving?"default":"pointer" }}>
               {saving ? "⏳ Saving…" : "✓ Confirm & Save"}
             </button>
           </div>
@@ -3612,18 +3934,18 @@ function CivilIdScanner({ order, driverName, onSaved, onSkip }) {
         // Entry form
         <div>
           <div style={{ marginBottom:10 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>CIVIL ID NUMBER (12 digits)</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>CIVIL ID NUMBER (12 digits)</div>
             <input type="text" value={manualId} onChange={function(e){ setManualId(e.target.value.replace(/\D/g,"")); }} placeholder="000000000000" maxLength={12} inputMode="numeric"
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"11px 14px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", letterSpacing:3 }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"11px 14px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", letterSpacing:3 }} />
           </div>
           <div style={{ marginBottom:12 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>FULL NAME (English only)</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:4 }}>FULL NAME (English only)</div>
             <input type="text" value={manualName} onChange={function(e){ setManualName(e.target.value); }} placeholder="e.g. Mohammed Ali Al-Mutairi"
-              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"11px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
+              style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.3)", borderRadius:10, padding:"11px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none" }} />
           </div>
-          {err && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}>{err}</div>}
+          {err && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}>{err}</div>}
           <button onClick={handleReview}
-            style={{ width:"100%", background:"rgba(8,115,154,.15)", border:"1.5px solid rgba(8,115,154,.4)", borderRadius:12, padding:"12px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+            style={{ width:"100%", background:"rgba(8,115,154,.15)", border:"1.5px solid rgba(8,115,154,.4)", borderRadius:12, padding:"12px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
             Review →
           </button>
         </div>
@@ -3631,7 +3953,7 @@ function CivilIdScanner({ order, driverName, onSaved, onSkip }) {
 
       {!saved && (
         <button onClick={onSkip}
-          style={{ width:"100%", background:"none", border:"none", color:"rgba(17,19,23,.425)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer", marginTop:10, textDecoration:"underline" }}>
+          style={{ width:"100%", background:"none", border:"none", color:"rgba(17,19,23,.425)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer", marginTop:10, textDecoration:"underline" }}>
           Skip Civil ID collection
         </button>
       )}
@@ -3683,7 +4005,7 @@ function SlideToConfirm({ label, onConfirm }) {
       onKeyDown={function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } }}
       style={{ position:"relative", width:"100%", height:KNOB + PAD * 2, background:"#111317", borderRadius:999, border:"1px solid rgba(255,255,255,.12)", overflow:"hidden", userSelect:"none", WebkitUserSelect:"none", touchAction:"pan-y" }}>
       <div style={{ position:"absolute", left:0, top:0, bottom:0, width:x + KNOB + PAD * 2, background:"linear-gradient(90deg,rgba(47,91,234,.25),rgba(47,91,234,.6))", borderRadius:999, transition:drag?"none":"width .25s ease" }} />
-      <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", paddingLeft:KNOB, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#fff", fontSize:15, fontWeight:600, opacity:Math.max(0, 1 - pct * 1.4), pointerEvents:"none" }}>
+      <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", paddingLeft:KNOB, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#fff", fontSize:15, fontWeight:600, opacity:Math.max(0, 1 - pct * 1.4), pointerEvents:"none" }}>
         {label}
       </div>
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -3750,29 +4072,29 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
   // Rendered on <body> (portal) so iOS Safari/Chrome cannot draw the bottom nav over it
   var modalEl = (
     <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(17,19,23,.55)", zIndex:9000, display:"flex", flexDirection:"column", justifyContent:"flex-end" }}>
-      <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"24px 24px 0 0", maxHeight:"92dvh", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+      <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#F2F4F7", borderRadius:"30px 30px 0 0", boxShadow:"0 -8px 30px rgba(20,40,90,.10)", maxHeight:"92dvh", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
         {/* Scrollable content - flex:1 so button is always visible below */}
-        <div style={{ flex:1, overflowY:"auto", WebkitOverflowScrolling:"touch", padding:"24px 20px 16px" }}>
+        <div style={{ flex:1, overflowY:"auto", WebkitOverflowScrolling:"touch", padding:"14px 16px 16px" }}>
+          <div style={{ width:40, height:4, borderRadius:4, background:"#C9CED6", margin:"0 auto 14px" }} />
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}>Update Delivery Status</div>
-            <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>✕ Close</button>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:20, fontWeight:700, fontFamily:DF_H }}>Update status</div>
+            <DFRoundButton icon="close" label="Close" onClick={onClose} />
           </div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginBottom:18 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginBottom:18 }}>
             #{order.invoiceNo} — {order.customer}
             {isCOD && <span style={{ color:"#A86400", marginLeft:8, fontWeight:600 }}>{fmt(order.total)} COD</span>}
           </div>
 
           {/* Status buttons */}
-          <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:16 }}>
-            {[["delivered","Delivered","#0B7A54"],["postponed","Postponed","#6D45D9"],["cancelled","Cancelled","#D12F2F"]].map(function(item) {
-              var s=item[0], l=item[1], c=item[2];
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,minmax(0,1fr))", gap:8, marginBottom:16 }}>
+            {[["delivered","Delivered","#1E9E5A","#E4F6EC","Handed over"],["postponed","Postponed","#6D4FD8","#EEE9FD","Retry later"],["cancelled","Cancelled","#C7372A","#FCE6E3","Not delivered"]].map(function(item) {
+              var s=item[0], l=item[1], c=item[2], tint=item[3], sub=item[4];
               return (
                 <button key={s} onClick={function(){ setStatus(s); setPayMode(""); setLinkPlatform(""); }}
-                  style={{ background:status===s?(c+"20"):"rgba(17,19,23,.055)", border:status===s?("2px solid "+c):"1px solid rgba(17,19,23,.11)", borderRadius:14, padding:"14px 16px", cursor:"pointer", textAlign:"left" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:status===s?c:"#111317", fontSize:14, fontWeight:700 }}>{l}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>
-                    {s==="delivered"?"Order handed to customer":s==="postponed"?"Customer unavailable - retry later":"Order could not be delivered"}
-                  </div>
+                  aria-pressed={status===s}
+                  style={{ height:64, background:status===s?tint:"#FFFFFF", border:"2px solid "+(status===s?c:"transparent"), borderRadius:18, padding:"0 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
+                  <div style={{ fontFamily:DF_F, color:"#111317", fontSize:13, fontWeight:700 }}>{l}</div>
+                  <div style={{ fontFamily:DF_F, color:"#4A505C", fontSize:11, fontWeight:500 }}>{sub}</div>
                 </button>
               );
             })}
@@ -3781,7 +4103,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
           {/* COD payment options — only for Delivered */}
           {status === "delivered" && isCOD && (
             <div style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:14, padding:"14px", marginBottom:16 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:10 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:10 }}>
                 💵 How was payment collected?
               </div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
@@ -3795,7 +4117,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
                     <button key={opt.id} onClick={function(){ setPayMode(opt.id); setLinkPlatform(""); setSplitLink(""); setCashAmt(""); }}
                       style={{ background:payMode===opt.id?(opt.color+"20"):"rgba(17,19,23,.055)", border:payMode===opt.id?("2px solid "+opt.color):"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"10px 6px", cursor:"pointer", textAlign:"center" }}>
                       <div style={{ fontSize:18, marginBottom:3 }}>{opt.label}</div>
-                      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:payMode===opt.id?opt.color:"rgba(17,19,23,.9)", fontSize:10, fontWeight:700 }}>{opt.sub}</div>
+                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:payMode===opt.id?opt.color:"rgba(17,19,23,.9)", fontSize:10, fontWeight:700 }}>{opt.sub}</div>
                     </button>
                   );
                 })}
@@ -3804,7 +4126,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
               {/* Pre-Paid — pick payment method */}
               {payMode === "pre_paid" && (
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>SELECT PRE-PAID METHOD</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>SELECT PRE-PAID METHOD</div>
                   <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                     {[
                       { id:"KNET",  label:"K-NET",  color:"#003DA5" },
@@ -3815,56 +4137,56 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
                       return (
                         <button key={pp.id} onClick={function(){ setLinkPlatform(pp.id); }}
                           style={{ flex:1, minWidth:70, background:linkPlatform===pp.id?(pp.color+"33"):"rgba(17,19,23,.066)", border:linkPlatform===pp.id?("2px solid "+pp.color):"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 6px", cursor:"pointer", textAlign:"center" }}>
-                          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:linkPlatform===pp.id?pp.color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:700 }}>{pp.label}</div>
+                          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:linkPlatform===pp.id?pp.color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:700 }}>{pp.label}</div>
                         </button>
                       );
                     })}
                   </div>
-                  {linkPlatform && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, marginTop:8 }}>✓ Pre-paid via {linkPlatform} — no cash collection needed</div>}
+                  {linkPlatform && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, marginTop:8 }}>✓ Pre-paid via {linkPlatform} — no cash collection needed</div>}
                 </div>
               )}
 
               {/* Full link — pick platform */}
               {payMode === "full_link" && (
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>SELECT PLATFORM</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>SELECT PLATFORM</div>
                   <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                     {LINK_OPTIONS.map(function(lk) {
                       return (
                         <button key={lk.id} onClick={function(){ setLinkPlatform(lk.id); }}
                           style={{ flex:1, minWidth:80, background:linkPlatform===lk.id?(lk.color+"25"):"rgba(17,19,23,.066)", border:linkPlatform===lk.id?("2px solid "+lk.color):"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"8px 6px", cursor:"pointer", textAlign:"center" }}>
-                          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:linkPlatform===lk.id?lk.color:"rgba(17,19,23,.9)", fontSize:11, fontWeight:700 }}>{lk.label}</div>
+                          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:linkPlatform===lk.id?lk.color:"rgba(17,19,23,.9)", fontSize:11, fontWeight:700 }}>{lk.label}</div>
                         </button>
                       );
                     })}
                   </div>
-                  {linkPlatform && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A855F7", fontSize:12, marginTop:8 }}>✓ Full {fmt(total)} via {linkPlatform}</div>}
+                  {linkPlatform && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A855F7", fontSize:12, marginTop:8 }}>✓ Full {fmt(total)} via {linkPlatform}</div>}
                 </div>
               )}
 
               {/* Split — cash amount + link platform */}
               {payMode === "split" && (
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>CASH AMOUNT RECEIVED</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>CASH AMOUNT RECEIVED</div>
                   <input type="number" value={cashAmt} onChange={function(e){ setCashAmt(e.target.value); }} placeholder={"e.g. " + fmt(total/2)}
-                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, marginBottom:10, boxSizing:"border-box" }} />
+                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, marginBottom:10, boxSizing:"border-box" }} />
                   {cashNum > 0 && cashNum < total && (
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
                       Link amount: <span style={{ color:"#08739A", fontWeight:600 }}>{fmt(linkNum)}</span>
                     </div>
                   )}
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>LINK PLATFORM</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>LINK PLATFORM</div>
                   <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                     {LINK_OPTIONS.map(function(lk) {
                       return (
                         <button key={lk.id} onClick={function(){ setSplitLink(lk.id); }}
                           style={{ flex:1, minWidth:80, background:splitLink===lk.id?(lk.color+"25"):"rgba(17,19,23,.066)", border:splitLink===lk.id?("2px solid "+lk.color):"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"8px 6px", cursor:"pointer", textAlign:"center" }}>
-                          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:splitLink===lk.id?lk.color:"rgba(17,19,23,.9)", fontSize:11, fontWeight:700 }}>{lk.label}</div>
+                          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:splitLink===lk.id?lk.color:"rgba(17,19,23,.9)", fontSize:11, fontWeight:700 }}>{lk.label}</div>
                         </button>
                       );
                     })}
                   </div>
-                  {splitValid && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:12, marginTop:8 }}>✓ Cash {fmt(cashNum)} + {splitLink} {fmt(linkNum)}</div>}
+                  {splitValid && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, marginTop:8 }}>✓ Cash {fmt(cashNum)} + {splitLink} {fmt(linkNum)}</div>}
                 </div>
               )}
             </div>
@@ -3875,37 +4197,37 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
             <div style={{ marginBottom:14 }}>
               <button onClick={function(){ setPartialMode(function(v){ return !v; }); setActualAmt(""); setPartialReason(""); }}
                 style={{ width:"100%", background:partialMode?"rgba(209,47,47,.12)":"rgba(17,19,23,.055)", border:partialMode?"1.5px solid #D12F2F":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"11px 14px", cursor:"pointer", textAlign:"left" }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:partialMode?"#D12F2F":"rgba(17,19,23,.9)", fontSize:13, fontWeight:700 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:partialMode?"#D12F2F":"rgba(17,19,23,.9)", fontSize:13, fontWeight:700 }}>
                   {partialMode ? "✓ Partial Delivery Active" : "Partial Delivery (amount dispute / partial items)"}
                 </div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>
                   Customer refused charge or took only some items
                 </div>
               </button>
               {partialMode && (
                 <div style={{ background:"rgba(209,47,47,.06)", border:"1px solid rgba(209,47,47,.2)", borderRadius:12, padding:14, marginTop:8 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:6 }}>ACTUAL AMOUNT COLLECTED (KD)</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:6 }}>ACTUAL AMOUNT COLLECTED (KD)</div>
                   <input type="number" value={actualAmt} onChange={function(e){ setActualAmt(e.target.value); }}
                     placeholder={"Less than " + total.toFixed(3)}
-                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.088)", border:"1px solid rgba(209,47,47,.3)", borderRadius:10, padding:"10px 12px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", marginBottom:8 }} />
+                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.088)", border:"1px solid rgba(209,47,47,.3)", borderRadius:10, padding:"10px 12px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", marginBottom:8 }} />
                   {actualNum > 0 && actualNum < total && (
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, marginBottom:8 }}>
                       <span style={{ color:"#0B7A54", fontWeight:700 }}>KD {actualNum.toFixed(3)}</span>
                       <span style={{ color:"rgba(17,19,23,.5)" }}> collected — KD {(total-actualNum).toFixed(3)} waived</span>
                     </div>
                   )}
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:6, marginTop:4 }}>REASON</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:6, marginTop:4 }}>REASON</div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:partialReason==="Other"?8:0 }}>
                     {["Refused delivery charge","Took 1 item only","Price dispute","Other"].map(function(r){
                       return <button key={r} onClick={function(){ setPartialReason(r); }}
-                        style={{ background:partialReason===r?"rgba(209,47,47,.2)":"rgba(17,19,23,.066)", border:partialReason===r?"1px solid #D12F2F":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 10px", color:partialReason===r?"#D12F2F":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{r}</button>;
+                        style={{ background:partialReason===r?"rgba(209,47,47,.2)":"rgba(17,19,23,.066)", border:partialReason===r?"1px solid #D12F2F":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 10px", color:partialReason===r?"#D12F2F":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>{r}</button>;
                     })}
                   </div>
                   {partialReason === "Other" && (
                     <input type="text" value={otherReason}
                       onChange={function(e){ setOtherReason(e.target.value); }}
                       placeholder="Describe the reason..."
-                      style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(209,47,47,.3)", borderRadius:8, padding:"8px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, outline:"none", marginTop:6 }} />
+                      style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(209,47,47,.3)", borderRadius:8, padding:"8px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, outline:"none", marginTop:6 }} />
                   )}
                 </div>
               )}
@@ -3915,15 +4237,15 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
           {/* Extra Amount — for all delivered orders */}
           {status === "delivered" && (
             <div style={{ background:"rgba(168,100,0,.06)", border:"1px solid rgba(168,100,0,.2)", borderRadius:14, padding:14, marginBottom:14 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:4 }}>➕ Extra Amount to Collect?</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:4 }}>➕ Extra Amount to Collect?</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
                 e.g. delivery charge, extra items not in original order
               </div>
               <input type="number" value={extraAmt} onChange={function(e){ setExtraAmt(e.target.value); }}
                 placeholder="0.000 KD  (leave blank if none)" step="0.001" min="0"
-                style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(168,100,0,.3)", borderRadius:10, padding:"10px 14px", color:"#A86400", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:15, fontWeight:700, outline:"none", marginBottom: (parseFloat(extraAmt)||0)>0 ? 8 : 0 }} />
+                style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(168,100,0,.3)", borderRadius:10, padding:"10px 14px", color:"#A86400", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:700, outline:"none", marginBottom: (parseFloat(extraAmt)||0)>0 ? 8 : 0 }} />
               {(parseFloat(extraAmt)||0) > 0 && (
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#A86400", fontSize:12 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12 }}>
                   Total with extra: <strong>KD {(Number(order.total) + (parseFloat(extraAmt)||0)).toFixed(3)}</strong>
                 </div>
               )}
@@ -3933,7 +4255,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
           {/* Note */}
           {status && status !== "delivered" && (
             <textarea value={note} onChange={function(e){ setNote(e.target.value); }} placeholder="Add a note (optional)..."
-              style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:12, padding:"10px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:14, minHeight:72, resize:"none", boxSizing:"border-box", marginBottom:16 }} />
+              style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:12, padding:"10px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, minHeight:72, resize:"none", boxSizing:"border-box", marginBottom:16 }} />
           )}
         </div>
 
@@ -3950,7 +4272,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
             <SlideToConfirm label="Slide to confirm the delivery" onConfirm={handleConfirm} />
           ) : (
             <button onClick={handleConfirm} disabled={!canConfirm}
-              style={{ width:"100%", background:canConfirm?"linear-gradient(135deg,#08739A,#7C3AED)":"rgba(17,19,23,.11)", border:"none", borderRadius:14, padding:15, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:15, cursor:canConfirm?"pointer":"default" }}>
+              style={{ width:"100%", height:58, background:canConfirm?"#111317":"#DDE1E7", border:"none", borderRadius:999, padding:"0 15px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:15, cursor:canConfirm?"pointer":"default" }}>
               {status ? "Confirm " + status.charAt(0).toUpperCase()+status.slice(1) : "Select a status above"}
             </button>
           )}
@@ -3990,10 +4312,10 @@ function CommissionCard({ deliveredCount }) {
     <div style={{ background: earned ? "linear-gradient(135deg,rgba(11,122,84,.15),rgba(8,115,154,.1))" : "rgba(17,19,23,.044)", border:"1px solid " + (earned?"rgba(11,122,84,.3)":"rgba(17,19,23,.11)"), borderRadius:16, padding:16, marginBottom:14 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
         <div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color: earned?"#0B7A54":"#111317", fontSize:14, fontWeight:700 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: earned?"#0B7A54":"#111317", fontSize:14, fontWeight:700 }}>
             {earned ? "🎉 Commission Earned!" : " Commission Progress"}
           </div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginTop:2 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:12, marginTop:2 }}>
             {earned
               ? (eligible) + " order" + (eligible>1?"s":"") + " x KD " + (COMMISSION_PER_ORDER.toFixed(3)) + " (orders 21-" + (deliveredCount) + ")"
               : "Deliver " + (needed) + " more order" + (needed>1?"s":"") + " to start earning"}
@@ -4001,18 +4323,18 @@ function CommissionCard({ deliveredCount }) {
         </div>
         {earned && (
           <div style={{ textAlign:"right" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:22, fontWeight:800 }}>{fmt(amount)}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>today&apos;s commission</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:22, fontWeight:800 }}>{fmt(amount)}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>today&apos;s commission</div>
           </div>
         )}
       </div>
       {/* Progress bar */}
       <div style={{ background:"rgba(17,19,23,.088)", borderRadius:30, height:8, overflow:"hidden", marginBottom:6 }}>
-        <div style={{ height:"100%", width:(pct) + "%", background: earned ? "linear-gradient(90deg,#0B7A54,#08739A)" : "linear-gradient(90deg,#A86400,#3D6BF0)", borderRadius:30, transition:"width .8s ease" }} />
+        <div style={{ height:"100%", width:(pct) + "%", background: earned ? "#2F5BEA" : "#2F5BEA", borderRadius:30, transition:"width .8s ease" }} />
       </div>
       <div style={{ display:"flex", justifyContent:"space-between" }}>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{deliveredCount} delivered</span>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>
+        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{deliveredCount} delivered</span>
+        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>
           {earned ? "+" + (eligible) + " commission orders" : (COMMISSION_THRESHOLD) + " to unlock   KD " + (COMMISSION_PER_ORDER.toFixed(3)) + "/order from 21st"}
         </span>
       </div>
@@ -4026,9 +4348,9 @@ function Row({ icon, label, value, highlight }) {
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 0", borderBottom:"1px solid rgba(17,19,23,.066)" }}>
       <div style={{ display:"flex", alignItems:"center", gap:10 }}>
         <span style={{ fontSize:16, width:22, textAlign:"center" }}>{icon}</span>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:13 }}>{label}</span>
+        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:13 }}>{label}</span>
       </div>
-      <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color: highlight || "#111317", fontSize:13, fontWeight:600, textAlign:"right", maxWidth:180 }}>{value || "-"}</span>
+      <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: highlight || "#111317", fontSize:13, fontWeight:600, textAlign:"right", maxWidth:180 }}>{value || "-"}</span>
     </div>
   );
 }
@@ -4057,24 +4379,24 @@ function DriverProfileTab({ user, orders, expenses }) {
 
       {/* Avatar + name hero */}
       <div style={{ background:"linear-gradient(135deg,rgba(8,115,154,.08),rgba(124,58,237,.1))", border:"1px solid rgba(8,115,154,.15)", borderRadius:20, padding:24, marginBottom:16, textAlign:"center" }}>
-        <div style={{ width:72, height:72, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:26, fontWeight:800, color:"#fff" }}>
+        <div style={{ width:72, height:72, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:26, fontWeight:800, color:"#fff" }}>
           {driver.avatar || user.name?.slice(0,2).toUpperCase()}
         </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:20, fontWeight:800 }}>{driver.name}</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:4 }}>ID: {user.id.toUpperCase()}   Delivery Driver</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:20, fontWeight:800 }}>{driver.name}</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:4 }}>ID: {user.id.toUpperCase()}   Delivery Driver</div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginTop:10 }}>
-          <span style={{ background: driver.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color: driver.status==="active"?"#0B7A54":"#5B6270", border:"1px solid " + (driver.status==="active"?"rgba(11,122,84,.3)":"rgba(107,114,128,.3)"), borderRadius:20, padding:"3px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, fontWeight:600 }}>
+          <span style={{ background: driver.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color: driver.status==="active"?"#0B7A54":"#5B6270", border:"1px solid " + (driver.status==="active"?"rgba(11,122,84,.3)":"rgba(107,114,128,.3)"), borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600 }}>
             {driver.status==="active" ? "Active" : "Inactive"}
           </span>
-          <span style={{ background:"rgba(47,91,234,.1)", color:"#2F5BEA", border:"1px solid rgba(47,91,234,.25)", borderRadius:20, padding:"3px 12px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12 }}>
+          <span style={{ background:"rgba(47,91,234,.1)", color:"#2F5BEA", border:"1px solid rgba(47,91,234,.25)", borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12 }}>
             {vehicleIcon} {driver.vehicleType || "-"}
           </span>
         </div>
       </div>
 
       {/* Personal Details */}
-      <div style={{ background:"rgba(17,19,23,.033)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Personal Details</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Personal Details</div>
         <Row icon="👤" label="Full Name"       value={driver.name} />
         <Row icon="📞" label="Mobile Number"   value={driver.phone} />
         <Row icon="🌍" label="Nationality"     value={driver.nationality} />
@@ -4082,8 +4404,8 @@ function DriverProfileTab({ user, orders, expenses }) {
       </div>
 
       {/* Vehicle Details */}
-      <div style={{ background:"rgba(17,19,23,.033)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Vehicle Details</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Vehicle Details</div>
         <Row icon={vehicleIcon} label="Vehicle Type"   value={driver.vehicleType} />
         <Row icon="🔢"          label="Vehicle Number" value={driver.vehicleNo} />
         <Row icon="📋"          label="License No."    value={driver.licenseNo} />
@@ -4094,22 +4416,22 @@ function DriverProfileTab({ user, orders, expenses }) {
       </div>
 
       {/* Company Vehicle Assignment */}
-      <div style={{ background:"rgba(17,19,23,.033)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"14px 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:12 }}>Assigned Vehicle</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"14px 16px", marginBottom:14 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:12 }}>Assigned Vehicle</div>
         {selVehicle ? (
           <div>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
               <div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{selVehicle.brand} {selVehicle.model}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{selVehicle.brand} {selVehicle.model}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
                   Plate: <span style={{ color:"#2F5BEA", fontWeight:600 }}>{selVehicle.plate}</span>   {selVehicle.color} {selVehicle.type}
                 </div>
               </div>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>Assigned by Admin</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>Assigned by Admin</span>
             </div>
           </div>
         ) : (
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>No vehicle assigned yet. Contact admin.</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>No vehicle assigned yet. Contact admin.</div>
         )}
       </div>
 
@@ -4118,17 +4440,17 @@ function DriverProfileTab({ user, orders, expenses }) {
         <div style={{ background: daftarExpired?"rgba(209,47,47,.1)":"rgba(168,100,0,.1)", border:"1px solid " + (daftarExpired?"rgba(209,47,47,.3)":"rgba(168,100,0,.3)"), borderRadius:12, padding:"12px 14px", marginBottom:14, display:"flex", gap:10, alignItems:"center" }}>
           <span style={{ fontSize:20 }}>{daftarExpired ? "🚨" : ""}</span>
           <div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color: daftarExpired?"#D12F2F":"#A86400", fontSize:13, fontWeight:700 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: daftarExpired?"#D12F2F":"#A86400", fontSize:13, fontWeight:700 }}>
               {daftarExpired ? "Daftar EXPIRED!" : "Daftar expires in " + (daysToExpiry) + " days"}
             </div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Please renew vehicle registration immediately</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Please renew vehicle registration immediately</div>
           </div>
         </div>
       )}
 
       {/* Today's Performance */}
-      <div style={{ background:"rgba(17,19,23,.033)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Today&apos;s Performance</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Today&apos;s Performance</div>
         <Row icon="📦" label="Total Orders"   value={(orders.length) + " assigned"} />
         <Row icon="" label="Delivered"       value={(delivered) + " orders"} highlight="#0B7A54" />
         <Row icon="" label="Commission"      value={comm.earned ? fmt(comm.amount) : "Not yet (" + (Math.max(0,21-orders.filter(o=>o.status==="delivered"&&!isExchange(o.paymentType)).length)) + " more needed)"} highlight={comm.earned ? "#0B7A54" : undefined} />
@@ -4138,7 +4460,7 @@ function DriverProfileTab({ user, orders, expenses }) {
       {/* Today's Order Activity */}
       {orders.length > 0 && (
         <div style={{ marginBottom:14 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:10 }}>Today's Order Activity</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:10 }}>Today's Order Activity</div>
           {[
             { label:"Delivered", items:orders.filter(function(o){ return o.status==="delivered"&&!isExchange(o.paymentType)&&!isExchange(o.originalPaymentType); }), color:"#0B7A54", border:"rgba(11,122,84,.2)" },
             { label:"Exchange",  items:orders.filter(function(o){ return o.status==="delivered"&&(isExchange(o.paymentType)||isExchange(o.originalPaymentType)); }), color:"#5B6270", border:"rgba(107,114,128,.2)" },
@@ -4146,25 +4468,25 @@ function DriverProfileTab({ user, orders, expenses }) {
             { label:"Postponed", items:orders.filter(function(o){ return o.status==="postponed"; }), color:"#6D45D9", border:"rgba(109,69,217,.2)" },
           ].filter(function(g){ return g.items.length>0; }).map(function(g){
             return (
-              <div key={g.label} style={{ background:"rgba(17,19,23,.033)", border:"1px solid "+g.border, borderRadius:14, padding:"12px 14px", marginBottom:8 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:g.color, fontSize:13, fontWeight:700, marginBottom:6 }}>{g.label} — {g.items.length} order{g.items.length>1?"s":""}</div>
+              <div key={g.label} style={{ background:"#FFFFFF", border:"1px solid "+g.border, borderRadius:14, padding:"12px 14px", marginBottom:8 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:g.color, fontSize:13, fontWeight:700, marginBottom:6 }}>{g.label} — {g.items.length} order{g.items.length>1?"s":""}</div>
                 {g.items.map(function(o){
                   return (
                     <div key={o.invoiceNo} style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", padding:"5px 0", borderBottom:"1px solid rgba(17,19,23,.044)" }}>
                       <div style={{ flex:1, minWidth:0 }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600 }}>{o.customer}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>#{o.invoiceNo}{o.onlineOrderNo?" · OO:"+o.onlineOrderNo:""} · {o.store}</div>
-                        {o.note?<div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, fontStyle:"italic" }}>{o.note}</div>:null}
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, fontWeight:600 }}>{o.customer}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>#{o.invoiceNo}{o.onlineOrderNo?" · OO:"+o.onlineOrderNo:""} · {o.store}</div>
+                        {o.note?<div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, fontStyle:"italic" }}>{o.note}</div>:null}
                       </div>
                       <div style={{ textAlign:"right", marginLeft:8 }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:g.color, fontSize:12, fontWeight:700 }}>{fmt(o.total)}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>{o.paymentType}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:g.color, fontSize:12, fontWeight:700 }}>{fmt(o.total)}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>{o.paymentType}</div>
                       </div>
                     </div>
                   );
                 })}
                 {g.label==="Delivered" && (
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:g.color, fontSize:11, fontWeight:700, marginTop:6, textAlign:"right" }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:g.color, fontSize:11, fontWeight:700, marginTop:6, textAlign:"right" }}>
                     Total Collected: {fmt(g.items.reduce(function(a,o){ return a+Number(o.total); },0))}
                   </div>
                 )}
@@ -4212,16 +4534,16 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
       <CommissionCard deliveredCount={delivCount} />
 
       {/* Add expense form */}
-      <div style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:16, marginBottom:16 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700, marginBottom:14 }}> Log Vehicle Expense</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:16, marginBottom:16 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700, marginBottom:14 }}> Log Vehicle Expense</div>
 
         {/* Type selector */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>EXPENSE TYPE</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>EXPENSE TYPE</div>
         <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
           {EXPENSE_TYPES.map(t => (
             <button key={t} onClick={() => setExpType(t)}
               style={{ background:expType===t?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:expType===t?"1.5px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"7px 14px", cursor:"pointer" }}>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:expType===t?"#2F5BEA":"rgba(17,19,23,.9)", fontSize:13, fontWeight:expType===t?600:400 }}>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:expType===t?"#2F5BEA":"rgba(17,19,23,.9)", fontSize:13, fontWeight:expType===t?600:400 }}>
                 {t==="Fuel"?" Fuel":t==="Parking"?"🅿 Parking":t==="Toll"?"🛣 Toll":t==="Car Wash"?"🚿 Car Wash":t==="Maintenance"?"🔧 Maintenance":"📋 "+t}
               </span>
             </button>
@@ -4229,18 +4551,18 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
         </div>
 
         {/* Amount */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>AMOUNT (KD)</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:6 }}>AMOUNT (KD)</div>
         <input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0.000" step="0.001" min="0"
-          style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"12px 14px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", boxSizing:"border-box", marginBottom:12 }} />
+          style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"12px 14px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", boxSizing:"border-box", marginBottom:12 }} />
 
         {/* Note */}
         <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Note (optional, e.g. filled at KNPC station)"
-          style={{ width:"100%", background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.088)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", boxSizing:"border-box", marginBottom:12 }} />
+          style={{ width:"100%", background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.088)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", boxSizing:"border-box", marginBottom:12 }} />
 
-        {err && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}> {err}</div>}
+        {err && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginBottom:8 }}> {err}</div>}
 
         <button onClick={submit}
-          style={{ width:"100%", background: saved?"#0B7A54":"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", transition:"background .3s" }}>
+          style={{ width:"100%", background: saved?"#0B7A54":"#2F5BEA", border:"none", borderRadius:12, padding:14, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", transition:"background .3s" }}>
           {saved ? " Expense Saved!" : "Save Expense ->"}
         </button>
       </div>
@@ -4249,35 +4571,35 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
       {expenses.length > 0 && (
         <>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>Today&apos;s Expenses</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:15, fontWeight:800 }}>- {fmt(totalExp)}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>Today&apos;s Expenses</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:15, fontWeight:800 }}>- {fmt(totalExp)}</div>
           </div>
           {expenses.map(function(e,i) {
             if (editId === e.id) {
               return (
                 <div key={e.id||i} style={{ background:"rgba(47,91,234,.08)", border:"1px solid rgba(47,91,234,.3)", borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700, marginBottom:10 }}>Edit Expense</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:13, fontWeight:700, marginBottom:10 }}>Edit Expense</div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:10 }}>
                     {EXPENSE_TYPES.map(function(t){ return (
                       <button key={t} onClick={function(){ setEditType(t); }}
                         style={{ background:editType===t?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:editType===t?"1.5px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 10px", cursor:"pointer" }}>
-                        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:editType===t?"#2F5BEA":"rgba(17,19,23,.8)", fontSize:12 }}>{t}</span>
+                        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:editType===t?"#2F5BEA":"rgba(17,19,23,.8)", fontSize:12 }}>{t}</span>
                       </button>
                     ); })}
                   </div>
                   <input type="number" value={editAmount} onChange={function(e){ setEditAmount(e.target.value); }} placeholder="Amount KD"
-                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:15, fontWeight:700, outline:"none", marginBottom:8 }} />
+                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"9px 12px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:700, outline:"none", marginBottom:8 }} />
                   <input value={editNote} onChange={function(e){ setEditNote(e.target.value); }} placeholder="Note (optional)"
-                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.088)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", marginBottom:10 }} />
+                    style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.088)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", marginBottom:10 }} />
                   <div style={{ display:"flex", gap:8 }}>
                     <button onClick={function(){
                         if (!editAmount || isNaN(editAmount) || Number(editAmount)<=0) return;
                         onUpdateExpense && onUpdateExpense(e.id, { type:editType, amount:Number(editAmount), note:editNote });
                         setEditId(null);
                       }}
-                      style={{ flex:1, background:"#2F5BEA", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>Save</button>
+                      style={{ flex:1, background:"#2F5BEA", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>Save</button>
                     <button onClick={function(){ setEditId(null); }}
-                      style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:10, padding:"10px", color:"rgba(17,19,23,.9)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>Cancel</button>
+                      style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:10, padding:"10px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, cursor:"pointer" }}>Cancel</button>
                   </div>
                 </div>
               );
@@ -4285,16 +4607,16 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
             return (
               <div key={e.id||i} style={{ background:"rgba(209,47,47,.05)", border:"1px solid rgba(209,47,47,.15)", borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{e.type==="Fuel"?"⛽":e.type==="Parking"?"🅿":e.type==="Toll"?"🛣":e.type==="Car Wash"?"🚿":e.type==="Maintenance"?"🔧":"📋"} {e.type}</div>
-                  {e.note && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>{e.note}</div>}
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, marginTop:2 }}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{e.type==="Fuel"?"⛽":e.type==="Parking"?"🅿":e.type==="Toll"?"🛣":e.type==="Car Wash"?"🚿":e.type==="Maintenance"?"🔧":"📋"} {e.type}</div>
+                  {e.note && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>{e.note}</div>}
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, marginTop:2 }}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
                 </div>
                 <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>- {fmt(e.amount)}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>- {fmt(e.amount)}</div>
                   <button onClick={function(){ setEditId(e.id); setEditType(e.type); setEditAmount(String(e.amount)); setEditNote(e.note||""); }}
-                    style={{ background:"rgba(17,19,23,.088)", border:"1px solid rgba(17,19,23,.195)", borderRadius:8, padding:"4px 8px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Edit</button>
+                    style={{ background:"rgba(17,19,23,.088)", border:"1px solid rgba(17,19,23,.195)", borderRadius:8, padding:"4px 8px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Edit</button>
                   <button onClick={function(){ if(window.confirm("Delete this expense?")) { onDeleteExpense && onDeleteExpense(e.id); } }}
-                    style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"4px 8px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>✕</button>
+                    style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:8, padding:"4px 8px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>✕</button>
                 </div>
               </div>
             );
@@ -4314,8 +4636,8 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
 function SCard({ label, value, color, bg }) {
   return (
     <div style={{ background:bg, borderRadius:10, padding:"10px 14px", flex:1, minWidth:100, borderLeft:"3px solid "+color }}>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:color, fontSize:20, fontWeight:800 }}>{value}</div>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#64748B", fontSize:11, marginTop:2 }}>{label}</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:color, fontSize:20, fontWeight:800 }}>{value}</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#64748B", fontSize:11, marginTop:2 }}>{label}</div>
     </div>
   );
 }
@@ -4409,24 +4731,24 @@ function ReportPreview({ data, onClose }) {
 
       {/* Action bar */}
       <div style={{ position:"sticky", top:0, zIndex:10, background:"#1E293B", padding:"10px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0, flexWrap:"wrap", gap:8, borderBottom:"1px solid rgba(255,90,31,.3)" }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#fff", fontSize:13, fontWeight:700 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#fff", fontSize:13, fontWeight:700 }}>
           <span style={{ color:"#FF5A1F" }}>DELIVER</span>FLOW · Daily Report · {drvName}
         </div>
         <div style={{ display:"flex", gap:8 }}>
-          <button onClick={openPrint} style={{ background:"rgba(255,90,31,.15)", border:"1px solid rgba(255,90,31,.4)", borderRadius:8, padding:"6px 14px", color:"#FF5A1F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>🖨 Print A4</button>
-          <button onClick={openPrint} style={{ background:"rgba(16,185,129,.15)", border:"1px solid rgba(16,185,129,.4)", borderRadius:8, padding:"6px 14px", color:"#10B981", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>⬇ Save as PDF</button>
-          <button onClick={onClose} style={{ background:"rgba(239,68,68,.15)", border:"1px solid rgba(239,68,68,.3)", borderRadius:8, padding:"6px 14px", color:"#EF4444", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>✕ Close</button>
+          <button onClick={openPrint} style={{ background:"rgba(255,90,31,.15)", border:"1px solid rgba(255,90,31,.4)", borderRadius:8, padding:"6px 14px", color:"#FF5A1F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>🖨 Print A4</button>
+          <button onClick={openPrint} style={{ background:"rgba(16,185,129,.15)", border:"1px solid rgba(16,185,129,.4)", borderRadius:8, padding:"6px 14px", color:"#10B981", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>⬇ Save as PDF</button>
+          <button onClick={onClose} style={{ background:"rgba(239,68,68,.15)", border:"1px solid rgba(239,68,68,.3)", borderRadius:8, padding:"6px 14px", color:"#EF4444", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>✕ Close</button>
         </div>
       </div>
 
       {/* Printable area */}
-      <div id="report-print-area" style={{ padding:"16px 16px 48px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#1e293b", maxWidth:820, margin:"0 auto", width:"100%" }}>
+      <div id="report-print-area" style={{ padding:"16px 16px 48px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#1e293b", maxWidth:820, margin:"0 auto", width:"100%" }}>
 
         {/* ── HEADER with logo ── */}
         <div style={{ background:"#1E293B", borderRadius:12, padding:"16px 20px", marginBottom:16, display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:10 }}>
           {/* Logo + brand */}
           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <div style={{ width:44, height:44, background:"linear-gradient(135deg,#FF7A45,#FF3D00)", borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <div style={{ width:44, height:44, background:"#2F5BEA", borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
               <svg viewBox="0 0 200 200" width={28} height={28}>
                 <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
                 <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.55)"/>
@@ -4435,7 +4757,7 @@ function ReportPreview({ data, onClose }) {
               </svg>
             </div>
             <div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:20, fontWeight:800, letterSpacing:-0.5, lineHeight:1 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:20, fontWeight:800, letterSpacing:-0.5, lineHeight:1 }}>
                 <span style={{ color:"#FF5A1F" }}>DELIVER</span><span style={{ color:"#fff" }}>FLOW</span>
               </div>
               <div style={{ color:"rgba(255,255,255,.45)", fontSize:10, marginTop:3, letterSpacing:0.5 }}>AMTEL TELECOM FOR GENERAL TRADING CO.</div>
@@ -4443,15 +4765,15 @@ function ReportPreview({ data, onClose }) {
           </div>
           {/* Report info */}
           <div style={{ textAlign:"right", lineHeight:1.7 }}>
-            <div style={{ color:"#FF5A1F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:11, fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>Daily Delivery Report</div>
-            <div style={{ color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:14, fontWeight:700 }}>{drvName}</div>
+            <div style={{ color:"#FF5A1F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>Daily Delivery Report</div>
+            <div style={{ color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, fontWeight:700 }}>{drvName}</div>
             <div style={{ color:"rgba(255,255,255,.5)", fontSize:10 }}>{date}</div>
             <div style={{ color:"rgba(255,255,255,.4)", fontSize:10 }}>Generated: {new Date().toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
           </div>
         </div>
 
         {/* ── SUMMARY CARDS ── */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Order Summary</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Order Summary</div>
         <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:14 }}>
           <SCard label="Total Orders"  value={myOrders.length}        color="#0F172A" bg="#F1F5F9" />
           <SCard label="Delivered"     value={deliveredOrds.length}   color="#059669" bg="#DCFCE7" />
@@ -4461,20 +4783,20 @@ function ReportPreview({ data, onClose }) {
         </div>
 
         {/* ── COLLECTION SUMMARY ── */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Collection Summary</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Collection Summary</div>
         <div style={{ background:"#fff", borderRadius:10, border:"1px solid #E2E8F0", overflow:"hidden", marginBottom:14, pageBreakInside:"avoid" }}>
           {collectionRows.map(function(r,i){
             return (
               <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 14px", background:i%2===0?"#fff":"#F8FAFC", borderBottom:"1px solid #F1F5F9" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, color:"#475569" }}>{r.label}</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:13, fontWeight:700, color:"#0F172A" }}>KD {r.amt.toFixed(3)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color:"#475569" }}>{r.label}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, color:"#0F172A" }}>KD {r.amt.toFixed(3)}</span>
               </div>
             );
           })}
           {collectionRows.length > 0 && (
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 14px", background:"#1E293B" }}>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff" }}>TOTAL COLLECTED</span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#FF5A1F" }}>KD {grandTotal.toFixed(3)}</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff" }}>TOTAL COLLECTED</span>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#FF5A1F" }}>KD {grandTotal.toFixed(3)}</span>
             </div>
           )}
           {(function(){
@@ -4484,8 +4806,8 @@ function ReportPreview({ data, onClose }) {
             if (cashOnly === 0 && totalExpAmt === 0) return null;
             return (
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 14px", background:"#FF5A1F", borderTop:"2px solid #FF3D00" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff", letterSpacing:0.5 }}>NET CASH TO RETURN</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#fff" }}>KD {cashAfterExp.toFixed(3)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff", letterSpacing:0.5 }}>NET CASH TO RETURN</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#fff" }}>KD {cashAfterExp.toFixed(3)}</span>
               </div>
             );
           })()}
@@ -4497,12 +4819,12 @@ function ReportPreview({ data, onClose }) {
         )}
 
         {/* ── BILL-WISE DETAILS ── */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Bill-wise Details</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Bill-wise Details</div>
 
         {/* Table header */}
         <div style={{ display:"flex", gap:6, padding:"7px 10px", background:"#1E293B", borderRadius:"8px 8px 0 0", marginBottom:2 }}>
           {[["Date",52],["Invoice",68],["Customer","2fr"],["OO No.",56],["Total KD",70],["Payment",72],["Status",80],["Note","1fr"]].map(function(h){
-            return <span key={h[0]} style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase", minWidth:typeof h[1]==="number"?h[1]:undefined, flex:typeof h[1]==="string"?h[1]:undefined, flexShrink:0 }}>{h[0]}</span>;
+            return <span key={h[0]} style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase", minWidth:typeof h[1]==="number"?h[1]:undefined, flex:typeof h[1]==="string"?h[1]:undefined, flexShrink:0 }}>{h[0]}</span>;
           })}
         </div>
 
@@ -4526,7 +4848,7 @@ function ReportPreview({ data, onClose }) {
           return (
             <div key={store} style={{ background:"#fff", border:"1px solid #E2E8F0", borderRadius:8, overflow:"hidden", marginBottom:10, pageBreakInside:"avoid" }}>
               <div style={{ background:"#1E293B", padding:"8px 12px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#FF5A1F", fontWeight:700, fontSize:12 }}>{store}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontWeight:700, fontSize:12 }}>{store}</span>
                 <span style={{ color:"rgba(255,255,255,.45)", fontSize:10 }}>
                   {sDelOrds.length} delivered{sCancOrds.length>0?" · "+sCancOrds.length+" cancelled":""}{sPostOrds.length>0?" · "+sPostOrds.length+" postponed":""}{sPendOrds.length>0?" · "+sPendOrds.length+" pending":""}{sExOrds.length>0?" · "+sExOrds.length+" exchange":""}
                 </span>
@@ -4548,7 +4870,7 @@ function ReportPreview({ data, onClose }) {
                   {sLink>0  && <span style={{ fontSize:10, color:"#7C3AED" }}>Link <strong>KD {sLink.toFixed(3)}</strong></span>}
                   {sExtra>0 && <span style={{ fontSize:10, color:"#EA580C" }}>⚡ Extra <strong>KD {sExtra.toFixed(3)}</strong></span>}
                 </div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:11, fontWeight:700, color:"#0F172A" }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, color:"#0F172A" }}>
                   Store Total: KD {(sTotal+sExtra).toFixed(3)}
                 </div>
               </div>
@@ -4557,7 +4879,7 @@ function ReportPreview({ data, onClose }) {
         })}
 
         {/* ── COMMISSION & EXPENSES ── */}
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Commission &amp; Expenses</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Commission &amp; Expenses</div>
         <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:12 }}>
           <SCard label={comm.earned?"Commission ("+comm.eligible+" orders × KD 0.250)":"Commission (not yet earned)"} value={comm.earned?"KD "+comm.amount.toFixed(3):"-"} color={comm.earned?"#059669":"#D97706"} bg={comm.earned?"#DCFCE7":"#FEF3C7"} />
           <SCard label="Vehicle Expenses" value={totalExpAmt>0?"- KD "+totalExpAmt.toFixed(3):"None"} color="#DC2626" bg="#FEE2E2" />
@@ -4567,7 +4889,7 @@ function ReportPreview({ data, onClose }) {
         {myExpenses.length > 0 && (
           <div style={{ background:"#fff", borderRadius:10, overflow:"hidden", border:"1px solid #E2E8F0", marginBottom:12 }}>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 2fr auto", background:"#1E293B", padding:"7px 14px" }}>
-              {["Type","Amount","Note","Time"].map(function(h){ return <span key={h} style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase" }}>{h}</span>; })}
+              {["Type","Amount","Note","Time"].map(function(h){ return <span key={h} style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase" }}>{h}</span>; })}
             </div>
             {myExpenses.map(function(e,i){
               return (
@@ -4585,14 +4907,14 @@ function ReportPreview({ data, onClose }) {
         {/* ── FOOTER ── */}
         <div style={{ marginTop:24, paddingTop:12, borderTop:"2px solid #FF5A1F", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <div style={{ width:24, height:24, background:"linear-gradient(135deg,#FF7A45,#FF3D00)", borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <div style={{ width:24, height:24, background:"#2F5BEA", borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center" }}>
               <svg viewBox="0 0 200 200" width={14} height={14}>
                 <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
                 <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.6)"/>
                 <polygon points="154,73 100,104 100,162 154,131" fill="rgba(255,255,255,0.35)"/>
               </svg>
             </div>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:11, fontWeight:700 }}>
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700 }}>
               <span style={{ color:"#FF5A1F" }}>DELIVER</span>FLOW
             </span>
             <span style={{ fontSize:10, color:"#94A3B8" }}>· AMTEL TELECOM FOR GENERAL TRADING CO.</span>
@@ -4608,10 +4930,10 @@ function ReportPreview({ data, onClose }) {
 /*  Driver Report Tab  */
 function Stat({ l, v, c, icon }) {
   return (
-    <div style={{ background:c+"10", border:"1px solid "+c+"25", borderRadius:14, padding:"14px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+    <div style={{ background:"#FFFFFF", borderRadius:16, padding:"14px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
       <div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{icon} {l}</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:c, fontSize:22, fontWeight:800, marginTop:2 }}>{v}</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{icon} {l}</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:c, fontSize:22, fontWeight:800, marginTop:2 }}>{v}</div>
       </div>
     </div>
   );
@@ -4714,7 +5036,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
     return (
       <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:12, padding:32 }}>
         <span style={{ fontSize:40 }}>📭</span>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:16 }}>No orders to close today</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:16 }}>No orders to close today</div>
       </div>
     );
   }
@@ -4723,11 +5045,11 @@ function DayClosingTab({ orders, driverId, driverName }) {
     <div style={{ flex:1, overflowY:"auto", padding:"16px 16px 80px" }}>
       {/* Header */}
       <div style={{ background:"linear-gradient(135deg,rgba(11,122,84,.12),rgba(8,115,154,.08))", border:"1px solid rgba(11,122,84,.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:16, fontWeight:800, marginBottom:4 }}>Day Closing</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:16, fontWeight:800, marginBottom:4 }}>Day Closing</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
           Send closing reports to each store via WhatsApp
         </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:4 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:4 }}>
           {new Date().toLocaleDateString("en-KW",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
         </div>
       </div>
@@ -4742,9 +5064,9 @@ function DayClosingTab({ orders, driverId, driverName }) {
           { label:"Exchange",  value:myOrders.filter(function(o){ return isExchange(o.paymentType)||isExchange(o.originalPaymentType); }).length, color:"#5B6270" },
         ].map(function(s) {
           return (
-            <div key={s.label} style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.088)", borderRadius:12, padding:"10px 8px", textAlign:"center" }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:s.color, fontSize:20, fontWeight:800 }}>{s.value}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginTop:2 }}>{s.label}</div>
+            <div key={s.label} style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:12, padding:"10px 8px", textAlign:"center" }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:s.color, fontSize:20, fontWeight:800 }}>{s.value}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginTop:2 }}>{s.label}</div>
             </div>
           );
         })}
@@ -4757,15 +5079,15 @@ function DayClosingTab({ orders, driverId, driverName }) {
         var isSent = sentStores[store];
         var storeColor = store==="Trikart Online"?"#A86400":store==="Webstore Online"?"#08739A":"#6D45D9";
         return (
-          <div key={store} style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"16px", marginBottom:12 }}>
+          <div key={store} style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"16px", marginBottom:12 }}>
             {/* Store header */}
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
               <div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:storeColor, fontSize:14, fontWeight:700 }}>{store}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>WA: +{waNum}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:storeColor, fontSize:14, fontWeight:700 }}>{store}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}>WA: +{waNum}</div>
               </div>
               {isSent && (
-                <span style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:20, padding:"2px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:11 }}>
+                <span style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:20, padding:"2px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:11 }}>
                   ✓ Sent
                 </span>
               )}
@@ -4782,23 +5104,23 @@ function DayClosingTab({ orders, driverId, driverName }) {
                 { label:"Total KD",  value:"KD "+stats.totalAmt.toFixed(3), color:"#2F5BEA", small:true },
               ].map(function(s) {
                 return (
-                  <div key={s.label} style={{ background:"rgba(17,19,23,.033)", borderRadius:10, padding:"8px 4px", textAlign:"center" }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:s.color, fontSize:s.small?11:16, fontWeight:700, lineHeight:1.2 }}>{s.value}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:9, marginTop:2 }}>{s.label}</div>
+                  <div key={s.label} style={{ background:"#FFFFFF", borderRadius:10, padding:"8px 4px", textAlign:"center" }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:s.color, fontSize:s.small?11:16, fontWeight:700, lineHeight:1.2 }}>{s.value}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:9, marginTop:2 }}>{s.label}</div>
                   </div>
                 );
               })}
             </div>
 
             {/* Collection breakdown */}
-            <div style={{ background:"rgba(17,19,23,.033)", borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
+            <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💵 Cash COD</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700 }}>KD {stats.cashAmt.toFixed(3)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💵 Cash COD</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:12, fontWeight:700 }}>KD {stats.cashAmt.toFixed(3)}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between" }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💳 Online/Link</span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>KD {stats.onlineAmt.toFixed(3)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>💳 Online/Link</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>KD {stats.onlineAmt.toFixed(3)}</span>
               </div>
             </div>
 
@@ -4808,7 +5130,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
               onClick={function(){ setSentStores(function(prev){ var n={...prev}; n[store]=true; return n; }); }}
               style={{ width:"100%", background:"linear-gradient(135deg,#25D366,#128C7E)", border:"none", borderRadius:12, padding:"13px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", textDecoration:"none", boxSizing:"border-box" }}>
               <span style={{ fontSize:18 }}>💬</span>
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>
+              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>
                 {isSent ? "Resend to " + store : "Send Report to " + store}
               </span>
             </a>
@@ -4821,7 +5143,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
         <button onClick={sendAllWhatsApp}
           style={{ width:"100%", background:"rgba(37,211,102,.1)", border:"1px solid rgba(37,211,102,.3)", borderRadius:12, padding:"14px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", marginTop:4 }}>
           <span style={{ fontSize:18 }}>📤</span>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#25D366", fontSize:13, fontWeight:700 }}>Send All Reports</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#25D366", fontSize:13, fontWeight:700 }}>Send All Reports</span>
         </button>
       )}
     </div>
@@ -4884,27 +5206,75 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
 
   return (
     <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
-      {/* Summary hero */}
-      <div style={{ background:"linear-gradient(135deg,rgba(8,115,154,.1),rgba(124,58,237,.1))", border:"1px solid rgba(8,115,154,.2)", borderRadius:20, padding:20, marginBottom:14, textAlign:"center" }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}>Today&apos;s Summary   {new Date().toLocaleDateString("en-KW")}</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:46, fontWeight:800, lineHeight:1 }}>{myOrders.length}</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:4 }}>Total Orders Assigned</div>
-        <div style={{ marginTop:10, background:"rgba(17,19,23,.088)", borderRadius:30, height:6, overflow:"hidden" }}>
-          <div style={{ height:"100%", width:(rate) + "%", background:"linear-gradient(90deg,#0B7A54,#08739A)", borderRadius:30, transition:"width 1s ease" }} />
-        </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, marginTop:4 }}>{rate}% success rate</div>
-      </div>
+      {(function(){
+        var C = 2 * Math.PI * 44;
+        var frac = myOrders.length > 0 ? delivered.length / myOrders.length : 0;
+        var rows = [
+          ["Cash collected", fmt(cod), "#111317"],
+          ["Card / link", fmt(nonCash + codConverted), "#111317"],
+          ["Expenses", totalExpenses > 0 ? "− " + fmt(totalExpenses) : fmt(0), totalExpenses > 0 ? "#A3261B" : "#111317"],
+          ["Commission", fmt(commission && commission.amount ? commission.amount : 0), "#136C3A"],
+        ];
+        var stores = {};
+        myOrders.forEach(function(o){ var k = String(o.store || "Other").replace(" Online", ""); stores[k] = (stores[k] || 0) + 1; });
+        var storeKeys = Object.keys(stores);
+        var maxS = Math.max.apply(null, [1].concat(storeKeys.map(function(k){ return stores[k]; })));
+        return (
+          <React.Fragment>
+            <div style={{ background:"#FFFFFF", borderRadius:22, padding:16, marginBottom:10, display:"flex", alignItems:"center", gap:16, boxShadow:"0 1px 3px rgba(20,40,90,.06)" }}>
+              <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={delivered.length + " of " + myOrders.length + " delivered"} style={{ flexShrink:0 }}>
+                <circle cx="52" cy="52" r="44" fill="none" stroke="#E1E5EA" strokeWidth="12" />
+                <circle cx="52" cy="52" r="44" fill="none" stroke="#2F5BEA" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} transform="rotate(-90 52 52)" style={{ transition:"stroke-dashoffset 1s ease" }} />
+                <text x="52" y="50" textAnchor="middle" fill="#111317" fontFamily="Inter,sans-serif" fontSize="22" fontWeight="700">{delivered.length}/{myOrders.length}</text>
+                <text x="52" y="68" textAnchor="middle" fill="#4A505C" fontFamily="Inter,sans-serif" fontSize="11">delivered</text>
+              </svg>
+              <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", gap:8 }}>
+                {rows.map(function(r){
+                  return (
+                    <div key={r[0]} style={{ display:"flex", justifyContent:"space-between", gap:8, fontFamily:DF_F, fontSize:13, color:"#4A505C" }}>
+                      <span>{r[0]}</span><span style={{ fontWeight:700, color:r[2], whiteSpace:"nowrap" }}>{r[1]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
-      {/* Delivery stats */}
-      <Stat l="Delivered" v={delivered.length} c="#0B7A54" icon="" />
-      <Stat l="Cancelled"  v={cancelled.length}  c="#D12F2F" icon="" />
-      <Stat l="Postponed"  v={postponed.length}  c="#6D45D9" icon="" />
-      <Stat l="Still Pending" v={pending.length} c="#A86400" icon="" />
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8, marginBottom:10 }}>
+              {[["Delivered", delivered.length, "delivered"], ["Postponed", postponed.length, "postponed"], ["Cancelled", cancelled.length, "cancelled"], ["To collect", pending.length, "pending"]].map(function(s){
+                var c = DF_CHIP[s[2]];
+                return (
+                  <div key={s[0]} style={{ background:"#FFFFFF", borderRadius:16, padding:"10px 8px", textAlign:"center" }}>
+                    <div style={{ fontFamily:DF_F, fontSize:20, fontWeight:700, color:c.fg }}>{s[1]}</div>
+                    <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C" }}>{s[0]}</div>
+                  </div>
+                );
+              })}
+            </div>
 
-      {/* Payment collection stats */}
-      <Stat l="Cash Collected (COD)"       v={fmt(cod)}         c="#A86400" icon="💵" />
-      {codConverted > 0 && <Stat l="COD -> Link Payment" v={fmt(codConverted)} c="#A855F7" icon="🔗" />}
-      <Stat l="Non-Cash (KNET/Online/etc)" v={fmt(nonCash)}     c="#08739A" icon="💳" />
+            {storeKeys.length > 0 && (
+              <div style={{ background:"#FFFFFF", borderRadius:22, padding:16, marginBottom:10 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", fontFamily:DF_F, marginBottom:10 }}>
+                  <span style={{ fontSize:15, fontWeight:700, color:"#111317" }}>By store</span>
+                  <span style={{ fontSize:12, color:"#4A505C" }}>orders · {rate}% delivered</span>
+                </div>
+                <div style={{ display:"flex", alignItems:"flex-end", gap:10, height:96 }}>
+                  {storeKeys.map(function(k){
+                    return (
+                      <div key={k} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"flex-end", height:"100%", gap:4 }}>
+                        <span style={{ fontFamily:DF_F, fontSize:12, fontWeight:700, color:"#111317" }}>{stores[k]}</span>
+                        <div style={{ width:"100%", maxWidth:44, height:Math.max(6, Math.round(70 * stores[k] / maxS)), borderRadius:10, background:"#2F5BEA" }} />
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ display:"flex", gap:10, marginTop:6 }}>
+                  {storeKeys.map(function(k){ return <span key={k} style={{ flex:1, textAlign:"center", fontFamily:DF_F, fontSize:11, color:"#4A505C", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{k}</span>; })}
+                </div>
+              </div>
+            )}
+          </React.Fragment>
+        );
+      })()}
 
       {/* Commission */}
       <CommissionCard deliveredCount={nonExchange.length} />
@@ -4912,13 +5282,13 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
       {/* Vehicle Expenses */}
       {(expenses||[]).length > 0 && (
         <div style={{ background:"rgba(209,47,47,.06)", border:"1px solid rgba(209,47,47,.2)", borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}> Vehicle Expenses</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:22, fontWeight:800, marginTop:2 }}>- {fmt(totalExpenses)}</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}> Vehicle Expenses</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:22, fontWeight:800, marginTop:2 }}>- {fmt(totalExpenses)}</div>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:8 }}>
             {EXPENSE_TYPES.map(function(expT) {
               const amt = (expenses||[]).filter(e=>e.type===expT).reduce((a,e)=>a+Number(e.amount),0);
               if (!amt) return null;
-              return <span key={expT} style={{ background:"rgba(209,47,47,.1)", borderRadius:20, padding:"2px 9px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>{expT}: {fmt(amt)}</span>;
+              return <span key={expT} style={{ background:"rgba(209,47,47,.1)", borderRadius:20, padding:"2px 9px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>{expT}: {fmt(amt)}</span>;
             })}
           </div>
         </div>
@@ -4931,30 +5301,30 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:20 }}></span>
             <div style={{ textAlign:"left" }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#5B6270", fontSize:14, fontWeight:700 }}>Exchange Orders</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>No cash collection - deliver &amp; exchange only</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#5B6270", fontSize:14, fontWeight:700 }}>Exchange Orders</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>No cash collection - deliver &amp; exchange only</div>
             </div>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#5B6270", fontSize:22, fontWeight:800 }}>{exchangeOrders.length}</span>
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#5B6270", fontSize:22, fontWeight:800 }}>{exchangeOrders.length}</span>
             <span style={{ color:"rgba(17,19,23,.5)", fontSize:12 }}>{showExchangeList ? "^" : "v"}</span>
           </div>
         </button>
         {showExchangeList && (
           <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", padding:"12px 14px" }}>
             {exchangeOrders.length === 0 ? (
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:13, textAlign:"center", padding:"12px 0" }}>No exchange orders today</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:13, textAlign:"center", padding:"12px 0" }}>No exchange orders today</div>
             ) : exchangeOrders.map((o, i) => (
-              <div key={o.id||i} style={{ background:"rgba(17,19,23,.044)", borderRadius:10, padding:"10px 12px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+              <div key={o.id||i} style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{o.customer}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""} · {o.store}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}> {o.address?.slice(0,50)}{o.address?.length>50?"...":""}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}> {o.phone}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{o.customer}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}>#{o.invoiceNo}{o.onlineOrderNo?" · Online Order: "+o.onlineOrderNo:""} · {o.store}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:2 }}> {o.address?.slice(0,50)}{o.address?.length>50?"...":""}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11 }}> {o.phone}</div>
                 </div>
                 <div style={{ textAlign:"right", flexShrink:0, marginLeft:10 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#5B6270", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
-                  <span style={{ background:"rgba(107,114,128,.2)", color:"#5B6270", borderRadius:20, padding:"2px 8px", fontSize:10, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontWeight:600 }}> Exchange</span>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#5B6270", fontSize:13, fontWeight:700 }}>{fmt(o.total)}</div>
+                  <span style={{ background:"rgba(107,114,128,.2)", color:"#5B6270", borderRadius:20, padding:"2px 8px", fontSize:10, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:600 }}> Exchange</span>
                   <div style={{ marginTop:4 }}>
                     <Badge status={o.status} />
                   </div>
@@ -4967,10 +5337,10 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
 
       {/* Generate button */}
       <button onClick={() => onOpenReport && onOpenReport(buildReportData())}
-        style={{ width:"100%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:14, padding:16, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:8, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+        style={{ width:"100%", background:"#111317", border:"none", borderRadius:999, padding:16, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:8, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
         <span style={{ fontSize:18 }}></span> Preview &amp; Share Report
       </button>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:12, textAlign:"center", marginBottom:16 }}>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:12, textAlign:"center", marginBottom:16 }}>
         Full report opens inside the app - screenshot or share to save
       </div>
     </div>
@@ -5318,12 +5688,12 @@ function LiveMapTab({ onlineDrivers, activeDrivers, orders }) {
     <div style={{ padding:"0 0 16px" }}>
       {/* Header */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 16px", background:"#FFFFFF", borderRadius:12, marginBottom:12 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
           Live Driver Map
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           <div style={{ width:8, height:8, borderRadius:"50%", background: onlineCount > 0 ? "#15803D" : "#5B6270" }}></div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
             {onlineCount} driver{onlineCount !== 1 ? "s" : ""} online
           </div>
         </div>
@@ -5334,7 +5704,7 @@ function LiveMapTab({ onlineDrivers, activeDrivers, orders }) {
 
       {/* No location notice */}
       {noLocation && (
-        <div style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.25)", borderRadius:10, padding:"10px 14px", marginTop:10, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#FBBF24", fontSize:12 }}>
+        <div style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.25)", borderRadius:10, padding:"10px 14px", marginTop:10, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FBBF24", fontSize:12 }}>
           Drivers are online but haven't shared their location yet. Location updates every 30 seconds when driver has the app open.
         </div>
       )}
@@ -5351,10 +5721,10 @@ function LiveMapTab({ onlineDrivers, activeDrivers, orders }) {
           return (
             <div key={d.id} style={{ flex:"1 1 140px", background:"#FFFFFF", borderRadius:10, padding:"10px 12px", borderLeft:"3px solid " + (info ? color : "#C3CAD4") }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{d.name}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{d.name}</div>
                 <div style={{ width:8, height:8, borderRadius:"50%", background: info ? (isActive ? "#15803D" : "#A86400") : "#C3CAD4" }}></div>
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:4 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:4 }}>
                 {info ? (info.area || "Location shared") : "Offline"}
               </div>
               {total > 0 && (
@@ -5362,7 +5732,7 @@ function LiveMapTab({ onlineDrivers, activeDrivers, orders }) {
                   <div style={{ background:"rgba(17,19,23,.055)", borderRadius:4, height:3, marginBottom:3 }}>
                     <div style={{ background:color, width:(delivered/total*100)+"%", height:3, borderRadius:4 }}></div>
                   </div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>{delivered}/{total} delivered</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>{delivered}/{total} delivered</div>
                 </div>
               )}
             </div>
@@ -5390,8 +5760,8 @@ function AdminHistoryTab({ history }) {
     return (
       <div style={{ padding:"40px 24px", textAlign:"center" }}>
         <div style={{ fontSize:40, marginBottom:12 }}>📋</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:8 }}>No History Yet</div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, lineHeight:1.6 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:8 }}>No History Yet</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, lineHeight:1.6 }}>
           Driver history is saved automatically at the end of each day.
           Upload today's PDF to start.
         </div>
@@ -5403,8 +5773,8 @@ function AdminHistoryTab({ history }) {
 
   return (
     <div style={{ padding:"0 16px 80px" }}>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>Driver History</div>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:16 }}>Daily performance records — last {history.length} day{history.length!==1?"s":""}</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>Driver History</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:16 }}>Daily performance records — last {history.length} day{history.length!==1?"s":""}</div>
 
       {/* Day selector */}
       <div style={{ display:"flex", gap:8, overflowX:"auto", marginBottom:16, paddingBottom:4 }}>
@@ -5412,9 +5782,9 @@ function AdminHistoryTab({ history }) {
           var isSelected = h.timestamp === day.timestamp;
           return (
             <button key={h.timestamp} onClick={function() { setSelectedDay(h); setExpandedDriver(null); }}
-              style={{ background:isSelected?"linear-gradient(135deg,#3D6BF0,#C2185B)":"rgba(17,19,23,.066)", border:isSelected?"none":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"8px 14px", cursor:"pointer", flexShrink:0 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{h.date}</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:isSelected?"rgba(17,19,23,.9)":"rgba(17,19,23,.575)", fontSize:10, marginTop:2 }}>{h.drivers.length} drivers</div>
+              style={{ background:isSelected?"#2F5BEA":"rgba(17,19,23,.066)", border:isSelected?"none":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"8px 14px", cursor:"pointer", flexShrink:0 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{h.date}</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:isSelected?"rgba(17,19,23,.9)":"rgba(17,19,23,.575)", fontSize:10, marginTop:2 }}>{h.drivers.length} drivers</div>
             </button>
           );
         })}
@@ -5435,8 +5805,8 @@ function AdminHistoryTab({ history }) {
           ].map(function(item) {
             return (
               <div key={item[1]} style={{ background:item[2]+"12", border:"1px solid "+item[2]+"25", borderRadius:12, padding:"10px 8px", textAlign:"center" }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:item[2], fontSize:16, fontWeight:800 }}>{item[0]}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginTop:2 }}>{item[1]}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:item[2], fontSize:16, fontWeight:800 }}>{item[0]}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginTop:2 }}>{item[1]}</div>
               </div>
             );
           });
@@ -5447,20 +5817,20 @@ function AdminHistoryTab({ history }) {
       {day.drivers.map(function(d) {
         var isExp = expandedDriver === d.id;
         return (
-          <div key={d.id} style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, marginBottom:10, overflow:"hidden" }}>
+          <div key={d.id} style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, marginBottom:10, overflow:"hidden" }}>
             {/* Header row */}
             <div onClick={function() { setExpandedDriver(isExp ? null : d.id); }}
               style={{ padding:"12px 14px", display:"flex", alignItems:"center", gap:10, cursor:"pointer" }}>
-              <div style={{ width:40, height:40, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:14, fontWeight:800, color:"#fff", flexShrink:0 }}>{d.avatar}</div>
+              <div style={{ width:40, height:40, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, fontWeight:800, color:"#fff", flexShrink:0 }}>{d.avatar}</div>
               <div style={{ flex:1 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{d.name}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{d.name}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>
                   {d.totalAssigned} assigned   {d.delivered} delivered   {d.successRate}% success
                 </div>
               </div>
               <div style={{ textAlign:"right" }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:13, fontWeight:700 }}>{fmt(d.cashCollected)}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>Cash collected</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:13, fontWeight:700 }}>{fmt(d.cashCollected)}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>Cash collected</div>
               </div>
               <span style={{ color:"rgba(17,19,23,.5)", fontSize:12, marginLeft:4 }}>{isExp ? "^" : "v"}</span>
             </div>
@@ -5478,17 +5848,17 @@ function AdminHistoryTab({ history }) {
                     ["Exchange Orders",  d.exchange,        "#5B6270"],
                   ].map(function(row) {
                     return (
-                      <div key={row[0]} style={{ background:"rgba(17,19,23,.044)", borderRadius:10, padding:"8px 10px" }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:row[2], fontSize:16, fontWeight:800 }}>{row[1]}</div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginTop:2 }}>{row[0]}</div>
+                      <div key={row[0]} style={{ background:"#FFFFFF", borderRadius:10, padding:"8px 10px" }}>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:row[2], fontSize:16, fontWeight:800 }}>{row[1]}</div>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginTop:2 }}>{row[0]}</div>
                       </div>
                     );
                   })}
                 </div>
 
                 {/* Financial summary */}
-                <div style={{ background:"rgba(17,19,23,.044)", borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:10, textTransform:"uppercase", letterSpacing:1, marginBottom:8 }}>Financial Summary</div>
+                <div style={{ background:"#FFFFFF", borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:10, textTransform:"uppercase", letterSpacing:1, marginBottom:8 }}>Financial Summary</div>
                   {[
                     ["Cash Collected (COD)", fmt(d.cashCollected), "#A86400"],
                     ["Commission", d.commissionEarned ? fmt(d.commissionAmount) : "Not earned", d.commissionEarned ? "#0B7A54" : "#5B6270"],
@@ -5497,8 +5867,8 @@ function AdminHistoryTab({ history }) {
                   ].map(function(row) {
                     return (
                       <div key={row[0]} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
-                        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{row[0]}</span>
-                        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:row[2], fontSize:13, fontWeight:700 }}>{row[1]}</span>
+                        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>{row[0]}</span>
+                        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:row[2], fontSize:13, fontWeight:700 }}>{row[1]}</span>
                       </div>
                     );
                   })}
@@ -5509,7 +5879,7 @@ function AdminHistoryTab({ history }) {
                   <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                     {Object.keys(d.expenseBreakdown).map(function(type) {
                       return (
-                        <span key={type} style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.2)", borderRadius:20, padding:"3px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>
+                        <span key={type} style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.2)", borderRadius:20, padding:"3px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>
                           {type}: {fmt(d.expenseBreakdown[type])}
                         </span>
                       );
@@ -5547,18 +5917,18 @@ function DriverOrderManager({ driverId, driverName, orders, onRemoveOrder }) {
     <div style={{ marginTop:10, marginBottom:4 }}>
       <button onClick={function(){ setOpen(function(p){return !p;}); setSelected(new Set()); }}
         style={{ width:"100%", background:"rgba(17,19,23,.055)", border:"1px solid rgba(17,19,23,.11)", borderRadius:10, padding:"8px 12px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>Manage Orders ({dOrders.length})</span>
+        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>Manage Orders ({dOrders.length})</span>
         <span style={{ color:"rgba(17,19,23,.5)", fontSize:11 }}>{open?"^":"v"}</span>
       </button>
       {open && (
         <div style={{ background:"rgba(17,19,23,.07)", borderRadius:"0 0 10px 10px", padding:"10px 12px" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-            <button onClick={toggleAll} style={{ background:"none", border:"1px solid rgba(17,19,23,.195)", borderRadius:6, padding:"3px 10px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+            <button onClick={toggleAll} style={{ background:"none", border:"1px solid rgba(17,19,23,.195)", borderRadius:6, padding:"3px 10px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
               {selected.size === dOrders.length ? "Deselect All" : "Select All"}
             </button>
             {selected.size > 0 && (
               <button onClick={removeSelected}
-                style={{ background:"rgba(209,47,47,.15)", border:"1px solid rgba(209,47,47,.3)", borderRadius:6, padding:"3px 10px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, fontWeight:600, cursor:"pointer" }}>
+                style={{ background:"rgba(209,47,47,.15)", border:"1px solid rgba(209,47,47,.3)", borderRadius:6, padding:"3px 10px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:600, cursor:"pointer" }}>
                 Remove ({selected.size})
               </button>
             )}
@@ -5575,10 +5945,10 @@ function DriverOrderManager({ driverId, driverName, orders, onRemoveOrder }) {
                     {isChk && <span style={{ color:"#111317", fontSize:10, fontWeight:700 }}>x</span>}
                   </div>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:11, fontWeight:500, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.customer}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>#{o.invoiceNo} - {fmt(o.total)}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:11, fontWeight:500, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.customer}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>#{o.invoiceNo} - {fmt(o.total)}</div>
                   </div>
-                  <span style={{ background:sc.bg, color:sc.color, borderRadius:10, padding:"1px 7px", fontSize:9, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontWeight:600, flexShrink:0 }}>{sc.label}</span>
+                  <span style={{ background:sc.bg, color:sc.color, borderRadius:10, padding:"1px 7px", fontSize:9, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:600, flexShrink:0 }}>{sc.label}</span>
                 </div>
               );
             })}
@@ -5598,14 +5968,14 @@ function DriverExpGroup({ driver, expenses, total }) {
       <button onClick={function(){ setOpen(function(p){ return !p; }); }}
         style={{ width:"100%", background:"#FFFFFF", border:"none", padding:"11px 14px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ width:32, height:32, borderRadius:"50%", background:"rgba(209,47,47,.15)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:11, fontWeight:700 }}>{driver.avatar||driver.name.slice(0,2).toUpperCase()}</div>
+          <div style={{ width:32, height:32, borderRadius:"50%", background:"rgba(209,47,47,.15)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:11, fontWeight:700 }}>{driver.avatar||driver.name.slice(0,2).toUpperCase()}</div>
           <div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, textAlign:"left" }}>{driver.name}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{expenses.length} expense{expenses.length!==1?"s":""}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, textAlign:"left" }}>{driver.name}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{expenses.length} expense{expenses.length!==1?"s":""}</div>
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>- {fmt(total)}</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>- {fmt(total)}</div>
           <div style={{ color:"rgba(17,19,23,.5)", fontSize:12 }}>{open?"▲":"▼"}</div>
         </div>
       </button>
@@ -5615,11 +5985,11 @@ function DriverExpGroup({ driver, expenses, total }) {
             return (
               <div key={e.id||i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 0", borderBottom: i<expenses.length-1?"1px solid rgba(17,19,23,.055)":"none" }}>
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{ICONS[e.type]||"📋"} {e.type}</div>
-                  {e.note && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{e.note}</div>}
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10 }}>{new Date(e.createdAt).toLocaleString("en-KW",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{ICONS[e.type]||"📋"} {e.type}</div>
+                  {e.note && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{e.note}</div>}
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10 }}>{new Date(e.createdAt).toLocaleString("en-KW",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
                 </div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:800 }}>- {fmt(e.amount)}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:800 }}>- {fmt(e.amount)}</div>
               </div>
             );
           })}
@@ -5654,19 +6024,19 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
   return (
     <div style={{ padding:"0 16px 80px" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>Drivers &amp; Expenses</div>
-        <button onClick={function(){ setShowAdd(true); }} style={{ background:"linear-gradient(135deg,#3D6BF0,#C2185B)", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>+ Add Driver</button>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>Drivers &amp; Expenses</div>
+        <button onClick={function(){ setShowAdd(true); }} style={{ background:"#2F5BEA", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>+ Add Driver</button>
       </div>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:14 }}>Manage drivers, view commission &amp; expenses</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:14 }}>Manage drivers, view commission &amp; expenses</div>
 
       {/* API Key Settings */}
       <div style={{ background:"rgba(8,115,154,.05)", border:"1px solid rgba(8,115,154,.2)", borderRadius:14, padding:"14px", marginBottom:16 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
           <span style={{ fontSize:18 }}>🔑</span>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700 }}>Label Scan API Key</div>
-          {savedKey && <span style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:20, padding:"2px 8px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#0B7A54", fontSize:10, fontWeight:600 }}>✓ Set</span>}
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700 }}>Label Scan API Key</div>
+          {savedKey && <span style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:20, padding:"2px 8px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:10, fontWeight:600 }}>✓ Set</span>}
         </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:10 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:10 }}>
           Required for 📷 Scan Label feature. Get your key from{" "}
           <span style={{ color:"#08739A" }}>console.anthropic.com</span>
           {savedKey && <span style={{ color:"rgba(17,19,23,.5)" }}>  Current: {keyPreview}</span>}
@@ -5680,61 +6050,61 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
             style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"monospace", fontSize:12, outline:"none", boxSizing:"border-box" }}
           />
           <button onClick={function(){ setShowApiKey(function(v){ return !v; }); }}
-            style={{ background:"rgba(17,19,23,.088)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"9px 12px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer", flexShrink:0 }}>
+            style={{ background:"rgba(17,19,23,.088)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"9px 12px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer", flexShrink:0 }}>
             {showApiKey ? "Hide" : "Show"}
           </button>
           <button onClick={handleSaveApiKey}
-            style={{ background: apiKeySaved ? "rgba(11,122,84,.2)" : "rgba(8,115,154,.15)", border: apiKeySaved ? "1px solid #0B7A54" : "1px solid rgba(8,115,154,.4)", borderRadius:10, padding:"9px 14px", color: apiKeySaved ? "#0B7A54" : "#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>
+            style={{ background: apiKeySaved ? "rgba(11,122,84,.2)" : "rgba(8,115,154,.15)", border: apiKeySaved ? "1px solid #0B7A54" : "1px solid rgba(8,115,154,.4)", borderRadius:10, padding:"9px 14px", color: apiKeySaved ? "#0B7A54" : "#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>
             {apiKeySaved ? "✓ Saved!" : "Save"}
           </button>
         </div>
       </div>
 
       {/* Login Credentials Summary */}
-      <div style={{ background:"rgba(17,19,23,.033)", border:"1px solid rgba(17,19,23,.077)", borderRadius:14, padding:"12px 14px", marginBottom:16 }}>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, marginBottom:10 }}>Login Credentials</div>
+      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.077)", borderRadius:14, padding:"12px 14px", marginBottom:16 }}>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, marginBottom:10 }}>Login Credentials</div>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:8 }}>
           <div style={{ background:"rgba(47,91,234,.08)", borderRadius:10, padding:"8px 10px" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>ADMIN</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>ADMIN</div>
             <div style={{ fontFamily:"monospace", color:"#2F5BEA", fontSize:12 }}>admin</div>
             <div style={{ fontFamily:"monospace", color:"rgba(17,19,23,.8)", fontSize:11 }}>{"●".repeat(((passwords && passwords["admin"]) || "admin123").length)}</div>
           </div>
           {allDrivers.slice(0,3).map(function(d) {
             return (
               <div key={d.id} style={{ background:"rgba(8,115,154,.06)", borderRadius:10, padding:"8px 10px" }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>{d.name.toUpperCase()}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>{d.name.toUpperCase()}</div>
                 <div style={{ fontFamily:"monospace", color:"#08739A", fontSize:12 }}>{d.id}</div>
                 <div style={{ fontFamily:"monospace", color:"rgba(17,19,23,.8)", fontSize:11 }}>{"●".repeat(((passwords && passwords[d.id]) || (d.id + "123")).length)}</div>
               </div>
             );
           })}
         </div>
-        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11 }}>To change a password: tap Edit on the driver card below</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11 }}>To change a password: tap Edit on the driver card below</div>
       </div>
 
       {/* Add Driver Modal */}
       {showAdd && (
         <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:300, display:"flex", alignItems:"flex-end" }}>
           <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"20px 20px 0 0", padding:20, maxHeight:"85vh", overflowY:"auto" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Add New Driver</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Add New Driver</div>
             {[["id","Driver ID (login username)"],["name","Full Name"],["avatar","Avatar (2 letters, e.g. AS)"],["phone","Phone Number"],["nationality","Nationality"],["vehicleType","Vehicle Type (Car/Van/Bike)"],["vehicleNo","Vehicle Number"],["licenseNo","License No"],["joinDate","Join Date (YYYY-MM-DD)"],["daftarExpiry","Daftar Expiry (YYYY-MM-DD)"]].map(function(f){
               return (
                 <div key={f[0]} style={{ marginBottom:10 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
                   <input value={newDrv[f[0]]||""} onChange={function(e){ var v=e.target.value; setNewDrv(function(p){ var n={...p}; n[f[0]]=v; return n; }); }}
-                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
+                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
                 </div>
               );
             })}
             <div style={{ display:"flex", gap:10, marginTop:16 }}>
               <button onClick={function(){ setShowAdd(false); setNewDrv({ id:"", name:"", avatar:"", phone:"", status:"active", vehicleType:"Car", vehicleNo:"", licenseNo:"", nationality:"", joinDate:"", daftarExpiry:"" }); }}
-                style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
+                style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
               <button onClick={function(){
                 if (!newDrv.id||!newDrv.name) { alert("Driver ID and Name are required"); return; }
                 if (onAddDriver) onAddDriver(newDrv);
                 setShowAdd(false);
                 setNewDrv({ id:"", name:"", avatar:"", phone:"", status:"active", vehicleType:"Car", vehicleNo:"", licenseNo:"", nationality:"", joinDate:"", daftarExpiry:"" });
-              }} style={{ flex:2, background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Driver</button>
+              }} style={{ flex:2, background:"#111317", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Driver</button>
             </div>
           </div>
         </div>
@@ -5744,15 +6114,15 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
       {editDriver && (
         <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:300, display:"flex", alignItems:"flex-end" }}>
           <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"20px 20px 0 0", padding:20, maxHeight:"85vh", overflowY:"auto" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Edit: {editDriver.name}</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Edit: {editDriver.name}</div>
             {/* Password change */}
             <div style={{ marginBottom:14, background:"rgba(8,115,154,.06)", border:"1px solid rgba(8,115,154,.15)", borderRadius:12, padding:"12px 14px" }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700, marginBottom:8 }}>Change Password</div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700, marginBottom:8 }}>Change Password</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>
                 Current: <span style={{ color:"rgba(17,19,23,.9)", fontFamily:"monospace" }}>{"●".repeat(((passwords && passwords[editDriver.id]) || (editDriver.id + "123")).length)} (hidden)</span>
               </div>
               <input placeholder="New password" id={"pwd-"+editDriver.id}
-                style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
+                style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
               <button onClick={function(){
                 var el = document.getElementById("pwd-"+editDriver.id);
                 if (!el || !el.value.trim()) return;
@@ -5760,7 +6130,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
                 if (onSetPassword) onSetPassword(editDriver.id, el.value.trim());
                 el.value = "";
                 alert("Password updated!");
-              }} style={{ marginTop:8, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.3)", borderRadius:8, padding:"7px 16px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+              }} style={{ marginTop:8, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.3)", borderRadius:8, padding:"7px 16px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
                 Update Password
               </button>
             </div>
@@ -5768,15 +6138,15 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
             {[["phone","Phone"],["nationality","Nationality"],["vehicleType","Vehicle Type"],["vehicleNo","Vehicle Number"],["licenseNo","License No"],["joinDate","Join Date (YYYY-MM-DD)"],["daftarExpiry","Daftar Expiry (YYYY-MM-DD)"],["status","Status (active/inactive)"]].map(function(f){
               return (
                 <div key={f[0]} style={{ marginBottom:10 }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
                   <input value={editDriver[f[0]]||""} onChange={function(e){ var v=e.target.value; setEditDriver(function(p){ var n={...p}; n[f[0]]=v; return n; }); }}
-                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
+                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
                 </div>
               );
             })}
             {/* Vehicle Assignment - Dropdown */}
             <div style={{ marginBottom:14 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:6 }}>Assign Company Vehicle</div>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:6 }}>Assign Company Vehicle</div>
               {(function(){
                 var curV = null;
                 try { curV = JSON.parse(localStorage.getItem("df_vehicle_" + editDriver.id)); } catch(e){}
@@ -5795,7 +6165,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
                         }
                         setEditDriver(function(p){ return Object.assign({},p,{_vUpdated:Date.now()}); });
                       }}
-                      style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", cursor:"pointer" }}>
+                      style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", cursor:"pointer" }}>
                       <option value="" style={{ background:"#FFFFFF", color:"#111317" }}>— No vehicle assigned —</option>
                       {AMTEL_VEHICLES.map(function(v) {
                         return <option key={v.plate} value={v.plate} style={{ background:"#FFFFFF", color:"#111317" }}>{v.brand} {v.model} · {v.color} · Plate {v.plate}</option>;
@@ -5807,11 +6177,11 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
             </div>
 
             <div style={{ display:"flex", gap:10, marginTop:16 }}>
-              <button onClick={function(){ setEditDriver(null); }} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
+              <button onClick={function(){ setEditDriver(null); }} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
               <button onClick={function(){
                 if (onUpdateDriver) onUpdateDriver(editDriver.id, editDriver);
                 setEditDriver(null);
-              }} style={{ flex:2, background:"linear-gradient(135deg,#08739A,#7C3AED)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Changes</button>
+              }} style={{ flex:2, background:"#111317", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Changes</button>
             </div>
           </div>
         </div>
@@ -5820,8 +6190,8 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
       {/* Total expense hero */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
         <div style={{ background:"rgba(11,122,84,.1)", border:"1px solid rgba(11,122,84,.25)", borderRadius:14, padding:14, textAlign:"center" }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Commission</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#0B7A54", fontSize:20, fontWeight:800, marginTop:4 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Commission</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:20, fontWeight:800, marginTop:4 }}>
             {fmt(DRIVERS.reduce(function(a,d) {
               const del = orders.filter(o=>o.driverId===d.id&&o.status==="delivered"&&!isExchange(o.paymentType)&&!isExchange(o.originalPaymentType)).length;
               return a + calcCommission(del).amount;
@@ -5829,8 +6199,8 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
           </div>
         </div>
         <div style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:14, padding:14, textAlign:"center" }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Expenses</div>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:20, fontWeight:800, marginTop:4 }}>{fmt(totalExpenses)}</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Expenses</div>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:20, fontWeight:800, marginTop:4 }}>{fmt(totalExpenses)}</div>
         </div>
       </div>
 
@@ -5851,15 +6221,15 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
         const daftarExp    = daysToExpiry !== null && daysToExpiry <= 0;
 
         return (
-          <div key={d.id} style={{ background:"rgba(17,19,23,.044)", border:"1px solid " + (daftarExp?"rgba(209,47,47,.4)":daftarWarn?"rgba(168,100,0,.3)":"rgba(17,19,23,.088)"), borderRadius:16, padding:16, marginBottom:14 }}>
+          <div key={d.id} style={{ background:"#FFFFFF", border:"1px solid " + (daftarExp?"rgba(209,47,47,.4)":daftarWarn?"rgba(168,100,0,.3)":"rgba(17,19,23,.088)"), borderRadius:16, padding:16, marginBottom:14 }}>
 
             {/* Daftar alert */}
             {(daftarExp || daftarWarn) && (
               <div style={{ background:daftarExp?"rgba(209,47,47,.12)":"rgba(168,100,0,.1)", borderRadius:10, padding:"8px 12px", marginBottom:12, display:"flex", gap:8, alignItems:"center" }}>
                 <span style={{ fontSize:16 }}>{daftarExp?"🚨":""}</span>
                 <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:daftarExp?"#D12F2F":"#A86400", fontSize:12, fontWeight:700 }}>{daftarExp?"Daftar EXPIRED":"Daftar expires in " + (daysToExpiry) + " days"}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>Due: {daftarDate?.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"})}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:daftarExp?"#D12F2F":"#A86400", fontSize:12, fontWeight:700 }}>{daftarExp?"Daftar EXPIRED":"Daftar expires in " + (daysToExpiry) + " days"}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>Due: {daftarDate?.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"})}</div>
                 </div>
               </div>
             )}
@@ -5867,7 +6237,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
             {/* Driver header */}
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
               <div style={{ position:"relative", flexShrink:0 }}>
-                <div style={{ width:46, height:46, borderRadius:"50%", background:"linear-gradient(135deg,#3D6BF0,#C2185B)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:16, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
+                <div style={{ width:46, height:46, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:16, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
                 <div style={{ position:"absolute", bottom:1, right:1, width:12, height:12, borderRadius:"50%",
                 background:onlineDrivers&&onlineDrivers[d.id]?"#0B7A54":"#C3CAD4",
                 border:"2px solid #070C1A",
@@ -5875,60 +6245,60 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
               title={onlineDrivers&&onlineDrivers[d.id]?(activeDrivers&&activeDrivers[d.id]?"Active now":"Online - idle"):"Offline"} />
               </div>
               <div style={{ flex:1 }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{d.name}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{d.phone}   {d.nationality}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{d.name}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{d.phone}   {d.nationality}</div>
               </div>
-              <span style={{ background:d.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color:d.status==="active"?"#0B7A54":"#5B6270", borderRadius:20, padding:"3px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, fontWeight:600 }}>
+              <span style={{ background:d.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color:d.status==="active"?"#0B7A54":"#5B6270", borderRadius:20, padding:"3px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:600 }}>
                 {d.status==="active"?"Active":"Inactive"}
               </span>
               <button onClick={function(){ setEditDriver({...d}); }}
-                style={{ background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.35)", borderRadius:8, padding:"4px 12px", color:"#08739A", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:11, fontWeight:700, cursor:"pointer", flexShrink:0 }}>Edit</button>
+                style={{ background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.35)", borderRadius:8, padding:"4px 12px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, cursor:"pointer", flexShrink:0 }}>Edit</button>
             </div>
 
             {/* Vehicle + Daftar row */}
-            <div style={{ background:"rgba(17,19,23,.044)", borderRadius:10, padding:"10px 12px", marginBottom:10, display:"flex", flexWrap:"wrap", gap:14 }}>
-              <div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>VEHICLE</div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{vehicleIcon} {d.vehicleType}   {d.vehicleNo}</div></div>
-              <div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>LICENSE NO.</div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.licenseNo}</div></div>
-              <div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>DAFTAR RENEWAL</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:daftarExp?"#D12F2F":daftarWarn?"#A86400":"#0B7A54", fontSize:12, fontWeight:600 }}>
+            <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:10, display:"flex", flexWrap:"wrap", gap:14 }}>
+              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>VEHICLE</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{vehicleIcon} {d.vehicleType}   {d.vehicleNo}</div></div>
+              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>LICENSE NO.</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.licenseNo}</div></div>
+              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>DAFTAR RENEWAL</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:daftarExp?"#D12F2F":daftarWarn?"#A86400":"#0B7A54", fontSize:12, fontWeight:600 }}>
                   {daftarDate ? daftarDate.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"}) : "-"}
-                  {daysToExpiry !== null && <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, fontWeight:400 }}> ({daftarExp?"Expired":(daysToExpiry) + "d left"})</span>}
+                  {daysToExpiry !== null && <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:400 }}> ({daftarExp?"Expired":(daysToExpiry) + "d left"})</span>}
                 </div>
               </div>
-              <div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>JOINED</div><div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.joinDate ? new Date(d.joinDate).toLocaleDateString("en-KW",{month:"short",year:"numeric"}) : "-"}</div></div>
+              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>JOINED</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.joinDate ? new Date(d.joinDate).toLocaleDateString("en-KW",{month:"short",year:"numeric"}) : "-"}</div></div>
             </div>
 
             {/* Stats grid */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:10 }}>
               {[[dOrders.length,"Assigned","#fff"],[scanned,"Collected","#08739A"],[done,"Delivered","#0B7A54"],[fmt(cash),"Cash COD","#A86400"]].map(function(item) { const v=item[0],l=item[1],c=item[2]; return (
-                <div key={l} style={{ textAlign:"center", background:"rgba(17,19,23,.044)", borderRadius:10, padding:"8px 4px" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:c, fontSize:l==="Cash COD"?10:15, fontWeight:800 }}>{v}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>{l}</div>
+                <div key={l} style={{ textAlign:"center", background:"#FFFFFF", borderRadius:10, padding:"8px 4px" }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:c, fontSize:l==="Cash COD"?10:15, fontWeight:800 }}>{v}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>{l}</div>
                 </div>
               )})}
             </div>
 
             {/* Commission bar */}
-            <div style={{ background:"rgba(17,19,23,.044)", borderRadius:10, padding:"10px 12px", marginBottom:dExp.length?10:0 }}>
+            <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:dExp.length?10:0 }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}> Commission {comm.earned?"Earned":"Progress"} <span style={{ color:"rgba(17,19,23,.425)", fontSize:10 }}>(excl. exchange)</span></span>
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:comm.earned?"#0B7A54":"#A86400", fontSize:13, fontWeight:700 }}>{comm.earned ? fmt(comm.amount) : (doneNoEx) + "/" + (COMMISSION_THRESHOLD)}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}> Commission {comm.earned?"Earned":"Progress"} <span style={{ color:"rgba(17,19,23,.425)", fontSize:10 }}>(excl. exchange)</span></span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:comm.earned?"#0B7A54":"#A86400", fontSize:13, fontWeight:700 }}>{comm.earned ? fmt(comm.amount) : (doneNoEx) + "/" + (COMMISSION_THRESHOLD)}</span>
               </div>
               <div style={{ background:"rgba(17,19,23,.088)", borderRadius:30, height:5, overflow:"hidden" }}>
-                <div style={{ height:"100%", width:(Math.min(100,Math.round(doneNoEx/(COMMISSION_THRESHOLD+1)*100))) + "%", background:comm.earned?"linear-gradient(90deg,#0B7A54,#08739A)":"linear-gradient(90deg,#A86400,#3D6BF0)", borderRadius:30 }} />
+                <div style={{ height:"100%", width:(Math.min(100,Math.round(doneNoEx/(COMMISSION_THRESHOLD+1)*100))) + "%", background:comm.earned?"#2F5BEA":"#2F5BEA", borderRadius:30 }} />
               </div>
-              {!comm.earned && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10, marginTop:3 }}>Need {Math.max(0,COMMISSION_THRESHOLD+1-doneNoEx)} more   KD {COMMISSION_PER_ORDER.toFixed(3)}/order from 21st onwards</div>}
+              {!comm.earned && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10, marginTop:3 }}>Need {Math.max(0,COMMISSION_THRESHOLD+1-doneNoEx)} more   KD {COMMISSION_PER_ORDER.toFixed(3)}/order from 21st onwards</div>}
             </div>
 
             {/* Expenses */}
             {dExp.length > 0 && (
               <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", paddingTop:10 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-                  <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Vehicle Expenses So Far</span>
-                  <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:700 }}>- {fmt(dExpAmt)}</span>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Vehicle Expenses So Far</span>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:700 }}>- {fmt(dExpAmt)}</span>
                 </div>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
-                  {EXPENSE_TYPES.map(function(expT) { const amt = dExp.filter(e=>e.type===expT).reduce((a,e)=>a+Number(e.amount),0); if(!amt)return null; return <span key={expT} style={{ background:"rgba(209,47,47,.1)", borderRadius:20, padding:"2px 9px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>{expT}: {fmt(amt)}</span>; })}
+                  {EXPENSE_TYPES.map(function(expT) { const amt = dExp.filter(e=>e.type===expT).reduce((a,e)=>a+Number(e.amount),0); if(!amt)return null; return <span key={expT} style={{ background:"rgba(209,47,47,.1)", borderRadius:20, padding:"2px 9px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>{expT}: {fmt(amt)}</span>; })}
                 </div>
               </div>
             )}
@@ -5939,7 +6309,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
       {/* All expenses — grouped by driver, collapsible */}
       {expenses.length > 0 ? (
         <div style={{ marginTop:8 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700, marginBottom:10 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700, marginBottom:10 }}>
             All Expense Records
           </div>
           {DRIVERS.map(function(d) {
@@ -5952,7 +6322,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
           })}
         </div>
       ) : (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:30 }}>No expenses logged yet</div>
+        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:30 }}>No expenses logged yet</div>
       )}
     </div>
   );
@@ -5997,15 +6367,15 @@ function DateFilterBar({ orders, selectedDate, onSetSelectedDate }) {
     <div style={{ display:"flex", gap:6, flexWrap:"nowrap", overflowX:"auto", padding:"8px 14px", background:"rgba(17,19,23,.022)", borderBottom:"1px solid rgba(17,19,23,.066)", WebkitOverflowScrolling:"touch" }}>
       <button onClick={function(){ onSetSelectedDate(null); }}
         style={{ flexShrink:0, background:allSel?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:allSel?"1.5px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", cursor:"pointer" }}>
-        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:allSel?"#2F5BEA":"rgba(17,19,23,.8)", fontSize:12, fontWeight:allSel?700:400 }}>All</span>
+        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:allSel?"#2F5BEA":"rgba(17,19,23,.8)", fontSize:12, fontWeight:allSel?700:400 }}>All</span>
       </button>
       {dates.map(function(d) {
         var sel = isSelected(d);
         return (
           <button key={d} onClick={function(){ var dt=parseDate(d); if(dt) onSetSelectedDate(dt.toDateString()); }}
             style={{ flexShrink:0, background:sel?"rgba(8,115,154,.2)":"rgba(17,19,23,.066)", border:sel?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"5px 12px", cursor:"pointer", display:"flex", alignItems:"center", gap:5 }}>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:sel?"#08739A":"rgba(17,19,23,.9)", fontSize:12, fontWeight:sel?700:400 }}>{dateLabel(d)}</span>
-            <span style={{ background:sel?"rgba(8,115,154,.3)":"rgba(17,19,23,.11)", borderRadius:20, padding:"1px 6px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:sel?"#08739A":"rgba(17,19,23,.65)", fontSize:10 }}>{dateCounts[d]}</span>
+            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:sel?"#08739A":"rgba(17,19,23,.9)", fontSize:12, fontWeight:sel?700:400 }}>{dateLabel(d)}</span>
+            <span style={{ background:sel?"rgba(8,115,154,.3)":"rgba(17,19,23,.11)", borderRadius:20, padding:"1px 6px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:sel?"#08739A":"rgba(17,19,23,.65)", fontSize:10 }}>{dateCounts[d]}</span>
           </button>
         );
       })}
@@ -6046,8 +6416,8 @@ function AdminCivilIdTab() {
 
   return (
     <div style={{ padding:"0 16px 80px" }}>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>🪪 Civil ID Records</div>
-      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:14 }}>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}>🪪 Civil ID Records</div>
+      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:14 }}>
         Customer Civil IDs collected at delivery — {records.length} total
       </div>
 
@@ -6056,28 +6426,28 @@ function AdminCivilIdTab() {
         type="text" value={search}
         onChange={function(e){ setSearch(e.target.value); }}
         placeholder="🔍 Search by name, Civil ID, invoice..."
-        style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", marginBottom:14 }}
+        style={{ width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.156)", borderRadius:12, padding:"11px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", marginBottom:14 }}
       />
 
       {loading ? (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>Loading…</div>
+        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>Loading…</div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>
+        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>
           {search ? "No records match your search" : "No Civil ID records yet"}
         </div>
       ) : filtered.map(function(r) {
         var cardKey = r.invoice_no;
         return (
-          <div key={cardKey} style={{ background:"rgba(17,19,23,.044)", border:"1px solid rgba(8,115,154,.15)", borderRadius:14, padding:14, marginBottom:10 }}>
+          <div key={cardKey} style={{ background:"#FFFFFF", border:"1px solid rgba(8,115,154,.15)", borderRadius:14, padding:14, marginBottom:10 }}>
             {/* Header row */}
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
               <div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{r.full_name}</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{r.full_name}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>
                   Driver: {r.driver_name}   ·   {r.delivered_date}
                 </div>
               </div>
-              <div style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"3px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:11, fontWeight:600, flexShrink:0, marginLeft:8 }}>
+              <div style={{ background:"rgba(8,115,154,.12)", border:"1px solid rgba(8,115,154,.25)", borderRadius:20, padding:"3px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:11, fontWeight:600, flexShrink:0, marginLeft:8 }}>
                 🪪 Verified
               </div>
             </div>
@@ -6087,10 +6457,10 @@ function AdminCivilIdTab() {
               onClick={function(){ copyText(r.civil_id_number, cardKey + "_cid"); }}
               style={{ background:"rgba(17,19,23,.087)", borderRadius:10, padding:"10px 14px", marginBottom:8, cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
               <div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:2 }}>CIVIL ID NUMBER</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:16, fontWeight:700, letterSpacing:2 }}>{r.civil_id_number}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, marginBottom:2 }}>CIVIL ID NUMBER</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:16, fontWeight:700, letterSpacing:2 }}>{r.civil_id_number}</div>
               </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color: copied===cardKey+"_cid" ? "#0B7A54" : "rgba(17,19,23,.5)", fontSize:11 }}>
+              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: copied===cardKey+"_cid" ? "#0B7A54" : "rgba(17,19,23,.5)", fontSize:11 }}>
                 {copied===cardKey+"_cid" ? "✓ Copied" : "Tap to copy"}
               </div>
             </div>
@@ -6098,13 +6468,13 @@ function AdminCivilIdTab() {
             {/* Order info */}
             <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
               <div style={{ background:"rgba(47,91,234,.08)", borderRadius:8, padding:"5px 10px" }}>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:9 }}>INVOICE</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:600 }}>#{r.invoice_no}</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:9 }}>INVOICE</div>
+                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:600 }}>#{r.invoice_no}</div>
               </div>
               {r.online_order_no && (
                 <div style={{ background:"rgba(8,115,154,.08)", borderRadius:8, padding:"5px 10px" }}>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:9 }}>ONLINE ORDER</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:600 }}>#{r.online_order_no}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:9 }}>ONLINE ORDER</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:600 }}>#{r.online_order_no}</div>
                 </div>
               )}
             </div>
@@ -6121,6 +6491,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
   const [toast, setToast] = useState(null);
   const [filterDate, setFilterDate] = useState("all");
   const [alertStoreFilter, setAlertStoreFilter] = useState("all");
+  const [moreOpen, setMoreOpen] = useState(false);
   // Filter orders by selected date
   var filteredOrders = orders.filter(function(o) {
     var od = o.assignedDate || o.date || "";
@@ -6151,142 +6522,120 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
   const unreadNotifs     = adminNotifs.filter(n => !n.read).length;
   const unreadHelp       = adminNotifs.filter(n => !n.read && n.notifType === "help").length;
 
-  const TABS = [
-    { id:"upload",    icon:"📤", label:"Upload" },
-    { id:"orders",    icon:"📦", label:"Orders" },
-    { id:"notifs",    icon:"🔔", label:unreadHelp>0?"Alerts (SOS!)":"Alerts", badge: unreadNotifs },
-    { id:"civilids",  icon:"🪪", label:"Civil IDs" },
-    { id:"vehicles",  icon:"🚗", label:"Vehicles" },
-    { id:"map",       icon:"📍", label:"Live Map" },
-    { id:"history",   icon:"📅", label:"History" },
-    { id:"transfers", icon:"🔄", label:"Transfers", badge: pendingTransfers.length },
-  ];
+  var _adminDate = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+  var adminTop = (
+    <DFTopBar sub={"Admin · " + _adminDate} live={syncing ? "sync" : (dbConnected ? "live" : null)}
+      right={<React.Fragment>
+        <DFPillButton tone="amber" onClick={function(){ if (window.confirm("Clear all COLLECTED orders from driver dashboards?")) onClearCollected(); }}>Clear</DFPillButton>
+        <DFPillButton dark onClick={onLogout}>Sign out</DFPillButton>
+      </React.Fragment>} />
+  );
+  var presence = (
+    <div className="df-noscroll" style={{ display:"flex", gap:6, overflowX:"auto" }}>
+      {DRIVERS.filter(function(d){ return d.status !== "inactive"; }).map(function(d) {
+        var isOnline = onlineDrivers && onlineDrivers[d.id];
+        var isActive = activeDrivers && activeDrivers[d.id];
+        return (
+          <div key={d.id} style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0, background:"#FFFFFF", borderRadius:999, height:32, padding:"0 12px 0 10px" }}>
+            <span className={isOnline && isActive ? "df-live" : ""} style={{ width:8, height:8, borderRadius:"50%", background:isOnline ? "#1E9E5A" : "#B8BFCA" }} />
+            <span style={{ fontFamily:DF_F, color:isOnline ? "#136C3A" : "#5B6270", fontSize:12, fontWeight:600 }}>{d.name}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%" }}>
+    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%", overflow:"hidden" }}>
 
       {/* Clear Day Confirm Modal */}
       {clearConfirm && (
         <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
           <div style={{ background:"#FFFFFF", borderRadius:24, padding:28, maxWidth:320, width:"100%", border:"1px solid rgba(209,47,47,.2)" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:18, fontWeight:800, marginBottom:8 }}>Clear Day?</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:14, marginBottom:24, lineHeight:1.6 }}>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:18, fontWeight:800, marginBottom:8 }}>Clear Day?</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:14, marginBottom:24, lineHeight:1.6 }}>
               This will delete ALL orders, expenses and transfers. Driver profiles will be kept.
             </div>
             <div style={{ display:"flex", gap:12 }}>
-              <button onClick={onCancelClear} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
-              <button onClick={onConfirmClear} style={{ flex:1, background:"linear-gradient(135deg,#D12F2F,#B42020)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Yes, Clear</button>
+              <button onClick={onCancelClear} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
+              <button onClick={onConfirmClear} style={{ flex:1, background:"linear-gradient(135deg,#D12F2F,#B42020)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Yes, Clear</button>
             </div>
           </div>
         </div>
       )}
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
-      {/* ── Admin Header ── */}
-      <div style={{ padding:"12px 18px 10px", background:"linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 70%,#E9EEF6 100%)", borderBottom:"1px solid rgba(17,19,23,.055)", flexShrink:0 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-            <svg viewBox="0 0 200 200" width={30} height={30} xmlns="http://www.w3.org/2000/svg">
-              <defs><linearGradient id="ahog" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#2F5BEA"/><stop offset="100%" stopColor="#2546C4"/></linearGradient></defs>
-              <rect width="200" height="200" rx="44" fill="url(#ahog)"/>
-              <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
-              <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.55)"/>
-              <polygon points="154,73 100,104 100,162 154,131" fill="rgba(255,255,255,0.32)"/>
-              <polygon points="100,42 106,46 106,100 100,104 94,100 94,46" fill="rgba(255,255,255,0.22)"/>
-            </svg>
-            <div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:800, fontSize:15, letterSpacing:"-0.3px", lineHeight:1.1 }}>
-                <span style={{ color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>DELIVER</span><span style={{ color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>FLOW</span>
-              </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10, letterSpacing:"1.2px" }}>
-                ADMIN · {new Date().toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"})}
-                {syncing && <span style={{ color:"#A86400" }}> · Syncing…</span>}
-                {!syncing && dbConnected && <span style={{ color:"#0B7A54" }}> · Live</span>}
-              </div>
-            </div>
-          </div>
-          <div style={{ display:"flex", gap:6 }}>
-            <button onClick={function(){ if(window.confirm("Clear all COLLECTED orders from driver dashboards?")) onClearCollected(); }}
-              style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.15)", borderRadius:8, padding:"5px 9px", color:"#A86400", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, fontWeight:600, cursor:"pointer" }}>
-              Clear
-            </button>
-            <button onClick={onLogout}
-              style={{ background:"rgba(47,91,234,.1)", border:"1px solid rgba(47,91,234,.2)", borderRadius:8, padding:"5px 11px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, fontWeight:600, cursor:"pointer" }}>
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </div>
+      <style>{DF_UI_CSS}</style>
+      {(function(){
+        var MORE_IDS = ["civilids","vehicles","history","transfers"];
+        var MORE = [
+          { id:"civilids",  label:"Civil IDs", icon:"id" },
+          { id:"vehicles",  label:"Vehicles",  icon:"car" },
+          { id:"history",   label:"History",   icon:"history" },
+          { id:"transfers", label:"Transfers", icon:"transfer", badge:pendingTransfers.length },
+        ];
+        var inMore = MORE_IDS.indexOf(tab) !== -1;
+        var moreTab = MORE.filter(function(m){ return m.id === tab; })[0];
+        var NAV = [
+          { id:"upload", label:"Upload",   icon:"upload" },
+          { id:"orders", label:"Orders",   icon:"box" },
+          { id:"notifs", label:unreadHelp > 0 ? "SOS!" : "Alerts", icon:"bell", badge:unreadNotifs },
+          { id:"map",    label:"Live map", icon:"pin" },
+          { id:"more",   label:"More",     icon:inMore && moreTab ? moreTab.icon : "more", badge:pendingTransfers.length, badgeTone:"blue" },
+        ];
+        return (
+          <React.Fragment>
+            <DFFloatNav items={NAV} active={inMore ? "more" : tab} activeLabel={inMore && moreTab ? moreTab.label : null}
+              onPick={function(id){ if (id === "more") { setMoreOpen(function(v){ return !v; }); } else { setMoreOpen(false); setTab(id); } }} />
+            {moreOpen && (
+              <React.Fragment>
+                <div onClick={function(){ setMoreOpen(false); }} style={{ position:"absolute", inset:0, zIndex:31 }} />
+                <div className="df-menu" role="menu" style={{ position:"absolute", right:"max(16px, calc(50% - 280px))", bottom:"calc(env(safe-area-inset-bottom, 0px) + 88px)", zIndex:32, width:220, background:"#FFFFFF", borderRadius:18, padding:6, boxShadow:"0 16px 40px rgba(20,40,90,.18)", display:"flex", flexDirection:"column" }}>
+                  {MORE.map(function(m){
+                    var on = m.id === tab;
+                    return (
+                      <button key={m.id} role="menuitem" onClick={function(){ setTab(m.id); setMoreOpen(false); }}
+                        style={{ minHeight:48, border:"none", borderRadius:12, background:on?"#EEF2FD":"transparent", display:"flex", alignItems:"center", gap:10, padding:"0 12px", fontFamily:DF_F, fontSize:14, fontWeight:on?700:500, color:"#111317", cursor:"pointer", textAlign:"left" }}>
+                        <DFIcon name={m.icon} size={18} color="#2F5BEA" />
+                        <span style={{ flex:1 }}>{m.label}</span>
+                        {m.badge > 0 && <span style={{ minWidth:20, height:20, borderRadius:10, background:"#2F5BEA", color:"#fff", fontSize:11, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", padding:"0 6px" }}>{m.badge}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </React.Fragment>
+            )}
+          </React.Fragment>
+        );
+      })()}
 
-      {/* ── Driver presence strip ── */}
-      <div style={{ display:"flex", gap:6, padding:"7px 16px", background:"#FFFFFF", borderBottom:"1px solid rgba(17,19,23,.044)", overflowX:"auto", flexShrink:0, alignItems:"center" }}>
-        {DRIVERS.filter(function(d){ return d.status !== "inactive"; }).map(function(d) {
-          var isOnline = onlineDrivers && onlineDrivers[d.id];
-          var isActive = activeDrivers && activeDrivers[d.id];
-          return (
-            <div key={d.id} style={{ display:"flex", alignItems:"center", gap:5, flexShrink:0, background:isOnline?"rgba(11,122,84,.07)":"rgba(17,19,23,.033)", borderRadius:20, padding:"4px 10px 4px 7px", border:"1px solid "+(isOnline?"rgba(11,122,84,.18)":"rgba(17,19,23,.055)") }}>
-              <div style={{ width:6, height:6, borderRadius:"50%", background:isOnline?"#0B7A54":"#333",
-                boxShadow:isOnline?"0 0 5px #0B7A54":"none",
-                animation:(isOnline&&isActive)?"pulse 1.2s ease-in-out infinite":"none" }} />
-              <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:isOnline?"#0B7A54":"rgba(17,19,23,.35)", fontSize:10, fontWeight:600 }}>{d.name}</span>
-            </div>
-          );
-        })}
-      </div>
+      {/* ── Content (scrolls under the floating bar) ── */}
+      <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+        {tab !== "orders" && (function(){
+          var T = {
+            upload:    { kicker:"Admin · " + _adminDate, title:"Upload & assign" },
+            notifs:    { kicker:"Real-time updates from drivers", title:"Alerts" },
+            civilids:  { kicker:"Collected at delivery", title:"Civil IDs" },
+            vehicles:  { kicker:"Drivers, commission and expenses", title:"Drivers & vehicles" },
+            map:       { kicker:"Where your drivers are now", title:"Live map" },
+            history:   { kicker:"Past days", title:"History" },
+            transfers: { kicker:"Review driver transfer requests", title:"Transfers" },
+          }[tab] || {};
+          return <DFHero topBar={adminTop} kicker={T.kicker} title={T.title}>{presence}</DFHero>;
+        })()}
 
-      {/* ── Tab bar ── */}
-      <div style={{ display:"flex", background:"#FFFFFF", borderBottom:"1px solid rgba(17,19,23,.055)", flexShrink:0, overflowX:"auto" }}>
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            style={{ flex:1, minWidth:0, background:"none", border:"none", borderBottom: tab===t.id?"2.5px solid #3D6BF0":"2.5px solid transparent",
-              padding:"9px 4px 7px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2, position:"relative" }}>
-            <div style={{ position:"relative" }}>
-              <span style={{ fontSize:14, lineHeight:1, opacity:tab===t.id?1:0.4 }}>{t.icon}</span>
-              {t.badge > 0 && (
-                <div style={{ position:"absolute", top:-4, right:-7, background:"#2F5BEA", borderRadius:10, minWidth:14, height:14, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:8, fontWeight:700, color:"#fff", padding:"0 3px" }}>{t.badge}</div>
-              )}
-            </div>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:9, fontWeight:tab===t.id?700:400, color:tab===t.id?"#2F5BEA":"rgba(17,19,23,.47)", whiteSpace:"nowrap" }}>{t.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Simple date filter — only for Orders and History tabs */}
-      {(tab === "orders" || tab === "history") && (
-        <div style={{ padding:"10px 0 10px", display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Date</div>
-          <input type="date"
-            value={selectedDate && selectedDate !== "all7" ? (function(){
-              var d = new Date(selectedDate);
-              return isNaN(d) ? "" : d.toISOString().slice(0,10);
-            })() : new Date().toISOString().slice(0,10)}
-            onChange={function(e){
-              if (!e.target.value) return;
-              onSetSelectedDate(new Date(e.target.value + "T12:00:00").toDateString());
-            }}
-            style={{ flex:1, background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"7px 12px", color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:13, outline:"none", colorScheme:"light" }}
-          />
-          <button onClick={function(){ onSetSelectedDate(new Date().toDateString()); }}
-            style={{ background:"rgba(47,91,234,.12)", border:"1px solid rgba(47,91,234,.25)", borderRadius:10, padding:"7px 12px", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>
-            Today
-          </button>
-        </div>
-      )}
-
-      <div style={{ flex:1, overflowY:"auto", paddingTop:16, display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+        <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
         {tab==="upload" && <AdminUploadTab allOrders={orders} onOrdersParsed={handleOrdersAssign} onAssignDriver={() => {}} onStatusUpdate={onStatusUpdate} />}
-        {tab==="orders" && <AdminOrdersTab orders={filteredOrders} onStatusUpdate={onStatusUpdate} onRemoveOrder={onRemoveOrderAdmin} onEditOrder={onEditOrder} />}
+        {tab==="orders" && <AdminOrdersTab orders={filteredOrders} onStatusUpdate={onStatusUpdate} onRemoveOrder={onRemoveOrderAdmin} onEditOrder={onEditOrder}
+          allOrders={orders} selectedDate={selectedDate} onSetSelectedDate={onSetSelectedDate} topBar={adminTop} presence={presence} />}
 
         {/*  Notifications Tab  */}
         {tab==="notifs" && (
           <div style={{ padding:"0 16px 80px" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}> Order Status Alerts</div>
-                <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Real-time updates from drivers</div>
-              </div>
+              <div style={{ fontFamily:DF_F, color:"#4A505C", fontSize:13 }}>{adminNotifs.length === 0 ? "No alerts yet. Driver updates will show here." : adminNotifs.filter(function(n){ return !n.read; }).length + " unread"}</div>
               {adminNotifs.length > 0 && (
-                <button onClick={onClearNotifs} style={{ background:"none", border:"none", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
+                <button onClick={onClearNotifs} style={{ background:"none", border:"none", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
                   Mark all read
                 </button>
               )}
@@ -6297,7 +6646,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                 {["all","Trikart Online","Webstore Online","ReStore Online","GadgetPro Online"].map(function(s){
                   var sel = alertStoreFilter === s;
                   return <button key={s} onClick={function(){ setAlertStoreFilter(s); }}
-                    style={{ background:sel?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:sel?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:sel?"#08739A":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
+                    style={{ background:sel?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:sel?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:sel?"#08739A":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
                     {s==="all"?"All Stores":s.replace(" Online","")}</button>;
                 })}
               </div>
@@ -6319,14 +6668,14 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                 <div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
                     <button onClick={function(){ setFilterDate("all"); }}
-                      style={{ background:filterDate==="all"?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate==="all"?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate==="all"?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>All</button>
+                      style={{ background:filterDate==="all"?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate==="all"?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate==="all"?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>All</button>
                     {dates.map(function(d){
                       return <button key={d} onClick={function(){ setFilterDate(d); }}
-                        style={{ background:filterDate===d?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate===d?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate===d?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{dateLabel(d)}</button>;
+                        style={{ background:filterDate===d?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate===d?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate===d?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{dateLabel(d)}</button>;
                     })}
                   </div>
                   {filtered.length === 0 ? (
-                    <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>No notifications for this day</div>
+                    <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No notifications for this day</div>
                   ) : filtered.map(function(n) {
               const sc = STATUS_CFG[n.notifType] || STATUS_CFG.pending;
               return (
@@ -6337,7 +6686,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                     {(function() {
                       if (n.notifType === "help") {
                         return (
-                          <div style={{ width:40, height:40, borderRadius:12, background:"rgba(209,47,47,.15)", border:"1.5px solid rgba(209,47,47,.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, flexShrink:0, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:800, color:"#D12F2F", boxShadow:"0 0 12px rgba(209,47,47,.5), 0 0 24px rgba(209,47,47,.2)" }}>SOS</div>
+                          <div style={{ width:40, height:40, borderRadius:12, background:"rgba(209,47,47,.15)", border:"1.5px solid rgba(209,47,47,.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, flexShrink:0, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:800, color:"#D12F2F", boxShadow:"0 0 12px rgba(209,47,47,.5), 0 0 24px rgba(209,47,47,.2)" }}>SOS</div>
                         );
                       }
                       const statusColors = {
@@ -6353,40 +6702,40 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                           <div style={{ position:"absolute", inset:-6, borderRadius:18, background:"rgba("+sc2.glow+",.3)", filter:"blur(8px)" }} />
                           {/* face */}
                           <div style={{ position:"relative", width:40, height:40, borderRadius:12, background:sc2.face, display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 0 1px rgba(17,19,23,.195) inset" }}>
-                            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:22, fontWeight:800, color:"#111317", lineHeight:1 }}>{letter}</span>
+                            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:22, fontWeight:800, color:"#111317", lineHeight:1 }}>{letter}</span>
                           </div>
                         </div>
                       );
                     })()}
                     <div style={{ flex:1 }}>
                       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:3 }}>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:n.notifType==="help"?"#D12F2F":(n.read?"rgba(17,19,23,.8)":sc.color), fontSize:13, fontWeight:700 }}>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:n.notifType==="help"?"#D12F2F":(n.read?"rgba(17,19,23,.8)":sc.color), fontSize:13, fontWeight:700 }}>
                           {n.notifType==="help" ? "SOS - " + (n.driver||"Driver") + " needs help" : ""}
                           {n.notifType!=="help" ? n.notifType.charAt(0).toUpperCase()+n.notifType.slice(1)+" - #"+n.orderId : ""}
                         </div>
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>
                           {smartTime(n.time)}
                         </div>
                       </div>
-                      <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{n.notifType==="help" ? n.note : n.customer}</div>
+                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{n.notifType==="help" ? n.note : n.customer}</div>
                       {n.notifType==="help" ? (
-                        <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
+                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
                           #{n.orderId} {n.store ? "- " + n.store : ""}   Driver: <span style={{ color:"#2F5BEA", fontWeight:600 }}>{n.driver}</span>
                         </div>
                       ) : (
                         <div>
-                          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
+                          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
                             {n.store}   <span style={{ color:PAYMENT_COLORS[n.payment]||"#111317" }}>{n.payment}</span>   <span style={{ color:"#2F5BEA", fontWeight:600 }}>{fmt(n.amount)}</span>
                           </div>
                           {n.onlineOrderNo && (
-                            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(8,115,154,.7)", fontSize:11, marginTop:2 }}>
+                            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(8,115,154,.7)", fontSize:11, marginTop:2 }}>
                               Online Order No: <span style={{ fontWeight:700, color:"#08739A" }}>{n.onlineOrderNo}</span>
                             </div>
                           )}
                         </div>
                       )}
-                      {n.notifType!=="help" && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Driver: {n.driver}</div>}
-                      {n.note && n.notifType!=="help" && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:3, fontStyle:"italic" }}> {n.note}</div>}
+                      {n.notifType!=="help" && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Driver: {n.driver}</div>}
+                      {n.note && n.notifType!=="help" && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:3, fontStyle:"italic" }}> {n.note}</div>}
                     </div>
                     {!n.read && <div style={{ width:8, height:8, borderRadius:"50%", background:sc.color, flexShrink:0, marginTop:4, boxShadow:"0 0 6px " + (sc.color) }} />}
                   </div>
@@ -6407,11 +6756,9 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 
         {tab==="transfers" && (
           <div style={{ padding:"0 16px 80px" }}>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:4 }}> Transfer Requests</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:16 }}>Review and approve driver transfer requests</div>
 
             {transfers.length === 0 ? (
-              <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>No transfer requests yet</div>
+              <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No transfer requests yet</div>
             ) : transfers.slice().reverse().map(function(tr) {
               const fromDriver = DRIVERS.find(d => d.id === tr.fromDriverId);
               const toDriver   = DRIVERS.find(d => d.id === tr.toDriverId);
@@ -6420,35 +6767,35 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                 <div key={tr.id} style={{ background:isPending?"rgba(17,19,23,.055)":"rgba(17,19,23,.022)", border:"1px solid " + (isPending?"rgba(47,91,234,.3)":tr.status==="approved"?"rgba(11,122,84,.2)":"rgba(209,47,47,.2)"), borderRadius:16, padding:16, marginBottom:12 }}>
                   {/* Status banner */}
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{new Date(tr.createdAt).toLocaleTimeString("en-KW", { hour:"2-digit", minute:"2-digit" })}</div>
-                    <span style={{ background:isPending?"rgba(168,100,0,.15)":tr.status==="approved"?"rgba(11,122,84,.15)":"rgba(209,47,47,.15)", color:isPending?"#A86400":tr.status==="approved"?"#0B7A54":"#D12F2F", borderRadius:20, padding:"3px 10px", fontSize:11, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontWeight:600 }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{new Date(tr.createdAt).toLocaleTimeString("en-KW", { hour:"2-digit", minute:"2-digit" })}</div>
+                    <span style={{ background:isPending?"rgba(168,100,0,.15)":tr.status==="approved"?"rgba(11,122,84,.15)":"rgba(209,47,47,.15)", color:isPending?"#A86400":tr.status==="approved"?"#0B7A54":"#D12F2F", borderRadius:20, padding:"3px 10px", fontSize:11, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:600 }}>
                       {isPending ? " Pending" : tr.status === "approved" ? " Approved" : "x Rejected"}
                     </span>
                   </div>
 
                   {/* Order info */}
                   <div style={{ background:"rgba(17,19,23,.07)", borderRadius:10, padding:"10px 12px", marginBottom:10 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>{tr.order.customer}</div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>#{tr.order.invoiceNo}   {tr.order.store}   {fmt(tr.order.total)}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>{tr.order.customer}</div>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>#{tr.order.invoiceNo}   {tr.order.store}   {fmt(tr.order.total)}</div>
                   </div>
 
                   {/* Transfer direction */}
                   <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:tr.reason?8:12 }}>
-                    <div style={{ background:"rgba(47,91,234,.15)", borderRadius:8, padding:"5px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:700 }}>{fromDriver?.name || tr.fromDriverId}</div>
+                    <div style={{ background:"rgba(47,91,234,.15)", borderRadius:8, padding:"5px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:12, fontWeight:700 }}>{fromDriver?.name || tr.fromDriverId}</div>
                     <span style={{ color:"rgba(17,19,23,.65)", fontSize:14 }}>-></span>
-                    <div style={{ background:"rgba(8,115,154,.15)", borderRadius:8, padding:"5px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>{toDriver?.name || tr.toDriverId}</div>
+                    <div style={{ background:"rgba(8,115,154,.15)", borderRadius:8, padding:"5px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>{toDriver?.name || tr.toDriverId}</div>
                   </div>
 
-                  {tr.reason && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:12, fontStyle:"italic" }}> "{tr.reason}"</div>}
+                  {tr.reason && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:12, fontStyle:"italic" }}> "{tr.reason}"</div>}
 
                   {isPending && (
                     <div style={{ display:"flex", gap:8 }}>
                       <button onClick={() => { onRejectTransfer(tr.id); showToast("Transfer rejected"); }}
-                        style={{ flex:1, background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.3)", borderRadius:10, padding:"10px", color:"#D12F2F", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                        style={{ flex:1, background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.3)", borderRadius:10, padding:"10px", color:"#D12F2F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                         x Reject
                       </button>
                       <button onClick={() => { onApproveTransfer(tr.id); showToast(" Order transferred to " + (toDriver?.name) + "!", "success"); }}
-                        style={{ flex:2, background:"linear-gradient(135deg,#0B7A54,#08739A)", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                        style={{ flex:2, background:"#1E9E5A", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                          Approve Transfer
                       </button>
                     </div>
@@ -6458,6 +6805,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
             })}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
@@ -6524,17 +6872,34 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
     showToast("🔄 Transfer request sent!", "warn");
   }
 
-  const TABS = [
-    { id:"warehouse", icon:"🏭", label:"Warehouse" },
-    { id:"delivery",  icon:"🚚", label:"Delivery", badge: collected },
-    { id:"report",    icon:"📊", label:"Report" },
-    { id:"expenses",  icon:"💰", label:"Expenses" },
-    { id:"dayclose",  icon:"🔒", label:"Day Close" },
-    { id:"profile",   icon:"👤", label:"Profile" },
+  const NAV = [
+    { id:"warehouse", label:"Warehouse", icon:"warehouse", badge:pending,   badgeTone:"blue" },
+    { id:"delivery",  label:"Delivery",  icon:"truck",     badge:collected, badgeTone:"blue" },
+    { id:"report",    label:"Report",    icon:"chart" },
+    { id:"expenses",  label:"Expenses",  icon:"card" },
+    { id:"dayclose",  label:"Day close", icon:"lock" },
+    { id:"profile",   label:"Profile",   icon:"user" },
   ];
+  var _first = String(user.name || "").split(" ")[0];
+  var _dateLine = new Date().toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short" });
+  var _selLabel = dfDateLabel(selectedDate);
+  var topBar = <DFTopBar right={<DFRoundButton icon="logout" label="Sign out" onClick={onLogout} />} />;
+  var dateDrop = allMyOrders.length > 0 ? (
+    <DFDropdowns items={[{ key:"date", title:"Date", value:_selLabel, options:dfDateOptions(allMyOrders),
+      onPick:function(v, o){ if (onSetSelectedDate) onSetSelectedDate(o && o.date ? dfDateFromInput(v) : v); } }]} />
+  ) : null;
+  var HERO = {
+    warehouse: { kicker:"Pick up from warehouse", title:"Warehouse" },
+    report:    { kicker:_dateLine + " · " + _first, title:_selLabel === "Today" ? "Today’s report" : "Report · " + _selLabel, date:true },
+    expenses:  { kicker:"Fuel, parking and other costs", title:"Expenses" },
+    dayclose:  { kicker:"Hand over cash and close the day", title:"Day close" },
+    profile:   { kicker:"Hi " + _first, title:"Profile" },
+  };
+  var hero = HERO[tab];
 
   return (
-    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%" }}>
+    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%", overflow:"hidden" }}>
+      <style>{DF_UI_CSS}</style>
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
       {tab==="preview" && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
@@ -6543,55 +6908,21 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
         <TransferModal order={transferOrder} fromDriverId={user.id} onRequestTransfer={handleTransferRequest} onClose={() => setTransferOrder(null)} />
       )}
 
-      {/* ── Driver Header ── */}
-      <div style={{ padding:"12px 18px 10px", background:"linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 70%,#E9EEF6 100%)", borderBottom:"1px solid rgba(17,19,23,.055)", flexShrink:0 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-            <svg viewBox="0 0 200 200" width={30} height={30} xmlns="http://www.w3.org/2000/svg">
-              <defs><linearGradient id="dhog" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#2F5BEA"/><stop offset="100%" stopColor="#2546C4"/></linearGradient></defs>
-              <rect width="200" height="200" rx="44" fill="url(#dhog)"/>
-              <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
-              <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.55)"/>
-              <polygon points="154,73 100,104 100,162 154,131" fill="rgba(255,255,255,0.32)"/>
-              <polygon points="100,42 106,46 106,100 100,104 94,100 94,46" fill="rgba(255,255,255,0.22)"/>
-            </svg>
-            <div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:800, fontSize:15, letterSpacing:"-0.3px", lineHeight:1.1 }}>
-                <span style={{ color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>DELIVER</span><span style={{ color:"#111317", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif" }}>FLOW</span>
-              </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10, letterSpacing:"0.5px" }}>
-                Hi, <span style={{ color:"rgba(17,19,23,.9)", fontWeight:600 }}>{user.name}</span>
-                {myOrders.length > 0 && <span style={{ color:"rgba(47,91,234,.7)", marginLeft:6 }}>· {myOrders.length} orders today</span>}
-              </div>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, marginTop:1 }}>
-                {new Date().toLocaleDateString("en-KW", { weekday:"short", day:"numeric", month:"long", year:"numeric" })}
-              </div>
-            </div>
-          </div>
-          <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-            {pending > 0 && (
-              <span style={{ background:"rgba(168,100,0,.12)", border:"1px solid rgba(168,100,0,.2)", color:"#A86400", borderRadius:20, padding:"4px 10px", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, fontWeight:700 }}>
-                {pending} to collect
-              </span>
-            )}
-            <button onClick={onLogout}
-              style={{ background:"rgba(17,19,23,.066)", border:"1px solid rgba(17,19,23,.088)", borderRadius:8, padding:"5px 11px", color:"rgba(17,19,23,.65)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:10, fontWeight:600, cursor:"pointer" }}>
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* ── Content (scrolls under the floating bar) ── */}
+      <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+        {hero && (
+          <DFHero topBar={topBar} kicker={hero.kicker} title={hero.title}>
+            {hero.date ? dateDrop : null}
+          </DFHero>
+        )}
 
-      {/* No orders banner */}
-      {myOrders.length === 0 && (
-        <div style={{ background:"rgba(47,91,234,.06)", borderBottom:"1px solid rgba(47,91,234,.12)", padding:"10px 18px", display:"flex", gap:10, alignItems:"center" }}>
-          <span style={{ fontSize:16 }}>⏳</span>
-          <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(47,91,234,.8)", fontSize:12 }}>Waiting for admin to assign orders…</span>
-        </div>
-      )}
+        {myOrders.length === 0 && tab !== "delivery" && tab !== "preview" && (
+          <div style={{ margin:"0 16px 10px", background:"#FFFFFF", borderRadius:16, padding:"12px 14px", fontFamily:DF_F, color:"#4A505C", fontSize:13 }}>
+            Waiting for admin to assign orders…
+          </div>
+        )}
 
-      {/* ── Content ── */}
-      <div style={{ flex:1, overflowY:"auto", paddingTop:12, display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+        <div style={{ display:"flex", flexDirection:"column", flex:1, paddingBottom: tab==="delivery" ? 0 : 110 }}>
         {tab==="warehouse" && <DriverWarehouseTab orders={orders} driverId={user.id}
           onScan={(id) => { onScan(id); showToast("📦 Order collected!", "success"); }}
           onRequestTransfer={handleTransferRequest}
@@ -6599,10 +6930,6 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
           onRemoveOrder={function(idOrInvoice) { onRemoveOrder && onRemoveOrder(idOrInvoice); }}
           onRefresh={onRefresh}
         />}
-        {/* Date filter for driver */}
-        {allMyOrders.length > 0 && (
-          <DateFilterBar orders={allMyOrders} selectedDate={selectedDate} onSetSelectedDate={onSetSelectedDate} />
-        )}
         {tab==="delivery" && <DriverDeliveryTab orders={orders} driverId={user.id} driverName={user.name}
           onStatusUpdate={(id,status,note,newPay,newTotal,extraAmount) => { onStatusUpdate(id,status,note,newPay,newTotal,extraAmount); showToast((STATUS_CFG[status].icon) + " " + (status),status==="delivered"?"success":"warn"); }}
           onOpenTransfer={setTransferOrder}
@@ -6611,28 +6938,19 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
           onAddOrder={onAddOrder}
           onEditOrder={onEditOrder}
           selectedDate={selectedDate}
+          onSetSelectedDate={onSetSelectedDate}
+          topBar={topBar}
+          onGoScan={function(){ setTab("warehouse"); }}
         />}
         {tab==="report"    && <DriverReportTab   orders={myOrders} driverId={user.id} expenses={myExpenses} onOpenReport={(data) => { setReportData(data); setTab("preview"); }} />}
         {tab==="preview"   && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
         {tab==="dayclose"  && <DayClosingTab orders={allMyOrders} driverId={user.id} driverName={user.name} />}
         {tab==="expenses"  && <DriverExpensesTab  driverId={user.id} driverName={user.name} expenses={myExpenses} orders={myOrders} onAddExpense={onAddExpense} onUpdateExpense={onUpdateExpense} onDeleteExpense={onDeleteExpense} />}
         {tab==="profile"   && <DriverProfileTab   user={user} orders={myOrders} expenses={myExpenses} />}
+        </div>
       </div>
 
-      {/* ── Bottom Nav ── */}
-      <div style={{ display:"flex", background:"#FFFFFF", borderTop:"1px solid rgba(17,19,23,.055)", flexShrink:0, paddingBottom:"env(safe-area-inset-bottom,0px)" }}>
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            style={{ flex:1, background:"none", border:"none", borderTop: tab===t.id?"2.5px solid #3D6BF0":"2.5px solid transparent",
-              padding:"10px 0 7px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2, position:"relative" }}>
-            <span style={{ fontSize:17, lineHeight:1, opacity:tab===t.id?1:0.38 }}>{t.icon}</span>
-            <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:9, fontWeight:tab===t.id?700:400, color:tab===t.id?"#2F5BEA":"rgba(17,19,23,.47)" }}>{t.label}</span>
-            {t.badge > 0 && (
-              <div style={{ position:"absolute", top:6, right:"50%", transform:"translateX(120%)", background:"#2F5BEA", borderRadius:10, minWidth:14, height:14, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:8, fontWeight:700, color:"#fff", padding:"0 3px" }}>{t.badge}</div>
-            )}
-          </button>
-        ))}
-      </div>
+      {tab !== "preview" && <DFFloatNav items={NAV} active={tab} onPick={setTab} />}
     </div>
   );
 }
@@ -6881,10 +7199,10 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
       <div style={{ padding:"16px 20px 12px", background:"linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 70%,#E9EEF6 100%)", borderBottom:"1px solid rgba(17,19,23,.066)", flexShrink:0 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:18, fontWeight:800 }}>DeliverFlow</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{myStore} · Store Admin</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:18, fontWeight:800 }}>DeliverFlow</div>
+            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{myStore} · Store Admin</div>
           </div>
-          <button onClick={onLogout} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:8, padding:"5px 10px", color:"rgba(17,19,23,.8)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Sign Out</button>
+          <button onClick={onLogout} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:8, padding:"5px 10px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Sign Out</button>
         </div>
         <div style={{ display:"flex", gap:10, marginTop:10, overflowX:"auto" }}>
           {DRIVERS.filter(function(d){ return d.status !== "inactive"; }).map(function(d) {
@@ -6895,7 +7213,7 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
                 <div style={{ width:8, height:8, borderRadius:"50%", background:isOnline?"#0B7A54":"#C3CAD4",
                   boxShadow:isOnline?"0 0 6px #0B7A54":"none",
                   animation:(isOnline&&isActive)?"pulse 1.2s ease-in-out infinite":"none" }} />
-                <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:isOnline?"#0B7A54":"rgba(17,19,23,.5)", fontSize:11 }}>{d.name}</span>
+                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:isOnline?"#0B7A54":"rgba(17,19,23,.5)", fontSize:11 }}>{d.name}</span>
               </div>
             );
           })}
@@ -6905,17 +7223,17 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
       {/* Alerts */}
       <div style={{ flex:1, overflowY:"auto", padding:"16px 16px 40px" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-          <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700 }}>
+          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700 }}>
             {myStore} Updates
-            {unread > 0 && <span style={{ background:"#D12F2F", color:"#fff", borderRadius:20, padding:"2px 8px", fontSize:11, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", marginLeft:8 }}>{unread}</span>}
+            {unread > 0 && <span style={{ background:"#D12F2F", color:"#fff", borderRadius:20, padding:"2px 8px", fontSize:11, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", marginLeft:8 }}>{unread}</span>}
           </div>
           {myNotifs.length > 0 && (
-            <button onClick={onClearNotifs} style={{ background:"none", border:"none", color:"#2F5BEA", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>Mark all read</button>
+            <button onClick={onClearNotifs} style={{ background:"none", border:"none", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>Mark all read</button>
           )}
         </div>
 
         {myNotifs.length === 0 ? (
-          <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", padding:40 }}>No updates yet for {myStore}</div>
+          <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No updates yet for {myStore}</div>
         ) : <div style={dfGrid(isDesktop)}>{myNotifs.map(function(n) {
           var sc = STATUS_CFG[n.notifType] || STATUS_CFG.pending;
           var isHelp = n.notifType === "help";
@@ -6927,7 +7245,7 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
               <div style={{ display:"flex", gap:10, alignItems:"flex-start" }}>
                 {(function() {
                   if (isHelp) {
-                    return <div style={{ width:40, height:40, borderRadius:12, background:"rgba(209,47,47,.15)", border:"1.5px solid rgba(209,47,47,.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, flexShrink:0, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:800, color:"#D12F2F", boxShadow:"0 0 12px rgba(209,47,47,.5), 0 0 24px rgba(209,47,47,.2)" }}>SOS</div>;
+                    return <div style={{ width:40, height:40, borderRadius:12, background:"rgba(209,47,47,.15)", border:"1.5px solid rgba(209,47,47,.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, flexShrink:0, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:800, color:"#D12F2F", boxShadow:"0 0 12px rgba(209,47,47,.5), 0 0 24px rgba(209,47,47,.2)" }}>SOS</div>;
                   }
                   const statusColors = {
                     delivered: { face:"#0B7A54", side:"#0B6E4C", base:"#047857", glow:"34,197,94" },
@@ -6940,26 +7258,26 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
                     <div style={{ position:"relative", width:40, height:40, flexShrink:0 }}>
                       <div style={{ position:"absolute", inset:-6, borderRadius:18, background:"rgba("+sc2.glow+",.3)", filter:"blur(8px)" }} />
                       <div style={{ position:"relative", width:40, height:40, borderRadius:12, background:sc2.face, display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 0 1px rgba(17,19,23,.195) inset" }}>
-                        <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:22, fontWeight:800, color:"#111317", lineHeight:1 }}>{letter}</span>
+                        <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:22, fontWeight:800, color:"#111317", lineHeight:1 }}>{letter}</span>
                       </div>
                     </div>
                   );
                 })()}
                 <div style={{ flex:1 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:3 }}>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:isHelp?"#D12F2F":(n.read?"rgba(17,19,23,.8)":sc.color), fontSize:13, fontWeight:700 }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:isHelp?"#D12F2F":(n.read?"rgba(17,19,23,.8)":sc.color), fontSize:13, fontWeight:700 }}>
                       {isHelp ? "SOS - "+n.driver+" needs help" : n.notifType.charAt(0).toUpperCase()+n.notifType.slice(1)+" - #"+n.orderId}
                     </div>
-                    <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>
+                    <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>
                       {smartTime(n.time)}
                     </div>
                   </div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{isHelp ? n.note : n.customer}</div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{isHelp ? n.note : n.customer}</div>
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
                     {isHelp ? "Order #"+n.orderId+" · Driver: "+n.driver : n.payment+" · KD "+Number(n.amount).toFixed(3)}
                   </div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Driver: {n.driver}</div>
-                  {n.note && !isHelp && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:3, fontStyle:"italic" }}>{n.note}</div>}
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Driver: {n.driver}</div>
+                  {n.note && !isHelp && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:3, fontStyle:"italic" }}>{n.note}</div>}
                 </div>
                 {!n.read && <div style={{ width:8, height:8, borderRadius:"50%", background:sc.color, flexShrink:0, marginTop:4, boxShadow:"0 0 6px "+sc.color }} />}
               </div>
