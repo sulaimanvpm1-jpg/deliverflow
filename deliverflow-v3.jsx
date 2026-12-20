@@ -3619,6 +3619,63 @@ function CivilIdScanner({ order, driverName, onSaved, onSkip }) {
   );
 }
 
+// Slide-to-confirm control (used for "Confirm Delivered" in StatusUpdateModal).
+// Drag the orange knob to the end to confirm; letting go early snaps it back.
+// Enter/Space also confirms (keyboard / accessibility fallback).
+function SlideToConfirm({ label, onConfirm }) {
+  const trackRef = useRef(null);
+  const startRef = useRef(0);
+  const firedRef = useRef(false);
+  const [x, setX] = useState(0);
+  const [drag, setDrag] = useState(false);
+  const KNOB = 52, PAD = 5;
+  function maxX() {
+    var w = trackRef.current ? trackRef.current.offsetWidth : 0;
+    return Math.max(0, w - KNOB - PAD * 2);
+  }
+  function fire() {
+    if (firedRef.current) return;
+    firedRef.current = true;
+    setX(maxX());
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+    try { onConfirm && onConfirm(); } catch (e) { console.error(e); firedRef.current = false; setX(0); }
+  }
+  function onDown(e) {
+    if (firedRef.current) return;
+    startRef.current = e.clientX - x;
+    setDrag(true);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onMove(e) {
+    if (!drag || firedRef.current) return;
+    setX(Math.min(maxX(), Math.max(0, e.clientX - startRef.current)));
+  }
+  function onUp() {
+    if (!drag) return;
+    setDrag(false);
+    var m = maxX();
+    if (m > 0 && x >= m * 0.85) fire(); else setX(0);
+  }
+  var m = maxX();
+  var pct = m > 0 ? x / m : 0;
+  return (
+    <div ref={trackRef} role="button" tabIndex={0} aria-label={label}
+      onKeyDown={function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } }}
+      style={{ position:"relative", width:"100%", height:KNOB + PAD * 2, background:"#000", borderRadius:999, border:"1px solid rgba(255,255,255,.08)", overflow:"hidden", userSelect:"none", WebkitUserSelect:"none", touchAction:"pan-y" }}>
+      <div style={{ position:"absolute", left:0, top:0, bottom:0, width:x + KNOB + PAD * 2, background:"linear-gradient(90deg,rgba(255,90,31,.10),rgba(255,90,31,.35))", borderRadius:999, transition:drag?"none":"width .25s ease" }} />
+      <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", paddingLeft:KNOB, fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#fff", fontSize:15, fontWeight:600, opacity:Math.max(0, 1 - pct * 1.4), pointerEvents:"none" }}>
+        {label}
+      </div>
+      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        style={{ position:"absolute", top:PAD, left:PAD, width:KNOB, height:KNOB, borderRadius:"50%", background:"#E8553F", display:"flex", alignItems:"center", justifyContent:"center", transform:"translateX(" + x + "px)", transition:drag?"none":"transform .25s ease", cursor:"grab", touchAction:"none", boxShadow:"0 2px 10px rgba(0,0,0,.4)" }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents:"none" }}>
+          <polyline points="6 6 12 12 6 18" /><polyline points="12 6 18 12 12 18" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
   const [status,       setStatus]      = useState("");
   const [note,         setNote]        = useState("");
@@ -3869,6 +3926,8 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
               onSaved={function(){ setTimeout(onClose, 1500); }}
               onSkip={onClose}
             />
+          ) : (status === "delivered" && canConfirm) ? (
+            <SlideToConfirm label="Slide to confirm the delivery" onConfirm={handleConfirm} />
           ) : (
             <button onClick={handleConfirm} disabled={!canConfirm}
               style={{ width:"100%", background:canConfirm?"linear-gradient(135deg,#00D4FF,#7C3AED)":"rgba(255,255,255,.1)", border:"none", borderRadius:14, padding:15, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:15, cursor:canConfirm?"pointer":"default" }}>
