@@ -3375,56 +3375,7 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
             </button>
           </div>
 
-          {/* OTP via WhatsApp — only for active orders with a phone number */}
-          {isActive && waPhone && (
-            <div style={{ background:"rgba(37,211,102,.07)", border:"1px solid rgba(37,211,102,.2)", borderRadius:10, padding:"10px 12px", marginBottom:10 }}>
-              <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(255,255,255,.4)", fontSize:10, marginBottom:6, textTransform:"uppercase", letterSpacing:.5 }}>Delivery OTP Verification</div>
-
-              {!otpSent ? (
-                <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(255,255,255,.6)", fontSize:11, marginBottom:8, lineHeight:1.5 }}>
-                    Send a 4-digit code to the customer via WhatsApp. Ask them to share it when you arrive.
-                  </div>
-                  <div style={{ display:"flex", gap:8 }}>
-                    <button onClick={sendOTP} style={{ flex:2, display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"linear-gradient(135deg,#25D366,#128C7E)", border:"none", borderRadius:10, padding:"11px", cursor:"pointer" }}>
-                      <span style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#fff", fontSize:13, fontWeight:700 }}>Send OTP via WhatsApp</span>
-                    </button>
-                    <button onClick={skipOTP} style={{ flex:1, background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.12)", borderRadius:10, padding:"11px", color:"rgba(255,255,255,.4)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
-                      Skip
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#25D366", fontSize:11, marginBottom:8 }}>
-                    ✓ OTP sent — ask the customer for the 4-digit code.
-                  </div>
-                  <div style={{ display:"flex", gap:8, marginBottom:6 }}>
-                    <input
-                      type="number"
-                      value={otpInput}
-                      onChange={function(e){ setOtpInput(e.target.value); setOtpErr(""); }}
-                      placeholder="Enter 4-digit code"
-                      maxLength={4}
-                      style={{ flex:1, background:"rgba(255,255,255,.08)", border:"1px solid rgba(37,211,102,.4)", borderRadius:10, padding:"10px 12px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontSize:16, fontWeight:700, outline:"none", textAlign:"center", letterSpacing:4 }}
-                    />
-                    <button onClick={verifyOTP} style={{ flex:1, background:"linear-gradient(135deg,#25D366,#128C7E)", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>
-                      Verify ✓
-                    </button>
-                  </div>
-                  {otpErr && <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"#EF4444", fontSize:11, marginBottom:6 }}>{otpErr}</div>}
-                  <div style={{ display:"flex", gap:8 }}>
-                    <button onClick={sendOTP} style={{ flex:1, background:"rgba(37,211,102,.1)", border:"1px solid rgba(37,211,102,.25)", borderRadius:8, padding:"7px", color:"#25D366", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
-                      Resend OTP
-                    </button>
-                    <button onClick={skipOTP} style={{ flex:1, background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.1)", borderRadius:8, padding:"7px", color:"rgba(255,255,255,.4)", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
-                      Skip (No WhatsApp)
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          {/* OTP via WhatsApp removed (Dec 2026) — drivers use "Update Status" below */}
 
           {/* Help Request */}
           {helpOpen && (
@@ -3463,7 +3414,7 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
                 Retry ->
               </button>
             )}
-            {isActive && !waPhone && (
+            {isActive && (
               <button onClick={onUpdate} style={{ flex:2, background:"linear-gradient(135deg,#00D4FF,#7C3AED)", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>
                 Update Status ->
               </button>
@@ -3719,7 +3670,8 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
     }
   }
 
-  return (
+  // Rendered on <body> (portal) so iOS Safari/Chrome cannot draw the bottom nav over it
+  var modalEl = (
     <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,.88)", zIndex:9000, display:"flex", flexDirection:"column", justifyContent:"flex-end" }}>
       <div style={{ width:"100%", background:"#161B24", borderRadius:"24px 24px 0 0", maxHeight:"92dvh", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
         {/* Scrollable content - flex:1 so button is always visible below */}
@@ -3927,6 +3879,12 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
       </div>
     </div>
   );
+  try {
+    if (typeof ReactDOM !== "undefined" && ReactDOM.createPortal && typeof document !== "undefined" && document.body) {
+      return ReactDOM.createPortal(modalEl, document.body);
+    }
+  } catch (e) {}
+  return modalEl;
 }
 
 // ============================================================
