@@ -587,6 +587,11 @@ function parseSAPDeliveryText(rawText) {
     if (isRestoreOrGadget && ooNum.length === 6 && payHint === null) {
       return { num: ooNum, payHint: null };
     }
+    // Trikart: order numbers passed 99999 in Dec 2026 and are now 6-digit (100728…).
+    // Its phones are printed as "T: +965…", so a bare 6-digit token is the real OO.
+    if (/trikart/i.test(store || "") && ooNum.length === 6 && payHint === null) {
+      return { num: ooNum, payHint: null };
+    }
     // Other stores: reject bare 6-digit = phone fragment (468710, 636836 etc.)
     if (ooNum.length === 6 && payHint === null) return null;
     return { num: ooNum, payHint };
@@ -680,6 +685,16 @@ function parseSAPDeliveryText(rawText) {
         if (/^\d{7,}$/.test(bt)) continue;        // 7+ digit = invoice or phone
         if (/^\d{1,3}$/.test(bt)) continue;        // 1-3 digit = overdue days
         if (/^\d+\/\d+$/.test(bt) && !/[a-z]/i.test(bt)) continue; // page numbers
+        // Phone/WhatsApp orders: SAP puts the last 6 digits of the customer's
+        // phone in the OO column. Accept a bare 6-digit token for any store when
+        // it really is the tail of a phone number printed on this same order.
+        if (/^\d{6}$/.test(bt) && orderTokens.some(function(pt, pk) {
+              if (pk === bi) return false;
+              var d = pt.replace(/\D/g, "");
+              return d.length >= 8 && d.length <= 15 && d.slice(-6) === bt;
+            })) {
+          ooFoundIdx = bi; onlineOrderNo = bt; break;
+        }
         // If it matches OO format, extract it
         const r = tryExtractOO(bt, currentStore);
         if (r) { ooFoundIdx = bi; onlineOrderNo = r.num; if (r.payHint) paymentType = r.payHint; break; }
@@ -696,6 +711,19 @@ function parseSAPDeliveryText(rawText) {
           onlineOrderNo = firstResult.num;
           if (firstResult.payHint) paymentType = firstResult.payHint;
           orderTokens.shift();
+        } else {
+          // Page-break case 2: the OO sits right after the payment term ("- KNET -"),
+          // but the customer name/address was pushed onto the next page after it.
+          for (var pi = 1; pi < orderTokens.length; pi++) {
+            if (!/^-\s*.+\s*-$/.test(orderTokens[pi - 1].trim())) continue;
+            const pr = tryExtractOO(orderTokens[pi].trim(), currentStore);
+            if (pr) {
+              onlineOrderNo = pr.num;
+              if (pr.payHint) paymentType = pr.payHint;
+              orderTokens.splice(pi, 1);
+              break;
+            }
+          }
         }
       }
 
@@ -724,6 +752,7 @@ function parseSAPDeliveryText(rawText) {
         if (/Printed|SAP Business|Business One|Page:/i.test(t)) return false;
         if (/^\d{1,2}:\d{2}/.test(t)) return false;
         if (/^\d+\/\d+$/.test(t)) return false;
+        if (/^[:\/\s.\-]*$/.test(t)) return false;  // stray ":" "/" from page footer
         return true;
       });
       let customer = cleanAddrTokens[0] || "Unknown";
@@ -750,15 +779,31 @@ function parseSAPDeliveryText(rawText) {
         // If customer name is purely numeric and no OO yet, it's likely the OO number
         var finalCustomer = cleanCustomer || "Unknown";
         var finalOO = onlineOrderNo;
-        if (/^\d{4,12}$/.test(finalCustomer) && !finalOO) {
-          finalOO = finalCustomer;
+        var finalPhone = phone;
+        var finalAddress = cleanAddress;
+        var compactCust = finalCustomer.replace(/[\s\-()]/g, "");
+        if (/^\+?\d{7,15}$/.test(compactCust)) {
+          // Name line is really the customer's phone number (phone/WhatsApp orders)
+          if (!finalPhone) finalPhone = finalCustomer;
+          finalCustomer = "Unknown";
+          // Next line is the name unless it is an area or has digits (B 3, S 21…)
+          var nextTok = (addrParts[0] || "").trim();
+          if (nextTok && !/\d/.test(nextTok) && !detectArea(nextTok) && nextTok.length <= 40) {
+            finalCustomer = nextTok;
+            finalAddress = addrParts.slice(1)
+              .map(a => a.replace(/^(?:Address|Location|Block|Street|Building|Floor|Area|City)\s*:/i, "").trim())
+              .filter(function(a){ return a && !/^[A-Z]{2}$/.test(a); })
+              .join(", ");
+          }
+        } else if (/^\d{4,6}$/.test(compactCust) && !finalOO) {
+          finalOO = compactCust;
           finalCustomer = "Unknown";
         }
         orders.push({
           invoiceNo, onlineOrderNo: finalOO, date,
           store: currentStore || "Unknown Store",
           customer: finalCustomer,
-          address: cleanAddress, phone, total, paymentType,
+          address: finalAddress, phone: finalPhone, total, paymentType,
           status: "pending", driverId: null, scanned: false
         });
       }
