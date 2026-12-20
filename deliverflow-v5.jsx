@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.1 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -951,7 +951,11 @@ function saveApiKey(key) {
 }
 
 // ── Label Scanner — shared by Admin & Driver manual order forms ──────────────
-function LabelScanner({ onExtracted, onError }) {
+// v5.2.1: square action tile (icon over label) used on the driver Delivery screen
+function DF_TILE_BTN(bg, fg) {
+  return { display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:5, width:"100%", height:64, borderRadius:16, border:"none", background:bg, color:fg, fontFamily:DF_F, fontSize:12, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap", padding:"0 6px", boxShadow:bg === "#FFFFFF" ? "0 1px 2px rgba(20,40,90,.05)" : "none" };
+}
+function LabelScanner({ onExtracted, onError, tile }) {
   const [scanning, setScanning] = useState(false);
   const inputRef = React.useRef(null);
 
@@ -1030,7 +1034,7 @@ function LabelScanner({ onExtracted, onError }) {
         style={{ display:"none" }} />
       <button
         onClick={function(){ if (!scanning) inputRef.current && inputRef.current.click(); }}
-        style={{
+        style={tile ? DF_TILE_BTN("#EEF2FD", scanning ? "#6B7280" : "#2546C4") : {
           display:"flex", alignItems:"center", justifyContent:"center", gap:6,
           background:"#EEF2FD",
           border:"none",
@@ -1043,7 +1047,7 @@ function LabelScanner({ onExtracted, onError }) {
         }}>
         {scanning
           ? <><span style={{ fontSize:14, animation:"pulse 1s ease-in-out infinite" }}>⏳</span> Reading…</>
-          : <><DFIcon name="scan" size={18} color="#2546C4" /> Scan label</>}
+          : <><DFIcon name="scan" size={tile ? 20 : 18} color="#2546C4" />{tile ? "Scan label" : " Scan label"}</>}
       </button>
     </>
   );
@@ -1857,15 +1861,20 @@ function DFPillButton({ children, onClick, dark, tone }) {
 }
 
 // Gradient page top. Children sit below the top bar.
+var DF_SKY_TAIL = 150;
 function DFHero({ topBar, children, title, kicker, skyPhase }) {
   var phase = useDFSkyPhase(skyPhase);
   var S = DF_SKY[phase] || DF_SKY.midday;
   var vars = S.dark ? DF_SKY_INK_NIGHT : DF_SKY_INK_DAY;
   return (
-    <div data-sky={phase} style={Object.assign({ position:"relative", background:S.bg, transition:"background 1.2s ease", flexShrink:0 }, vars)}>
+    <div data-sky={phase} style={Object.assign({ position:"relative", flexShrink:0 }, vars)}>
+      {/* v5.2.1: the sky colour runs on below the top area and fades into the page */}
+      <div aria-hidden="true" style={{ position:"absolute", left:0, right:0, top:0, bottom:-DF_SKY_TAIL, background:S.bg, transition:"background 1.2s ease", zIndex:-1, pointerEvents:"none" }} />
       <DFSkyScene phase={phase} />
       <div style={{ position:"relative", zIndex:1, padding:"calc(env(safe-area-inset-top, 0px) + 16px) 16px 14px", display:"flex", flexDirection:"column", gap:14 }}>
         {topBar}
+        {/* v5.2.1: open band of sky between the top bar and the first card */}
+        <div aria-hidden="true" style={{ height:30, flexShrink:0 }} />
         {(title || kicker) && (
           <div>
             {kicker && <div style={{ fontFamily:DF_F, fontSize:13, color:"var(--df-ink2, #4A505C)" }}>{kicker}</div>}
@@ -3114,7 +3123,7 @@ function DriverOrderRow({ order, onTransfer, selected, onToggleSelect }) {
 // Lines: DriverManualOrderForm
 // Fix driver manual order issues here
 // ============================================================
-function DriverManualOrderForm({ driverId, onAdd }) {
+function DriverManualOrderForm({ driverId, onAdd, extra }) {
   const [show, setShow]   = useState(false);
   const [store, setStore] = useState("Webstore Online");
   const [invoiceNo, setInv] = useState("");
@@ -3184,15 +3193,15 @@ function DriverManualOrderForm({ driverId, onAdd }) {
   }
 
   if (!show) return (
-    <div style={{ display:"flex", gap:8, marginBottom:10 }}>
-      <button onClick={function(){ setShow(true); }}
-        style={{ flex:1, background:"rgba(47,91,234,.07)", border:"1px dashed rgba(47,91,234,.35)", borderRadius:12, padding:"11px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
-        + Add Manual Order
+    <div style={{ display:"grid", gridTemplateColumns:extra ? "repeat(3,minmax(0,1fr))" : "repeat(2,minmax(0,1fr))", gap:8, marginBottom:12 }}>
+      <button onClick={function(){ setShow(true); }} style={DF_TILE_BTN("#111317", "#FFFFFF")}>
+        <DFIcon name="plus" size={20} color="#FFFFFF" />Manual order
       </button>
-      <LabelScanner
+      <LabelScanner tile
         onExtracted={function(fields){ fillFromScan(fields); }}
         onError={function(msg){ setScanMsg("⚠️ " + msg); setShow(true); }}
       />
+      {extra}
     </div>
   );
 
@@ -3432,17 +3441,19 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
 
       <div style={{ height:8 }} />
       {/* Manual Order Entry for driver */}
-      <DriverManualOrderForm driverId={driverId} onAdd={onAddOrder} />
+      <DriverManualOrderForm driverId={driverId} onAdd={onAddOrder}
+        extra={filtered.length > 1 && !rearranging ? (
+          <button onClick={function(){ setRearranging(true); setTouchOrder([]); }} style={DF_TILE_BTN("#FFFFFF", "#111317")}>
+            <DFIcon name="route" size={20} color="#111317" />Rearrange route
+          </button>
+        ) : null} />
 
       {/* Rearrange toolbar */}
       {filtered.length > 1 && (
         <div style={{ marginBottom:10 }}>
           {!rearranging ? (
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-              <button onClick={function(){ setRearranging(true); setTouchOrder([]); }}
-                style={{ background:"#FFFFFF", border:"none", borderRadius:999, height:40, padding:"0 16px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
-                <span>⇅</span> Rearrange Route
-              </button>
+<span />
               {Object.keys(orderSeq).length > 0 && (
                 <button onClick={function(){ setOrderSeq({}); try{ localStorage.removeItem("df_route_seq_" + driverId); }catch(e){} }}
                   style={{ background:"none", border:"none", color:"rgba(17,19,23,.425)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>Reset order</button>
@@ -5703,7 +5714,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2";
+var DF_VERSION = "5.2.1";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -6763,7 +6774,6 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
     <DFTopBar sub="Admin" live={syncing ? "sync" : (dbConnected ? "live" : null)}
       right={<React.Fragment>
         <DFLiveClock />
-        <DFRoundButton icon="broom" tone="amber" size={40} label="Clear collected orders" onClick={function(){ if (window.confirm("Clear all COLLECTED orders from driver dashboards?")) onClearCollected(); }} />
         <DFRoundButton icon="logout" dark size={40} label="Sign out" onClick={onLogout} />
       </React.Fragment>} />
   );
@@ -6783,7 +6793,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
   );
 
   return (
-    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%", overflow:"hidden" }}>
+    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", isolation:"isolate", width:"100%", overflow:"hidden" }}>
 
       {/* Clear Day Confirm Modal */}
       {clearConfirm && (
@@ -6850,7 +6860,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
       <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
         {tab !== "orders" && (function(){
           var T = {
-            upload:    { kicker:"Admin · " + _adminDate, title:"Upload & assign" },
+            upload:    { kicker:"", title:"" },
             notifs:    { kicker:"Real-time updates from drivers", title:"Alerts" },
             civilids:  { kicker:"Collected at delivery", title:"Civil IDs" },
             vehicles:  { kicker:"Drivers, commission and expenses", title:"Drivers & vehicles" },
@@ -7167,7 +7177,7 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
   var hero = HERO[tab];
 
   return (
-    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", width:"100%", overflow:"hidden" }}>
+    <div style={{ maxWidth:isDesktop?1280:430, margin:"0 auto", background:"#F2F4F7", height:"100dvh", display:"flex", flexDirection:"column", position:"relative", isolation:"isolate", width:"100%", overflow:"hidden" }}>
       <style>{DF_UI_CSS}</style>
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
@@ -7463,7 +7473,7 @@ function StoreAdminApp({ user, orders, adminNotifs, onMarkNotifRead, onClearNoti
   const unread = myNotifs.filter(function(n){ return !n.read; }).length;
 
   return (
-    <div style={{ height:"100dvh", background:"#F2F4F7", display:"flex", flexDirection:"column", maxWidth:isDesktop?1280:480, margin:"0 auto", width:"100%", position:"relative" }}>
+    <div style={{ height:"100dvh", background:"#F2F4F7", display:"flex", flexDirection:"column", maxWidth:isDesktop?1280:480, margin:"0 auto", width:"100%", position:"relative", isolation:"isolate" }}>
       {/* Header */}
       <div style={{ padding:"16px 20px 12px", background:"linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 70%,#E9EEF6 100%)", borderBottom:"1px solid rgba(17,19,23,.066)", flexShrink:0 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
