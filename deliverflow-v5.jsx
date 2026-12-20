@@ -1029,18 +1029,18 @@ function LabelScanner({ onExtracted, onError }) {
         onClick={function(){ if (!scanning) inputRef.current && inputRef.current.click(); }}
         style={{
           display:"flex", alignItems:"center", justifyContent:"center", gap:6,
-          background: scanning ? "rgba(8,115,154,.08)" : "rgba(8,115,154,.12)",
-          border: "1.5px solid rgba(8,115,154,.35)",
-          borderRadius:10, padding:"8px 14px",
-          color: scanning ? "rgba(8,115,154,.5)" : "#08739A",
-          fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600,
+          background:"#FFFFFF",
+          border:"none",
+          borderRadius:999, padding:"0 18px", height:50,
+          color: scanning ? "#6B7280" : "#111317",
+          fontFamily:DF_F, fontSize:14, fontWeight:700,
           cursor: scanning ? "default" : "pointer",
           whiteSpace:"nowrap", flexShrink:0,
           transition:"opacity .2s",
         }}>
         {scanning
           ? <><span style={{ fontSize:14, animation:"pulse 1s ease-in-out infinite" }}>⏳</span> Reading…</>
-          : <><span style={{ fontSize:16 }}>📷</span> Scan Label</>}
+          : <><DFIcon name="scan" size={18} color="#2546C4" /> Scan label</>}
       </button>
     </>
   );
@@ -1120,8 +1120,8 @@ function ManualOrderForm({ onAdd, driverList }) {
   if (!show) return (
     <div style={{ display:"flex", gap:8, marginBottom:12 }}>
       <button onClick={function(){ setShow(true); }}
-        style={{ flex:1, background:"rgba(47,91,234,.08)", border:"1px dashed rgba(47,91,234,.4)", borderRadius:12, padding:"12px", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, cursor:"pointer" }}>
-        + Add Manual Order
+        style={{ flex:1, background:"#111317", border:"none", borderRadius:999, padding:"0 18px", height:50, color:"#FFFFFF", fontFamily:DF_F, fontSize:14, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+        <DFIcon name="plus" size={18} color="#FFFFFF" /> Add manual order
       </button>
       <LabelScanner
         onExtracted={function(fields){ fillFromScan(fields); }}
@@ -1389,12 +1389,12 @@ function SupabaseDBManager({ onOrdersRefresh }) {
   };
 
   return (
-    <div style={{ marginTop:20, borderRadius:14, border:"1px solid rgba(17,19,23,.088)", overflow:"hidden" }}>
+    <div style={{ marginTop:20, borderRadius:22, background:"#FFFFFF", overflow:"hidden" }}>
       {/* Header */}
       <button onClick={function(){ setOpen(function(p){return !p;}); if (!open) fetchCounts(); }}
-        style={{ width:"100%", background:"#FFFFFF", border:"none", padding:"12px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
+        style={{ width:"100%", background:"#FFFFFF", border:"none", padding:"16px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
-          🗄️ Supabase DB Manager
+          Database tools <span style={{ fontWeight:500, color:"#4A505C", fontSize:12 }}>· Supabase</span>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           {counts && <div style={{ background:"rgba(47,91,234,.15)", color:"#2F5BEA", fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20 }}>{counts.grandTotal} orders</div>}
@@ -1549,7 +1549,7 @@ function dfGrid(isDesktop) {
 var DF_F = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
 var DF_H = "'Space Grotesk',Inter,-apple-system,BlinkMacSystemFont,sans-serif";
 var DF_HERO_BG = "linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 60%,#F2F4F7 100%)";
-var DF_UI_CSS = "@keyframes dfCardIn{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes dfMenuIn{from{transform:translateY(-6px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes dfLive{0%,100%{opacity:1}50%{opacity:.35}}.df-card{animation:dfCardIn .4s ease-out both}.df-menu{animation:dfMenuIn .18s ease-out both;transform-origin:top left}.df-live{animation:dfLive 1.4s ease-in-out infinite}.df-noscroll::-webkit-scrollbar{display:none}.df-noscroll{scrollbar-width:none}@media (prefers-reduced-motion: reduce){.df-card,.df-menu,.df-live{animation:none}}";
+var DF_UI_CSS = "@keyframes dfCardIn{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes dfMenuIn{from{transform:translateY(-6px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes dfLive{0%,100%{opacity:1}50%{opacity:.35}}.df-card{animation:dfCardIn .4s ease-out both}.df-menu{animation:dfMenuIn .18s ease-out both;transform-origin:top left}.df-live{animation:dfLive 1.4s ease-in-out infinite}.df-noscroll::-webkit-scrollbar{display:none}.df-noscroll{scrollbar-width:none}.df-alert-grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.df-up-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (min-width:1024px){.df-alert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.df-up-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}@media (prefers-reduced-motion: reduce){.df-card,.df-menu,.df-live{animation:none}}";
 
 function DFLogo({ size }) {
   var s = size || 30;
@@ -1892,64 +1892,90 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
 
       {!parsed ? (
         <>
-          <PDFUploadPanel onOrdersParsed={handleParsed} />
-
-          {allOrders.length > 0 && (
-            <div style={{ marginTop:20 }}>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700, marginBottom:12 }}>Today&apos;s Assigned Orders</div>
-              {DRIVERS.map(function(d) {
-                var _todayStr = new Date().toDateString();
-                const dOrders = allOrders.filter(function(o) {
-                  if (o.driverId !== d.id) return false;
-                  var _d = o.assignedDate || o.date || "";
-                  var _p = _d.split("/");
-                  if (_p.length === 3) {
-                    var _dt = new Date(parseInt(_p[2]), parseInt(_p[1])-1, parseInt(_p[0]));
-                    return _dt.toDateString() === _todayStr;
-                  }
-                  return false;
-                });
-                const done      = dOrders.filter(function(o) { return o.status === "delivered"; }).length;
-                const collected = dOrders.filter(function(o) { return o.scanned; }).length;
-                const cancelled = dOrders.filter(function(o) { return o.status === "cancelled"; }).length;
-                const postponed = dOrders.filter(function(o) { return o.status === "postponed"; }).length;
-                if (!dOrders.length) return null;
-                return (
-                  <div key={d.id} style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:14, padding:14, marginBottom:10 }}>
-                    <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
-                      <div style={{ width:38, height:38, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:800, color:"#fff", fontSize:13 }}>{d.avatar}</div>
-                      <div style={{ flex:1 }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>{d.name}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{dOrders.length} orders</div>
+        <div className="df-up-grid">
+          <div style={{ minWidth:0 }}>
+            <PDFUploadPanel onOrdersParsed={handleParsed} />
+          </div>
+          {(function(){
+            var _todayStr = new Date().toDateString();
+            function _isToday(o) {
+              var _p = String(o.assignedDate || o.date || "").split("/");
+              if (_p.length !== 3) return false;
+              return new Date(parseInt(_p[2]), parseInt(_p[1])-1, parseInt(_p[0])).toDateString() === _todayStr;
+            }
+            var _rows = DRIVERS.map(function(d) {
+              var dOrders = allOrders.filter(function(o){ return o.driverId === d.id && _isToday(o); });
+              var c = { total:dOrders.length, delivered:0, postponed:0, cancelled:0, onway:0, tocollect:0 };
+              dOrders.forEach(function(o){
+                if (o.status === "delivered") c.delivered++;
+                else if (o.status === "postponed") c.postponed++;
+                else if (o.status === "cancelled") c.cancelled++;
+                else if (o.scanned) c.onway++;
+                else c.tocollect++;
+              });
+              return { d:d, c:c };
+            }).filter(function(r){ return r.c.total > 0; });
+            var T = { total:0, delivered:0, onway:0, issues:0, tocollect:0 };
+            _rows.forEach(function(r){ T.total += r.c.total; T.delivered += r.c.delivered; T.onway += r.c.onway; T.issues += r.c.postponed + r.c.cancelled; T.tocollect += r.c.tocollect; });
+            var SEG = [["delivered","#1E9E5A"],["onway","#14A3A5"],["postponed","#7C5CE0"],["cancelled","#D64535"]];
+            return (
+              <div style={{ minWidth:0 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", margin:"4px 2px 10px" }}>
+                  <span style={{ fontFamily:DF_H, fontSize:18, fontWeight:700, color:"#111317" }}>Today&apos;s drivers</span>
+                  <span style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>{T.total} orders · {T.total ? Math.round(T.delivered * 100 / T.total) : 0}% delivered</span>
+                </div>
+                <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8, marginBottom:10 }}>
+                  {[["Orders",T.total,"#111317"],["To collect",T.tocollect,DF_CHIP.pending.fg],["On the way",T.onway,DF_CHIP.collected.fg],["Delivered",T.delivered,DF_CHIP.delivered.fg]].map(function(k){
+                    return (
+                      <div key={k[0]} style={{ background:"#FFFFFF", borderRadius:16, padding:"10px 12px" }}>
+                        <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C", whiteSpace:"nowrap" }}>{k[0]}</div>
+                        <div style={{ fontFamily:DF_H, fontSize:22, fontWeight:700, color:k[2], lineHeight:1.2 }}>{k[1]}</div>
                       </div>
-                      <div style={{ textAlign:"right" }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#2F5BEA", fontSize:14, fontWeight:700 }}>{done + cancelled + postponed}/{dOrders.length}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>updated</div>
-                      </div>
-                    </div>
-                    <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:6 }}>
-                      <div style={{ background:"rgba(8,115,154,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:800 }}>{collected}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Collected</div>
-                      </div>
-                      <div style={{ background:"rgba(11,122,84,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:14, fontWeight:800 }}>{done}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Delivered</div>
-                      </div>
-                      <div style={{ background:"rgba(209,47,47,.1)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>{cancelled}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Cancelled</div>
-                      </div>
-                      <div style={{ background:"rgba(109,69,217,.12)", borderRadius:10, padding:"6px 4px", textAlign:"center" }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#6D45D9", fontSize:14, fontWeight:800 }}>{postponed}</div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:9 }}>Postponed</div>
-                      </div>
-                    </div>
+                    );
+                  })}
+                </div>
+                {_rows.length === 0 && (
+                  <div style={{ background:"#FFFFFF", borderRadius:22, padding:"28px 16px", textAlign:"center", fontFamily:DF_F, fontSize:14, color:"#4A505C" }}>
+                    No orders assigned today yet. Upload a PDF to start.
                   </div>
-                );
-              })}
-            </div>
-          )}
+                )}
+                {_rows.map(function(r){
+                  var c = r.c, d = r.d;
+                  var done = c.delivered + c.postponed + c.cancelled;
+                  var pct = c.total ? Math.round(c.delivered * 100 / c.total) : 0;
+                  return (
+                    <div key={d.id} className="df-card" style={{ background:"#FFFFFF", borderRadius:22, padding:16, marginBottom:10, boxShadow:"0 1px 3px rgba(20,40,90,.06)" }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+                        <div style={{ width:44, height:44, borderRadius:"50%", background:"#E4EBFD", color:"#2546C4", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:DF_F, fontWeight:700, fontSize:14, flexShrink:0 }}>
+                          {String(d.name || "?").slice(0,2).toUpperCase()}
+                        </div>
+                        <div style={{ flex:1, minWidth:0 }}>
+                          <div style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317" }}>{d.name}</div>
+                          <div style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>{c.total} orders · {done}/{c.total} updated</div>
+                        </div>
+                        <div style={{ textAlign:"right" }}>
+                          <div style={{ fontFamily:DF_H, fontSize:22, fontWeight:700, color:"#111317", lineHeight:1 }}>{pct}%</div>
+                          <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C" }}>delivered</div>
+                        </div>
+                      </div>
+                      <div role="img" aria-label={c.delivered + " delivered, " + c.onway + " on the way, " + c.postponed + " postponed, " + c.cancelled + " cancelled, " + c.tocollect + " to collect"}
+                        style={{ display:"flex", gap:2, height:8, borderRadius:999, overflow:"hidden", background:"#E1E5EA", margin:"12px 0 10px" }}>
+                        {SEG.map(function(s){ return c[s[0]] > 0 ? <div key={s[0]} style={{ width:(c[s[0]] * 100 / c.total) + "%", background:s[1] }} /> : null; })}
+                      </div>
+                      <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                        {c.tocollect > 0 && <DFChip k="pending" label={"To collect " + c.tocollect} small />}
+                        <DFChip k="collected" label={"On the way " + c.onway} small />
+                        <DFChip k="delivered" label={"Delivered " + c.delivered} small />
+                        {c.postponed > 0 && <DFChip k="postponed" label={"Postponed " + c.postponed} small />}
+                        {c.cancelled > 0 && <DFChip k="cancelled" label={"Cancelled " + c.cancelled} small />}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </div>
         </>
       ) : (
         <div>
@@ -6491,6 +6517,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
   const [toast, setToast] = useState(null);
   const [filterDate, setFilterDate] = useState("all");
   const [alertStoreFilter, setAlertStoreFilter] = useState("all");
+  const [alertKind, setAlertKind] = useState("all");
   const [moreOpen, setMoreOpen] = useState(false);
   // Filter orders by selected date
   var filteredOrders = orders.filter(function(o) {
@@ -6630,123 +6657,155 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
           allOrders={orders} selectedDate={selectedDate} onSetSelectedDate={onSetSelectedDate} topBar={adminTop} presence={presence} />}
 
         {/*  Notifications Tab  */}
-        {tab==="notifs" && (
-          <div style={{ padding:"0 16px 80px" }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div style={{ fontFamily:DF_F, color:"#4A505C", fontSize:13 }}>{adminNotifs.length === 0 ? "No alerts yet. Driver updates will show here." : adminNotifs.filter(function(n){ return !n.read; }).length + " unread"}</div>
-              {adminNotifs.length > 0 && (
-                <button onClick={onClearNotifs} style={{ background:"none", border:"none", color:"#2F5BEA", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>
-                  Mark all read
-                </button>
-              )}
-            </div>
-            {/* Store filter for alerts */}
-            {adminNotifs.length > 0 && (
-              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:10 }}>
-                {["all","Trikart Online","Webstore Online","ReStore Online","GadgetPro Online"].map(function(s){
-                  var sel = alertStoreFilter === s;
-                  return <button key={s} onClick={function(){ setAlertStoreFilter(s); }}
-                    style={{ background:sel?"rgba(8,115,154,.15)":"rgba(17,19,23,.066)", border:sel?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:sel?"#08739A":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer" }}>
-                    {s==="all"?"All Stores":s.replace(" Online","")}</button>;
+        {tab==="notifs" && (function(){
+          var _today = new Date().toDateString();
+          var _yest  = new Date(Date.now()-86400000).toDateString();
+          function _dayLabel(d) {
+            if (d === _today) return "Today";
+            if (d === _yest) return "Yesterday";
+            return new Date(d).toLocaleDateString("en-KW",{weekday:"short",day:"numeric",month:"short"});
+          }
+          var _days = [...new Set(adminNotifs.map(function(n){ return n.time ? new Date(n.time).toDateString() : null; }).filter(Boolean))];
+          var _base = adminNotifs
+            .filter(function(n){ return filterDate === "all" || (n.time && new Date(n.time).toDateString() === filterDate); })
+            .filter(function(n){ return alertStoreFilter === "all" || n.store === alertStoreFilter; });
+          function _kindOf(n){ return n.notifType === "help" ? "help" : n.notifType; }
+          var _cnt = { all:_base.length, unread:0, delivered:0, postponed:0, cancelled:0, help:0 };
+          _base.forEach(function(n){ if (!n.read) _cnt.unread++; var k=_kindOf(n); if (_cnt[k] !== undefined) _cnt[k]++; });
+          var _list = _base.filter(function(n){
+            if (alertKind === "all") return true;
+            if (alertKind === "unread") return !n.read;
+            return _kindOf(n) === alertKind;
+          });
+          var _groups = [];
+          _list.forEach(function(n){
+            var d = n.time ? new Date(n.time).toDateString() : "Earlier";
+            var g = _groups.find(function(x){ return x.day === d; });
+            if (!g) { g = { day:d, items:[] }; _groups.push(g); }
+            g.items.push(n);
+          });
+          var _ICON = { delivered:"check", postponed:"history", cancelled:"close", help:"help" };
+          var _TILE = { help:{ bg:"#FDE2E0", fg:"#A3261B" } };
+          var _stores = ["all","Trikart Online","Webstore Online","ReStore Online","GadgetPro Online"];
+          var _tabs = [
+            { id:"all", label:"All", count:_cnt.all },
+            { id:"unread", label:"Unread", count:_cnt.unread },
+            { id:"delivered", label:"Delivered", count:_cnt.delivered },
+            { id:"postponed", label:"Postponed", count:_cnt.postponed },
+            { id:"cancelled", label:"Cancelled", count:_cnt.cancelled },
+          ];
+          if (_cnt.help > 0) _tabs.push({ id:"help", label:"SOS", count:_cnt.help });
+          var _kpis = [
+            ["Unread", _cnt.unread, "#2546C4"],
+            ["Delivered", _cnt.delivered, DF_CHIP.delivered.fg],
+            ["Postponed", _cnt.postponed, DF_CHIP.postponed.fg],
+            [_cnt.help > 0 ? "SOS" : "Cancelled", _cnt.help > 0 ? _cnt.help : _cnt.cancelled, DF_CHIP.cancelled.fg],
+          ];
+          return (
+            <div style={{ padding:"0 16px 120px" }}>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8, marginBottom:10 }}>
+                {_kpis.map(function(k){
+                  return (
+                    <div key={k[0]} style={{ background:"#FFFFFF", borderRadius:16, padding:"10px 12px" }}>
+                      <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C" }}>{k[0]}</div>
+                      <div style={{ fontFamily:DF_H, fontSize:22, fontWeight:700, color:k[2], lineHeight:1.2 }}>{k[1]}</div>
+                    </div>
+                  );
                 })}
               </div>
-            )}
-            {/* Date filter for alerts */}
-            {adminNotifs.length > 0 && (function(){
-              var dates = [...new Set(adminNotifs.map(function(n){ return n.time ? new Date(n.time).toDateString() : null; }).filter(Boolean))];
-              var filtered = adminNotifs
-                .filter(function(n){ return filterDate === "all" || (n.time && new Date(n.time).toDateString() === filterDate); })
-                .filter(function(n){ return alertStoreFilter === "all" || n.store === alertStoreFilter; });
-              var today = new Date().toDateString();
-              var yesterday = new Date(Date.now()-86400000).toDateString();
-              function dateLabel(d) {
-                if (d === today) return "Today";
-                if (d === yesterday) return "Yesterday";
-                return new Date(d).toLocaleDateString("en-KW",{weekday:"short",day:"numeric",month:"short"});
-              }
-              return (
-                <div>
-                  <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
-                    <button onClick={function(){ setFilterDate("all"); }}
-                      style={{ background:filterDate==="all"?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate==="all"?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate==="all"?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>All</button>
-                    {dates.map(function(d){
-                      return <button key={d} onClick={function(){ setFilterDate(d); }}
-                        style={{ background:filterDate===d?"rgba(47,91,234,.2)":"rgba(17,19,23,.066)", border:filterDate===d?"1px solid #3D6BF0":"1px solid rgba(17,19,23,.11)", borderRadius:20, padding:"4px 12px", color:filterDate===d?"#2F5BEA":"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>{dateLabel(d)}</button>;
-                    })}
-                  </div>
-                  {filtered.length === 0 ? (
-                    <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:40 }}>No notifications for this day</div>
-                  ) : filtered.map(function(n) {
-              const sc = STATUS_CFG[n.notifType] || STATUS_CFG.pending;
-              return (
-                <div key={n.id} onClick={() => onMarkNotifRead(n.id)}
-                  style={{ background:n.notifType==="help"?(n.read?"rgba(209,47,47,.05)":"rgba(209,47,47,.1)"):(n.read?"rgba(17,19,23,.033)":"rgba(17,19,23,.077)"), border:"1px solid " + (n.notifType==="help"?"rgba(239,68,68,"+(n.read?".2)":".5)"):(n.read?"rgba(17,19,23,.066)":sc.color+"44")), borderRadius:14, padding:14, marginBottom:10, cursor:"pointer" }}>
-                  <div style={{ display:"flex", gap:10, alignItems:"flex-start" }}>
-                    {/* 3D letter status icon with outer glow */}
-                    {(function() {
-                      if (n.notifType === "help") {
-                        return (
-                          <div style={{ width:40, height:40, borderRadius:12, background:"rgba(209,47,47,.15)", border:"1.5px solid rgba(209,47,47,.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, flexShrink:0, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:800, color:"#D12F2F", boxShadow:"0 0 12px rgba(209,47,47,.5), 0 0 24px rgba(209,47,47,.2)" }}>SOS</div>
-                        );
-                      }
-                      const statusColors = {
-                        delivered: { face:"#0B7A54", side:"#0B6E4C", base:"#047857", glow:"34,197,94" },
-                        postponed: { face:"#6D45D9", side:"#7C3AED", base:"#6D28D9", glow:"139,92,246" },
-                        cancelled: { face:"#D12F2F", side:"#B42020", base:"#B91C1C", glow:"239,68,68" },
-                      };
-                      const sc2 = statusColors[n.notifType] || { face:"#5B6270", side:"#4B5563", base:"#C3CAD4", glow:"107,114,128" };
-                      const letter = (n.notifType||"?").charAt(0).toUpperCase();
-                      return (
-                        <div style={{ position:"relative", width:40, height:40, flexShrink:0 }}>
-                          {/* outer glow */}
-                          <div style={{ position:"absolute", inset:-6, borderRadius:18, background:"rgba("+sc2.glow+",.3)", filter:"blur(8px)" }} />
-                          {/* face */}
-                          <div style={{ position:"relative", width:40, height:40, borderRadius:12, background:sc2.face, display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 0 1px rgba(17,19,23,.195) inset" }}>
-                            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:22, fontWeight:800, color:"#111317", lineHeight:1 }}>{letter}</span>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                    <div style={{ flex:1 }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:3 }}>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:n.notifType==="help"?"#D12F2F":(n.read?"rgba(17,19,23,.8)":sc.color), fontSize:13, fontWeight:700 }}>
-                          {n.notifType==="help" ? "SOS - " + (n.driver||"Driver") + " needs help" : ""}
-                          {n.notifType!=="help" ? n.notifType.charAt(0).toUpperCase()+n.notifType.slice(1)+" - #"+n.orderId : ""}
-                        </div>
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:11 }}>
-                          {smartTime(n.time)}
-                        </div>
-                      </div>
-                      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:13 }}>{n.notifType==="help" ? n.note : n.customer}</div>
-                      {n.notifType==="help" ? (
-                        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
-                          #{n.orderId} {n.store ? "- " + n.store : ""}   Driver: <span style={{ color:"#2F5BEA", fontWeight:600 }}>{n.driver}</span>
-                        </div>
-                      ) : (
-                        <div>
-                          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
-                            {n.store}   <span style={{ color:PAYMENT_COLORS[n.payment]||"#111317" }}>{n.payment}</span>   <span style={{ color:"#2F5BEA", fontWeight:600 }}>{fmt(n.amount)}</span>
-                          </div>
-                          {n.onlineOrderNo && (
-                            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(8,115,154,.7)", fontSize:11, marginTop:2 }}>
-                              Online Order No: <span style={{ fontWeight:700, color:"#08739A" }}>{n.onlineOrderNo}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {n.notifType!=="help" && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Driver: {n.driver}</div>}
-                      {n.note && n.notifType!=="help" && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:11, marginTop:3, fontStyle:"italic" }}> {n.note}</div>}
+
+              <div style={{ marginBottom:10 }}>
+                <DFDropdowns items={[
+                  { key:"date", title:"Date", value: filterDate === "all" ? "All days" : _dayLabel(filterDate),
+                    options:[{ label:"All days", value:"all", count:adminNotifs.length }].concat(_days.map(function(d){
+                      return { label:_dayLabel(d), value:d, count:adminNotifs.filter(function(n){ return n.time && new Date(n.time).toDateString() === d; }).length };
+                    })),
+                    onPick:function(v){ setFilterDate(v); } },
+                  { key:"store", title:"Store", value: alertStoreFilter === "all" ? "All stores" : String(alertStoreFilter).replace(" Online",""),
+                    options:_stores.map(function(s){ return { label: s === "all" ? "All stores" : s.replace(" Online",""), value:s }; }),
+                    onPick:function(v){ setAlertStoreFilter(v); } },
+                ]} />
+              </div>
+
+              <div style={{ marginBottom:10 }}>
+                <DFTabs tabs={_tabs} active={alertKind} onPick={setAlertKind} />
+              </div>
+
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10, gap:10 }}>
+                <span style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C" }}>
+                  {adminNotifs.length === 0 ? "No alerts yet. Driver updates will show here." : "Showing " + _list.length + " alert" + (_list.length === 1 ? "" : "s")}
+                </span>
+                {_cnt.unread > 0 && (
+                  <button onClick={onClearNotifs} style={{ background:"#FFFFFF", border:"none", borderRadius:999, padding:"8px 14px", fontFamily:DF_F, fontSize:12, fontWeight:700, color:"#2546C4", cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
+                    <DFIcon name="check" size={14} color="#2546C4" /> Mark all read
+                  </button>
+                )}
+              </div>
+
+              {adminNotifs.length > 0 && _list.length === 0 && (
+                <div style={{ background:"#FFFFFF", borderRadius:22, padding:"32px 16px", textAlign:"center", fontFamily:DF_F, fontSize:14, color:"#4A505C" }}>No alerts match these filters</div>
+              )}
+
+              {_groups.map(function(g){
+                return (
+                  <div key={g.day} style={{ marginBottom:14 }}>
+                    <div style={{ fontFamily:DF_F, fontSize:12, fontWeight:700, color:"#4A505C", textTransform:"uppercase", letterSpacing:".04em", margin:"4px 2px 8px" }}>
+                      {g.day === "Earlier" ? "Earlier" : _dayLabel(g.day)} · {g.items.length}
                     </div>
-                    {!n.read && <div style={{ width:8, height:8, borderRadius:"50%", background:sc.color, flexShrink:0, marginTop:4, boxShadow:"0 0 6px " + (sc.color) }} />}
+                    <div className="df-alert-grid">
+                      {g.items.map(function(n){
+                        var isHelp = n.notifType === "help";
+                        var k = _kindOf(n);
+                        var tile = _TILE[k] || DF_CHIP[k] || DF_CHIP.pending;
+                        return (
+                          <div key={n.id} role="button" tabIndex={0} className="df-card"
+                            onClick={function(){ onMarkNotifRead(n.id); }}
+                            onKeyDown={function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMarkNotifRead(n.id); } }}
+                            style={{ background: isHelp ? "#FFF5F4" : "#FFFFFF", borderRadius:20, padding:14, cursor:"pointer",
+                              boxShadow: n.read ? "0 1px 3px rgba(20,40,90,.05)" : "0 0 0 1.5px " + (isHelp ? "#F0A49C" : "#AFC2F7") + ", 0 4px 14px rgba(20,40,90,.07)" }}>
+                            <div style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
+                              <div style={{ width:44, height:44, borderRadius:14, background:tile.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                                <DFIcon name={_ICON[k] || "bell"} size={22} color={tile.fg} />
+                              </div>
+                              <div style={{ flex:1, minWidth:0 }}>
+                                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+                                  <span style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                                    {isHelp ? (n.driver || "Driver") + " needs help" : (n.customer || "Customer")}
+                                  </span>
+                                  <span style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
+                                    <span style={{ fontFamily:DF_F, fontSize:11, color:"#6B7280", whiteSpace:"nowrap" }}>{smartTime(n.time)}</span>
+                                    {!n.read && <span aria-label="Unread" style={{ width:8, height:8, borderRadius:"50%", background: isHelp ? "#D12F2F" : "#2F5BEA" }} />}
+                                  </span>
+                                </div>
+                                <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, flexWrap:"wrap" }}>
+                                  <DFChip k={isHelp ? "cancelled" : k} label={isHelp ? "SOS" : undefined} small />
+                                  <span style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>#{n.orderId}{n.store ? " · " + String(n.store).replace(" Online","") : ""}</span>
+                                </div>
+                                {isHelp ? (
+                                  n.note && <div style={{ fontFamily:DF_F, fontSize:13, color:"#7A1F16", marginTop:8, lineHeight:1.4 }}>{n.note}</div>
+                                ) : (
+                                  <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:8, flexWrap:"wrap" }}>
+                                    {n.onlineOrderNo && <DFTag tone="blue">OO {n.onlineOrderNo}</DFTag>}
+                                    {n.payment && <DFTag>{n.payment}</DFTag>}
+                                    <span style={{ marginLeft:"auto", fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317", whiteSpace:"nowrap" }}>{fmt(n.amount)}</span>
+                                  </div>
+                                )}
+                                <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:8, fontFamily:DF_F, fontSize:12, color:"#4A505C" }}>
+                                  <DFIcon name="truck" size={14} color="#6B7280" /> {n.driver || "Driver"}
+                                </div>
+                                {n.note && !isHelp && <div style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C", marginTop:6, background:"#F2F4F7", borderRadius:10, padding:"6px 10px" }}>{n.note}</div>}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-                </div>
-              );
-            })()}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/*  Vehicles / Expenses Tab  */}
         {tab==="vehicles" && <AdminVehiclesTab orders={orders} expenses={expenses} driverProfiles={driverProfiles} onUpdateDriver={onUpdateDriver} onAddDriver={onAddDriver} passwords={passwords} onSetPassword={onSetPassword} onRemoveOrderAdmin={onRemoveOrderAdmin} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} />}
