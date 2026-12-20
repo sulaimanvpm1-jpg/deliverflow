@@ -1,36 +1,88 @@
-<!DOCTYPE html><!-- build=2026040903 -->
+<!DOCTYPE html><!-- build=2026122005 · DeliverFlow v5.0 (falls back to v3 on any load error) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF5A1F'/%3E%3Cpolygon points='50,18 76,33 50,48 24,33' fill='white'/%3E%3Cpolygon points='24,33 50,48 50,82 24,67' fill='rgba(255,255,255,0.55)'/%3E%3Cpolygon points='76,33 50,48 50,82 76,67' fill='rgba(255,255,255,0.32)'/%3E%3C/svg%3E"/>
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF5A1F'/%3E%3Cpolygon points='50,18 76,33 50,48 24,33' fill='white'/%3E%3Cpolygon points='24,33 50,48 50,82 24,67' fill='rgba(255,255,255,0.55)'/%3E%3Cpolygon points='76,33 50,48 50,82 76,67' fill='rgba(255,255,255,0.32)'/%3E%3C/svg%3E"/>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232F5BEA'/%3E%3Cpolygon points='50,18 76,33 50,48 24,33' fill='white'/%3E%3Cpolygon points='24,33 50,48 50,82 24,67' fill='rgba(255,255,255,0.55)'/%3E%3Cpolygon points='76,33 50,48 50,82 76,67' fill='rgba(255,255,255,0.32)'/%3E%3C/svg%3E"/>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232F5BEA'/%3E%3Cpolygon points='50,18 76,33 50,48 24,33' fill='white'/%3E%3Cpolygon points='24,33 50,48 50,82 24,67' fill='rgba(255,255,255,0.55)'/%3E%3Cpolygon points='76,33 50,48 50,82 76,67' fill='rgba(255,255,255,0.32)'/%3E%3C/svg%3E"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
   <title>DeliverFlow — AMTEL TELECOM</title>
-  <meta name="theme-color" content="#090B10"/>
+  <meta name="theme-color" content="#F2F4F7"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
   <meta name="apple-mobile-web-app-title" content="DeliverFlow"/>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;}
-    :root{--bg:#090B10;--s1:#0F1218;--s2:#161B24;--orange:#FF5A1F;--orange2:#FF3D00;--green:#22C55E;--blue:#38BDF8;--warn:#FBBF24;--danger:#EF4444;}
-    html,body{height:100%;background:var(--bg);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;}
+    html,body{height:100%;background:#F2F4F7;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;}
+    body.df-old{background:#090B10;}
     #root{height:100%;width:100%;display:flex;justify-content:center;}
-    #loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:9999;}
-    .logo{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px;}
-    .logo span{color:var(--orange)}
-    .sub{font-size:11px;color:rgba(255,255,255,0.28);margin-bottom:32px;letter-spacing:2px;text-transform:uppercase;font-weight:500;}
-    .spinner{width:32px;height:32px;border:2.5px solid rgba(255,255,255,0.08);border-top-color:var(--orange);border-radius:50%;animation:spin 0.75s linear infinite;}
-    @keyframes spin{to{transform:rotate(360deg)}}
+    #loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#C9D8EE 0%,#E3EBF6 45%,#F4F6F9 100%);transition:opacity .35s ease;}
+    #loading.df-hide{opacity:0;pointer-events:none;}
+    .df-logo{width:112px;height:112px;filter:drop-shadow(0 18px 30px rgba(20,40,90,.25));animation:dfPop .8s cubic-bezier(.2,.9,.3,1.2) both;}
+    .df-word{margin-top:24px;font-weight:800;font-size:32px;letter-spacing:-0.5px;color:#111317;animation:dfUp .6s .5s ease-out both;}
+    .df-word span{color:#2F5BEA}
+    .df-tag{margin-top:6px;font-size:14px;color:#4A505C;animation:dfUp .6s .7s ease-out both;}
+    .df-bottom{position:absolute;left:0;right:0;bottom:12%;display:flex;flex-direction:column;align-items:center;gap:14px;}
+    .df-road{width:280px;height:84px;position:relative;overflow:hidden;}
+    .df-dash{position:absolute;left:0;bottom:8px;width:360px;height:3px;background:repeating-linear-gradient(90deg,#9FAAB9 0 22px,transparent 22px 44px);animation:dfRoad .4s linear infinite;}
+    .df-shadow{position:absolute;left:56px;bottom:12px;width:150px;height:8px;border-radius:50%;background:rgba(20,40,90,.16);}
+    .df-speed{position:absolute;height:3px;border-radius:2px;animation:dfSpeed .7s linear infinite;}
+    .df-van{position:absolute;left:64px;bottom:14px;animation:dfIn 1s .6s cubic-bezier(.2,.8,.2,1) both;}
+    .df-bob{animation:dfBob .3s linear infinite;display:block;}
+    .df-wheel{transform-box:fill-box;transform-origin:center;animation:dfWheel .4s linear infinite;}
+    .df-bar{width:200px;height:5px;border-radius:5px;background:#D3DBE6;overflow:hidden;position:relative;}
+    .df-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:5px;background:#2F5BEA;animation:dfBar 1.3s ease-in-out infinite;}
+    .df-msg{font-size:13px;color:#4A505C;}
+    .df-foot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-size:12px;color:#5B6270;}
+    @keyframes dfPop{from{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.08) rotate(2deg);opacity:1}to{transform:scale(1) rotate(0)}}
+    @keyframes dfUp{from{transform:translateY(18px)}to{transform:translateY(0)}}
+    @keyframes dfRoad{from{transform:translateX(0)}to{transform:translateX(-44px)}}
+    @keyframes dfIn{from{transform:translateX(-200px)}to{transform:translateX(0)}}
+    @keyframes dfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+    @keyframes dfWheel{to{transform:rotate(360deg)}}
+    @keyframes dfSpeed{0%{transform:translateX(30px);opacity:0}30%{opacity:1}100%{transform:translateX(-30px);opacity:0}}
+    @keyframes dfBar{0%{left:-40%}100%{left:100%}}
+    @media (prefers-reduced-motion: reduce){.df-logo,.df-word,.df-tag,.df-dash,.df-speed,.df-van,.df-bob,.df-wheel,.df-bar i{animation:none}}
+    #df-note{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#111317;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;display:none;}
     ::-webkit-scrollbar{width:0}
   </style>
 </head>
 <body>
   <div id="loading">
-    <div class="logo"><span>Deliver</span>Flow</div>
-    <div class="sub">AMTEL TELECOM</div>
-    <div class="spinner"></div>
+    <svg class="df-logo" viewBox="0 0 200 200" aria-hidden="true">
+      <rect width="200" height="200" rx="48" fill="#2F5BEA"/>
+      <polygon points="100,42 154,73 100,104 46,73" fill="#fff"/>
+      <polygon points="46,73 100,104 100,162 46,131" fill="#fff" fill-opacity="0.6"/>
+      <polygon points="154,73 100,104 100,162 154,131" fill="#fff" fill-opacity="0.35"/>
+    </svg>
+    <div class="df-word">Deliver<span>Flow</span></div>
+    <div class="df-tag">Every order, on time.</div>
+    <div class="df-bottom" id="df-bottom">
+      <div class="df-road" aria-hidden="true">
+        <div class="df-dash"></div>
+        <div class="df-shadow"></div>
+        <span class="df-speed" style="left:14px;top:30px;width:46px;background:#2F5BEA"></span>
+        <span class="df-speed" style="left:2px;top:42px;width:56px;background:#9FAAB9;animation-delay:.2s"></span>
+        <span class="df-speed" style="left:22px;top:54px;width:38px;background:#2F5BEA;animation-delay:.45s"></span>
+        <div class="df-van">
+          <svg class="df-bob" width="150" height="62" viewBox="0 0 120 50">
+            <path d="M8 10Q8 4 14 4H76Q80 4 83 7L100 24L110 28Q114 30 114 35V42Q114 44 112 44H10Q8 44 8 42Z" fill="#FFFFFF" stroke="#C3CCD8" stroke-width="1"/>
+            <path d="M81 9L97 25H81Z" fill="#1B2230"/>
+            <path d="M77 6V43" stroke="#D6DBE2" stroke-width="1"/>
+            <rect x="8" y="31" width="106" height="4" fill="#2F5BEA"/>
+            <rect x="12" y="14" width="44" height="10" rx="2" fill="#2F5BEA" fill-opacity=".14"/>
+            <rect x="108" y="28" width="5" height="3" rx="1.5" fill="#F2B233"/>
+            <g class="df-wheel"><circle cx="28" cy="44" r="7.5" fill="#111317"/><circle cx="28" cy="44" r="3" fill="#D6DBE2"/><rect x="27.2" y="37.6" width="1.6" height="3.4" fill="#D6DBE2"/></g>
+            <g class="df-wheel"><circle cx="94" cy="44" r="7.5" fill="#111317"/><circle cx="94" cy="44" r="3" fill="#D6DBE2"/><rect x="93.2" y="37.6" width="1.6" height="3.4" fill="#D6DBE2"/></g>
+          </svg>
+        </div>
+      </div>
+      <div class="df-bar"><i></i></div>
+      <div class="df-msg" id="df-msg">Loading your orders…</div>
+    </div>
+    <div class="df-foot">AMTEL Telecom · Kuwait</div>
   </div>
+  <div id="df-note"></div>
   <div id="root"></div>
 
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
@@ -39,23 +91,73 @@
   <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
 
   <script>
-    var JSX_URL = "https://raw.githubusercontent.com/sulaimanvpm1-jpg/deliverflow/main/deliverflow-v3.jsx";
+    // ── Version picker ────────────────────────────────────────────────
+    // v5.0 = new blue design. v3 = previous version, kept unchanged as the backup.
+    // Open with ?v=3 to use the old version on this device, ?v=5 to go back to the new one.
+    // If v5 fails to load or crashes, this page reloads itself with v3 for the rest of the session.
+    var BASE = "https://raw.githubusercontent.com/sulaimanvpm1-jpg/deliverflow/main/";
+    var FILES = { "5": "deliverflow-v5.jsx", "3": "deliverflow-v3.jsx" };
 
-    fetch(JSX_URL + "?t=" + Date.now())
-      .then(function(res) {
+    function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function sread(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+    function swrite(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+    var qv = null;
+    try { qv = new URLSearchParams(location.search).get("v"); } catch (e) {}
+    if (qv === "3") store("df_version", "3");
+    if (qv === "5") {
+      store("df_version", null);
+      // allow one fresh try of v5 per visit with ?v=5; a second failure stays on v3
+      if (sread("df_v5_retry") !== "1") { swrite("df_v5_retry", "1"); try { sessionStorage.removeItem("df_fallback"); } catch (e) {} }
+    }
+
+    var fellBack = sread("df_fallback") === "1";
+    var VERSION = (read("df_version") === "3" || fellBack) ? "3" : "5";
+    if (VERSION === "3") document.body.classList.add("df-old");
+
+    function showError(title, msg) {
+      var box = document.getElementById("df-bottom");
+      document.getElementById("loading").classList.remove("df-hide");
+      box.innerHTML = '<div style="padding:16px 20px;color:#B42020;font-size:13px;max-width:420px;word-break:break-word;text-align:center;background:#fff;border-radius:14px;">' +
+        '<strong style="display:block;margin-bottom:6px;">' + title + '</strong>' +
+        String(msg).replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div>';
+    }
+
+    function fallBack(reason) {
+      if (VERSION === "5") {
+        try { console.error("DeliverFlow v5 failed, switching to the previous version:", reason); } catch (e) {}
+        swrite("df_fallback", "1");
+        swrite("df_fallback_reason", String(reason && reason.message || reason).slice(0, 300));
+        // reload without ?v= so the switch to v3 sticks and can never loop
+        location.replace(location.pathname + location.hash);
+        return true;
+      }
+      return false;
+    }
+
+    // Catches a crash while React draws the app, so v5 can hand over to v3.
+    function Guard(props) { React.Component.call(this, props); this.state = { failed: false }; }
+    Guard.prototype = Object.create(React.Component.prototype);
+    Guard.prototype.constructor = Guard;
+    Guard.getDerivedStateFromError = function () { return { failed: true }; };
+    Guard.prototype.componentDidCatch = function (err) {
+      if (!fallBack(err)) showError("App Error", err && err.message || err);
+    };
+    Guard.prototype.render = function () { return this.state.failed ? null : this.props.children; };
+
+    fetch(BASE + FILES[VERSION] + "?t=" + Date.now())
+      .then(function (res) {
         if (!res.ok) throw new Error("Fetch failed: " + res.status);
         return res.text();
       })
-      .then(function(jsxCode) {
+      .then(function (jsxCode) {
         try {
-          // Strip all import statements
           var cleaned = jsxCode
             .replace(/^import\s+React[^\n]*/gm, "")
             .replace(/^import\s+\{[^}]+\}\s+from\s+['"]react['"]\s*;?/gm, "")
             .replace(/^import\s+[^\n]+from\s+['"][^'"]+['"]\s*;?/gm, "")
             .replace(/^export\s+default\s+/gm, "");
-
-          // Inject React hooks as globals — placed on its own line before the cleaned code
           var preamble = [
             "var useState    = React.useState;",
             "var useEffect   = React.useEffect;",
@@ -65,39 +167,40 @@
             "var useContext  = React.useContext;",
             "var useReducer  = React.useReducer;"
           ].join("\n");
-
-          var source = preamble + "\n" + cleaned;
-
-          var result = Babel.transform(source, {
+          var result = Babel.transform(preamble + "\n" + cleaned, {
             presets: [["react", { runtime: "classic" }]],
-            filename: "deliverflow-v3.jsx"
+            filename: FILES[VERSION]
           });
 
+          var runError = null;
+          var onErr = function (ev) { runError = ev.error || ev.message; };
+          window.addEventListener("error", onErr);
           var script = document.createElement("script");
           script.textContent = result.code;
           document.head.appendChild(script);
-
+          window.removeEventListener("error", onErr);
+          if (runError) throw (runError instanceof Error ? runError : new Error(String(runError)));
           if (!window.App) throw new Error("App component not found. Check the file compiled correctly.");
 
           ReactDOM.createRoot(document.getElementById("root")).render(
-            React.createElement(window.App)
+            React.createElement(Guard, null, React.createElement(window.App))
           );
-          document.getElementById("loading").style.display = "none";
+          var loading = document.getElementById("loading");
+          loading.classList.add("df-hide");
+          setTimeout(function () { loading.style.display = "none"; }, 400);
 
+          if (VERSION === "3" && fellBack) {
+            var note = document.getElementById("df-note");
+            note.textContent = "Using the previous DeliverFlow version";
+            note.style.display = "block";
+            setTimeout(function () { note.style.display = "none"; }, 5000);
+          }
         } catch (err) {
-          document.getElementById("loading").innerHTML =
-            '<div style="padding:24px;color:#EF4444;font-size:13px;max-width:420px;word-break:break-word;">' +
-            '<strong style="display:block;margin-bottom:8px;">App Error</strong>' +
-            err.message.replace(/</g,"&lt;").replace(/>/g,"&gt;") +
-            '</div>';
+          if (!fallBack(err)) showError("App Error", err && err.message || err);
         }
       })
-      .catch(function(err) {
-        document.getElementById("loading").innerHTML =
-          '<div style="padding:24px;color:#EF4444;font-size:13px;max-width:420px;">' +
-          '<strong style="display:block;margin-bottom:8px;">Load Error</strong>' +
-          err.message +
-          '</div>';
+      .catch(function (err) {
+        if (!fallBack(err)) showError("Load Error", err && err.message || err);
       });
   </script>
 </body>
