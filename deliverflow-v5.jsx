@@ -4659,36 +4659,57 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
 // Fix report PDF/download issues here
 // ============================================================
 /*  Report Preview - native React (no iframe, no popup)  */
-function SCard({ label, value, color, bg }) {
+var RP_F = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+var RP_H = "'Space Grotesk',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+var RP_ST = {
+  delivered: { label:"Delivered", bg:"#DDF5E7", fg:"#136C3A" },
+  cancelled: { label:"Cancelled", bg:"#FDE2E0", fg:"#A3261B" },
+  postponed: { label:"Postponed", bg:"#ECE6FD", fg:"#5B3CC4" },
+  pending:   { label:"Pending",   bg:"#FFF1D6", fg:"#7A4F00" },
+  exchange:  { label:"Exchange",  bg:"#F1F3F6", fg:"#3A404B" },
+};
+function SCard({ label, value, color, tone, sub, bar }) {
+  var filled = tone === "blue";
   return (
-    <div style={{ background:bg, borderRadius:10, padding:"10px 14px", flex:1, minWidth:100, borderLeft:"3px solid "+color }}>
-      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:color, fontSize:20, fontWeight:800 }}>{value}</div>
-      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#64748B", fontSize:11, marginTop:2 }}>{label}</div>
+    <div style={{ background:filled ? "#2F5BEA" : "#FFFFFF", border:filled ? "1px solid #2F5BEA" : "1px solid #E1E5EA", borderRadius:14, padding:"10px 14px", flex:1, minWidth:104, pageBreakInside:"avoid" }}>
+      <div style={{ fontFamily:RP_F, color:filled ? "rgba(255,255,255,.85)" : "#4A505C", fontSize:11 }}>{label}</div>
+      <div style={{ fontFamily:RP_H, color:filled ? "#FFFFFF" : (color || "#111317"), fontSize:22, fontWeight:700, lineHeight:1.25, marginTop:2 }}>{value}</div>
+      {bar != null && (
+        <div style={{ height:5, borderRadius:999, background:"#E1E5EA", marginTop:6, overflow:"hidden" }}>
+          <div style={{ height:"100%", width:Math.max(0, Math.min(100, bar)) + "%", background:"#2F5BEA", borderRadius:999 }} />
+        </div>
+      )}
+      {sub && <div style={{ fontFamily:RP_F, color:filled ? "rgba(255,255,255,.8)" : "#6B7280", fontSize:10, marginTop:3 }}>{sub}</div>}
     </div>
   );
 }
-
-function OrderRow({ o, i, statusBg, statusColor }) {
-  const isEx = isExchange(o.paymentType)||isExchange(o.originalPaymentType);
-  const st   = isEx?"exchange":o.status;
+function RPSection({ children, top }) {
   return (
-    <div style={{ display:"flex", gap:6, padding:"7px 10px", background:i%2===0?"#fff":"#F8FAFC", fontSize:10.5, color:"#334155", alignItems:"center" }}>
-      <span style={{ color:"#94A3B8", minWidth:52, flexShrink:0 }}>{o.date||""}</span>
-      <span style={{ fontWeight:700, minWidth:68, flexShrink:0, color:"#F2F4F7" }}>{"#"+o.invoiceNo}</span>
-      <span style={{ flex:2, minWidth:90, color:"#1e293b" }}>{o.customer}</span>
-      <span style={{ minWidth:56, flexShrink:0, fontWeight:o.onlineOrderNo?700:400, color:o.onlineOrderNo?"#2F5BEA":"#94A3B8" }}>{o.onlineOrderNo||"—"}</span>
-      <span style={{ fontWeight:700, minWidth:70, flexShrink:0, color:"#F2F4F7" }}>{"KD "+Number(o.total).toFixed(3)}</span>
-      {(o.extraAmount > 0) && <span style={{ fontWeight:700, minWidth:56, flexShrink:0, color:"#2546C4" }}>{"+"+Number(o.extraAmount).toFixed(3)}</span>}
-      <span style={{ minWidth:72, flexShrink:0, color:"#475569", fontSize:10 }}>{o.paymentType}</span>
-      <span style={{ background:statusBg[st], color:statusColor[st], borderRadius:20, padding:"2px 8px", fontWeight:700, fontSize:10, whiteSpace:"nowrap", flexShrink:0 }}>
-        {isEx?"Exchange":o.status.charAt(0).toUpperCase()+o.status.slice(1)}
-      </span>
-      {(o.note || o.extraAmount > 0) && (
-        <span style={{ color:"#94A3B8", fontStyle:"italic", flex:1, fontSize:10 }}>
-          {o.extraAmount > 0 ? "⚡ KD "+Number(o.extraAmount).toFixed(3)+(o.note?" | "+o.note:"") : o.note}
-        </span>
-      )}
+    <div style={{ display:"flex", alignItems:"center", gap:8, margin:(top ? "18px" : "0") + " 0 8px" }}>
+      <span style={{ width:4, height:14, borderRadius:4, background:"#2F5BEA" }} />
+      <span style={{ fontFamily:RP_F, fontSize:11, fontWeight:700, color:"#111317", letterSpacing:".06em", textTransform:"uppercase" }}>{children}</span>
     </div>
+  );
+}
+var RP_TD = { padding:"6px 8px", fontFamily:RP_F, fontSize:10.5, color:"#3A404B", borderTop:"1px solid #EEF0F3", verticalAlign:"middle", overflow:"hidden", textOverflow:"ellipsis" };
+function OrderRow({ o, i }) {
+  const isEx = isExchange(o.paymentType)||isExchange(o.originalPaymentType);
+  const st   = isEx ? "exchange" : o.status;
+  const sc   = RP_ST[st] || RP_ST.pending;
+  const note = o.extraAmount > 0 ? "+ KD " + Number(o.extraAmount).toFixed(3) + " extra" + (o.note ? " · " + o.note : "") : (o.note || "");
+  return (
+    <tr style={{ background:i%2===0 ? "#FFFFFF" : "#F8F9FB" }}>
+      <td style={Object.assign({}, RP_TD, { color:"#6B7280" })}>{o.date || ""}</td>
+      <td style={Object.assign({}, RP_TD, { fontWeight:700, color:"#111317" })}>{"#" + o.invoiceNo}</td>
+      <td style={Object.assign({}, RP_TD, { color:"#111317" })}>{o.customer}</td>
+      <td style={RP_TD}>{o.onlineOrderNo
+        ? <span style={{ background:"#E4EBFD", color:"#2546C4", borderRadius:6, padding:"1px 6px", fontWeight:700, fontSize:10 }}>{o.onlineOrderNo}</span>
+        : <span style={{ color:"#B3B9C3" }}>—</span>}</td>
+      <td style={Object.assign({}, RP_TD, { fontWeight:700, color:"#111317", textAlign:"right", whiteSpace:"nowrap" })}>{"KD " + Number(o.total).toFixed(3)}</td>
+      <td style={Object.assign({}, RP_TD, { fontSize:10 })}>{o.paymentType}</td>
+      <td style={RP_TD}><span style={{ background:sc.bg, color:sc.fg, borderRadius:999, padding:"2px 8px", fontWeight:700, fontSize:9.5, whiteSpace:"nowrap" }}>{sc.label}</span></td>
+      <td style={Object.assign({}, RP_TD, { color:"#6B7280", fontSize:10 })}>{note}</td>
+    </tr>
   );
 }
 
@@ -4719,7 +4740,9 @@ function ReportPreview({ data, onClose }) {
   const printCSS = `
     @page{size:A4 portrait;margin:10mm 12mm}
     *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:9.5px;color:#1e293b;margin:0;padding:0;background:#fff}
+    body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:9.5px;color:#111317;margin:0;padding:0;background:#fff}
+    #rp-root>div{box-shadow:none!important;padding:0!important;border-radius:0!important}
+    table{page-break-inside:auto}tr{page-break-inside:avoid}
     .no-break{page-break-inside:avoid}
     section{page-break-inside:avoid;margin-bottom:10px}
   `;
@@ -4732,7 +4755,7 @@ function ReportPreview({ data, onClose }) {
     var mm = String(now.getMonth()+1).padStart(2,"0");
     var yy = String(now.getFullYear()).slice(2);
     var fileName = "Report " + drvName + " " + dd + "-" + mm + "-" + yy;
-    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+fileName+'</title><style>'+printCSS+'</style></head><body style="padding:8px">' + pri.innerHTML + '<script>window.onload=function(){document.title="'+fileName+'";setTimeout(function(){window.print();},200);}<\/script></body></html>';
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+fileName+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"><style>'+printCSS+'</style></head><body style="padding:0"><div id="rp-root">' + pri.outerHTML + '</div><script>window.onload=function(){document.title="'+fileName+'";(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},200);});}<\/script></body></html>';
     var blob = new Blob([html],{type:"text/html;charset=utf-8"});
     var url = URL.createObjectURL(blob);
     // Also set the parent page title so browser uses it as PDF filename
@@ -4752,108 +4775,105 @@ function ReportPreview({ data, onClose }) {
     ifr.src = url;
   }
 
+  var _cashRow = collectionRows.find(function(r){ return r.label && r.label.toLowerCase().includes("cash"); });
+  var _cashOnly = _cashRow ? _cashRow.amt : 0;
+  var _netCash = _cashOnly - totalExpAmt;
+  var _netTotal = grandTotal + (comm.earned ? comm.amount : 0) - totalExpAmt;
+  var COLS = [["Date","11.5%"],["Invoice","10%"],["Customer","17%"],["OO No.","10%"],["Total","11%","right"],["Payment","13%"],["Status","13%"],["Note","14.5%"]];
+  var BTN = { border:"none", borderRadius:999, padding:"9px 16px", fontFamily:RP_F, fontWeight:700, fontSize:13, cursor:"pointer", display:"flex", alignItems:"center", gap:6 };
+
   return (
-    <div style={{ position:"absolute", inset:0, zIndex:999, background:"#F1F5F9", display:"flex", flexDirection:"column", overflowY:"auto" }}>
+    <div style={{ position:"absolute", inset:0, zIndex:999, background:"#F2F4F7", display:"flex", flexDirection:"column", overflowY:"auto" }}>
 
       {/* Action bar */}
-      <div style={{ position:"sticky", top:0, zIndex:10, background:"#1E293B", padding:"10px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0, flexWrap:"wrap", gap:8, borderBottom:"1px solid rgba(255,90,31,.3)" }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#fff", fontSize:13, fontWeight:700 }}>
-          <span style={{ color:"#FF5A1F" }}>DELIVER</span>FLOW · Daily Report · {drvName}
+      <div style={{ position:"sticky", top:0, zIndex:10, background:"rgba(242,244,247,.94)", backdropFilter:"blur(10px)", WebkitBackdropFilter:"blur(10px)", padding:"10px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0, flexWrap:"wrap", gap:8, borderBottom:"1px solid #E1E5EA" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
+          <button onClick={onClose} aria-label="Close report" style={Object.assign({}, BTN, { background:"#FFFFFF", color:"#111317", padding:"9px 12px" })}>
+            <DFIcon name="close" size={16} color="#111317" />
+          </button>
+          <div style={{ minWidth:0 }}>
+            <div style={{ fontFamily:RP_H, fontSize:16, fontWeight:700, color:"#111317" }}>Daily report</div>
+            <div style={{ fontFamily:RP_F, fontSize:11, color:"#4A505C" }}>{drvName} · {date}</div>
+          </div>
         </div>
         <div style={{ display:"flex", gap:8 }}>
-          <button onClick={openPrint} style={{ background:"rgba(255,90,31,.15)", border:"1px solid rgba(255,90,31,.4)", borderRadius:8, padding:"6px 14px", color:"#FF5A1F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>🖨 Print A4</button>
-          <button onClick={openPrint} style={{ background:"rgba(16,185,129,.15)", border:"1px solid rgba(16,185,129,.4)", borderRadius:8, padding:"6px 14px", color:"#10B981", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>⬇ Save as PDF</button>
-          <button onClick={onClose} style={{ background:"rgba(239,68,68,.15)", border:"1px solid rgba(239,68,68,.3)", borderRadius:8, padding:"6px 14px", color:"#EF4444", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>✕ Close</button>
+          <button onClick={openPrint} style={Object.assign({}, BTN, { background:"#FFFFFF", color:"#111317" })}>Print A4</button>
+          <button onClick={openPrint} style={Object.assign({}, BTN, { background:"#111317", color:"#FFFFFF" })}>Save as PDF</button>
         </div>
       </div>
 
       {/* Printable area */}
-      <div id="report-print-area" style={{ padding:"16px 16px 48px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#1e293b", maxWidth:820, margin:"0 auto", width:"100%" }}>
+      <div style={{ padding:"16px 12px 48px", width:"100%", maxWidth:860, margin:"0 auto" }}>
+      <div id="report-print-area" style={{ background:"#FFFFFF", borderRadius:18, padding:"18px 18px 22px", fontFamily:RP_F, color:"#111317", boxShadow:"0 1px 3px rgba(20,40,90,.06)" }}>
 
-        {/* ── HEADER with logo ── */}
-        <div style={{ background:"#1E293B", borderRadius:12, padding:"16px 20px", marginBottom:16, display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:10 }}>
-          {/* Logo + brand */}
+        {/* ── HEADER ── */}
+        <div style={{ background:"linear-gradient(135deg,#C9D8EE 0%,#DEE7F4 65%,#EEF2F8 100%)", borderRadius:16, padding:"16px 18px", marginBottom:16, display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:12 }}>
           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <div style={{ width:44, height:44, background:"#2F5BEA", borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <div style={{ width:44, height:44, background:"#2F5BEA", borderRadius:12, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
               <svg viewBox="0 0 200 200" width={28} height={28}>
                 <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
                 <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.55)"/>
                 <polygon points="154,73 100,104 100,162 154,131" fill="rgba(255,255,255,0.32)"/>
-                <polygon points="100,42 106,46 106,100 100,104 94,100 94,46" fill="rgba(255,255,255,0.22)"/>
               </svg>
             </div>
             <div>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:20, fontWeight:800, letterSpacing:-0.5, lineHeight:1 }}>
-                <span style={{ color:"#FF5A1F" }}>DELIVER</span><span style={{ color:"#fff" }}>FLOW</span>
-              </div>
-              <div style={{ color:"rgba(255,255,255,.45)", fontSize:10, marginTop:3, letterSpacing:0.5 }}>AMTEL TELECOM FOR GENERAL TRADING CO.</div>
+              <div style={{ fontFamily:RP_H, fontSize:22, fontWeight:700, color:"#2546C4", lineHeight:1 }}>DeliverFlow</div>
+              <div style={{ color:"#4A505C", fontSize:10, marginTop:4, letterSpacing:".04em" }}>AMTEL TELECOM FOR GENERAL TRADING CO.</div>
             </div>
           </div>
-          {/* Report info */}
-          <div style={{ textAlign:"right", lineHeight:1.7 }}>
-            <div style={{ color:"#FF5A1F", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>Daily Delivery Report</div>
-            <div style={{ color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, fontWeight:700 }}>{drvName}</div>
-            <div style={{ color:"rgba(255,255,255,.5)", fontSize:10 }}>{date}</div>
-            <div style={{ color:"rgba(255,255,255,.4)", fontSize:10 }}>Generated: {new Date().toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
+          <div style={{ textAlign:"right" }}>
+            <div style={{ color:"#2546C4", fontSize:10, fontWeight:700, letterSpacing:".08em", textTransform:"uppercase" }}>Daily delivery report</div>
+            <div style={{ fontFamily:RP_H, color:"#111317", fontSize:20, fontWeight:700, lineHeight:1.3 }}>{drvName}</div>
+            <div style={{ color:"#3A404B", fontSize:11 }}>{date}</div>
+            <div style={{ color:"#6B7280", fontSize:10 }}>Generated {new Date().toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
           </div>
         </div>
 
-        {/* ── SUMMARY CARDS ── */}
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Order Summary</div>
-        <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:14 }}>
-          <SCard label="Total Orders"  value={myOrders.length}        color="#0F172A" bg="#F1F5F9" />
-          <SCard label="Delivered"     value={deliveredOrds.length}   color="#059669" bg="#DCFCE7" />
-          <SCard label="Cancelled"     value={cancelledOrds.length}   color="#DC2626" bg="#FEE2E2" />
-          <SCard label="Postponed"     value={postponedOrds.length}   color="#7C3AED" bg="#EDE9FE" />
-          <SCard label="Success Rate"  value={successRate+"%"}        color="#FF5A1F" bg="#FFF7ED" />
+        {/* ── ORDER SUMMARY ── */}
+        <RPSection>Order summary</RPSection>
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:4 }}>
+          <SCard label="Total orders" value={myOrders.length} />
+          <SCard label="Delivered" value={deliveredOrds.length} color="#136C3A" />
+          <SCard label="Cancelled" value={cancelledOrds.length} color="#A3261B" />
+          <SCard label="Postponed" value={postponedOrds.length} color="#5B3CC4" />
+          <SCard label="Success rate" value={successRate + "%"} color="#2546C4" bar={successRate} />
         </div>
 
         {/* ── COLLECTION SUMMARY ── */}
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10 }}>Collection Summary</div>
-        <div style={{ background:"#fff", borderRadius:10, border:"1px solid #E2E8F0", overflow:"hidden", marginBottom:14, pageBreakInside:"avoid" }}>
+        <RPSection top>Collection summary</RPSection>
+        <div style={{ border:"1px solid #E1E5EA", borderRadius:14, overflow:"hidden", pageBreakInside:"avoid" }}>
           {collectionRows.map(function(r,i){
             return (
-              <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 14px", background:i%2===0?"#fff":"#F8FAFC", borderBottom:"1px solid #F1F5F9" }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, color:"#475569" }}>{r.label}</span>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, fontWeight:700, color:"#0F172A" }}>KD {r.amt.toFixed(3)}</span>
+              <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 14px", background:i%2===0 ? "#FFFFFF" : "#F8F9FB", borderTop:i ? "1px solid #EEF0F3" : "none" }}>
+                <span style={{ fontSize:12, color:"#3A404B" }}>{r.label}</span>
+                <span style={{ fontSize:13, fontWeight:700, color:"#111317" }}>KD {r.amt.toFixed(3)}</span>
               </div>
             );
           })}
           {collectionRows.length > 0 && (
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 14px", background:"#1E293B" }}>
-              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff" }}>TOTAL COLLECTED</span>
-              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#FF5A1F" }}>KD {grandTotal.toFixed(3)}</span>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"11px 14px", background:"#111317" }}>
+              <span style={{ fontSize:12, fontWeight:700, color:"#FFFFFF", letterSpacing:".04em" }}>TOTAL COLLECTED</span>
+              <span style={{ fontFamily:RP_H, fontSize:17, fontWeight:700, color:"#FFFFFF" }}>KD {grandTotal.toFixed(3)}</span>
             </div>
           )}
-          {(function(){
-            var cashAmt = collectionRows.find(function(r){ return r.label && r.label.toLowerCase().includes("cash"); });
-            var cashOnly = cashAmt ? cashAmt.amt : 0;
-            var cashAfterExp = cashOnly - totalExpAmt;
-            if (cashOnly === 0 && totalExpAmt === 0) return null;
-            return (
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 14px", background:"#FF5A1F", borderTop:"2px solid #FF3D00" }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, color:"#fff", letterSpacing:0.5 }}>NET CASH TO RETURN</span>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:15, fontWeight:800, color:"#fff" }}>KD {cashAfterExp.toFixed(3)}</span>
-              </div>
-            );
-          })()}
+          {!(_cashOnly === 0 && totalExpAmt === 0) && (
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"11px 14px", background:"#2F5BEA" }}>
+              <span>
+                <span style={{ display:"block", fontSize:12, fontWeight:700, color:"#FFFFFF", letterSpacing:".04em" }}>NET CASH TO RETURN</span>
+                <span style={{ display:"block", fontSize:10, color:"rgba(255,255,255,.8)", marginTop:1 }}>Cash KD {_cashOnly.toFixed(3)} − expenses KD {totalExpAmt.toFixed(3)}</span>
+              </span>
+              <span style={{ fontFamily:RP_H, fontSize:17, fontWeight:700, color:"#FFFFFF" }}>KD {_netCash.toFixed(3)}</span>
+            </div>
+          )}
         </div>
         {exchangeOrds.length > 0 && (
-          <div style={{ background:"#F1F5F9", borderRadius:8, padding:"7px 12px", fontSize:11, color:"#6B7280", marginBottom:10 }}>
-            🔄 <strong>{exchangeOrds.length} Exchange order(s)</strong> — No cash collection required
+          <div style={{ background:"#F1F3F6", borderRadius:10, padding:"7px 12px", fontSize:11, color:"#3A404B", marginTop:8 }}>
+            <strong>{exchangeOrds.length} exchange order{exchangeOrds.length === 1 ? "" : "s"}</strong> · no cash collection required
           </div>
         )}
 
         {/* ── BILL-WISE DETAILS ── */}
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Bill-wise Details</div>
-
-        {/* Table header */}
-        <div style={{ display:"flex", gap:6, padding:"7px 10px", background:"#1E293B", borderRadius:"8px 8px 0 0", marginBottom:2 }}>
-          {[["Date",52],["Invoice",68],["Customer","2fr"],["OO No.",56],["Total KD",70],["Payment",72],["Status",80],["Note","1fr"]].map(function(h){
-            return <span key={h[0]} style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase", minWidth:typeof h[1]==="number"?h[1]:undefined, flex:typeof h[1]==="string"?h[1]:undefined, flexShrink:0 }}>{h[0]}</span>;
-          })}
-        </div>
-
+        <RPSection top>Bill-wise details</RPSection>
         {orderedStores.map(function(store) {
           var allStoreOrds = myOrders.filter(function(o){ return o.store===store; });
           if (!allStoreOrds.length) return null;
@@ -4862,92 +4882,106 @@ function ReportPreview({ data, onClose }) {
           var sCancOrds = allStoreOrds.filter(function(o){ return o.status==="cancelled"; });
           var sPostOrds = allStoreOrds.filter(function(o){ return o.status==="postponed"; });
           var sPendOrds = allStoreOrds.filter(function(o){ return o.status==="pending"; });
-          var sCash  = sDelOrds.filter(function(o){ return o.paymentType==="Cash"||o.paymentType==="COD"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sKnet  = sDelOrds.filter(function(o){ return o.paymentType==="KNET"||o.paymentType==="Tap/KNET"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sDeema = sDelOrds.filter(function(o){ return o.paymentType==="Deema"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sTabby = sDelOrds.filter(function(o){ return o.paymentType==="Tabby"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sTaly  = sDelOrds.filter(function(o){ return o.paymentType==="Taly"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sVisa  = sDelOrds.filter(function(o){ return o.paymentType==="VISA/Mastercard"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-          var sLink  = sDelOrds.filter(function(o){ return o.paymentType==="GoCollect"||o.paymentType?.includes("Link")||o.paymentType?.includes("WAMD"); }).reduce(function(a,o){ return a+Number(o.total); },0);
+          function sum(f){ return sDelOrds.filter(f).reduce(function(a,o){ return a+Number(o.total); },0); }
+          var sCash  = sum(function(o){ return o.paymentType==="Cash"||o.paymentType==="COD"; });
+          var sKnet  = sum(function(o){ return o.paymentType==="KNET"||o.paymentType==="Tap/KNET"; });
+          var sDeema = sum(function(o){ return o.paymentType==="Deema"; });
+          var sTabby = sum(function(o){ return o.paymentType==="Tabby"; });
+          var sTaly  = sum(function(o){ return o.paymentType==="Taly"; });
+          var sVisa  = sum(function(o){ return o.paymentType==="VISA/Mastercard"; });
+          var sLink  = sum(function(o){ return o.paymentType==="GoCollect"||o.paymentType?.includes("Link")||o.paymentType?.includes("WAMD"); });
           var sExtra = allStoreOrds.filter(function(o){ return o.extraAmount>0; }).reduce(function(a,o){ return a+Number(o.extraAmount||0); },0);
           var sTotal = sCash+sKnet+sDeema+sTabby+sTaly+sVisa+sLink;
+          var groups = [["delivered","Delivered",sDelOrds],["exchange","Exchange",sExOrds],["cancelled","Cancelled",sCancOrds],["postponed","Postponed",sPostOrds],["pending","Pending (not delivered)",sPendOrds]];
+          var pays = [["Cash",sCash],["KNET",sKnet],["Deema",sDeema],["Tabby",sTabby],["Taly",sTaly],["VISA/MC",sVisa],["Link",sLink],["Extra",sExtra]].filter(function(p){ return p[1] > 0; });
+          var counts = [sDelOrds.length+" delivered"].concat(sCancOrds.length?[sCancOrds.length+" cancelled"]:[], sPostOrds.length?[sPostOrds.length+" postponed"]:[], sPendOrds.length?[sPendOrds.length+" pending"]:[], sExOrds.length?[sExOrds.length+" exchange"]:[]).join(" · ");
           return (
-            <div key={store} style={{ background:"#fff", border:"1px solid #E2E8F0", borderRadius:8, overflow:"hidden", marginBottom:10, pageBreakInside:"avoid" }}>
-              <div style={{ background:"#1E293B", padding:"8px 12px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontWeight:700, fontSize:12 }}>{store}</span>
-                <span style={{ color:"rgba(255,255,255,.45)", fontSize:10 }}>
-                  {sDelOrds.length} delivered{sCancOrds.length>0?" · "+sCancOrds.length+" cancelled":""}{sPostOrds.length>0?" · "+sPostOrds.length+" postponed":""}{sPendOrds.length>0?" · "+sPendOrds.length+" pending":""}{sExOrds.length>0?" · "+sExOrds.length+" exchange":""}
-                </span>
+            <div key={store} style={{ border:"1px solid #E1E5EA", borderRadius:14, overflow:"hidden", marginBottom:10, pageBreakInside:"avoid" }}>
+              <div style={{ background:"#E4EBFD", padding:"9px 12px", display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+                <span style={{ fontFamily:RP_H, color:"#2546C4", fontWeight:700, fontSize:14 }}>{store}</span>
+                <span style={{ color:"#3A404B", fontSize:10 }}>{counts}</span>
               </div>
-              {sDelOrds.length>0 && (<div><div style={{ background:"#DCFCE7", padding:"3px 10px", color:"#059669", fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5 }}>Delivered</div>{sDelOrds.map(function(o,i){ return <OrderRow key={o.invoiceNo} o={o} i={i} statusBg={statusBg} statusColor={statusColor} />; })}</div>)}
-              {sExOrds.length>0 && (<div><div style={{ background:"#F1F5F9", padding:"3px 10px", color:"#6B7280", fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5 }}>Exchange</div>{sExOrds.map(function(o,i){ return <OrderRow key={o.invoiceNo} o={o} i={i} statusBg={statusBg} statusColor={statusColor} />; })}</div>)}
-              {sCancOrds.length>0 && (<div><div style={{ background:"#FEE2E2", padding:"3px 10px", color:"#DC2626", fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5 }}>Cancelled</div>{sCancOrds.map(function(o,i){ return <OrderRow key={o.invoiceNo} o={o} i={i} statusBg={statusBg} statusColor={statusColor} />; })}</div>)}
-              {sPostOrds.length>0 && (<div><div style={{ background:"#EDE9FE", padding:"3px 10px", color:"#7C3AED", fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5 }}>Postponed</div>{sPostOrds.map(function(o,i){ return <OrderRow key={o.invoiceNo} o={o} i={i} statusBg={statusBg} statusColor={statusColor} />; })}</div>)}
-              {sPendOrds.length>0 && (<div><div style={{ background:"#FEF3C7", padding:"3px 10px", color:"#D97706", fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5 }}>Pending (Not Delivered)</div>{sPendOrds.map(function(o,i){ return <OrderRow key={o.invoiceNo} o={o} i={i} statusBg={statusBg} statusColor={statusColor} />; })}</div>)}
-              {/* Store payment breakdown */}
-              <div style={{ background:"#F8FAFC", padding:"8px 12px", borderTop:"1px solid #E2E8F0", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:6 }}>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:"4px 14px" }}>
-                  {sCash>0  && <span style={{ fontSize:10, color:"#059669" }}>Cash <strong>KD {sCash.toFixed(3)}</strong></span>}
-                  {sKnet>0  && <span style={{ fontSize:10, color:"#1B3A8C" }}>KNET <strong>KD {sKnet.toFixed(3)}</strong></span>}
-                  {sDeema>0 && <span style={{ fontSize:10, color:"#C0596A" }}>Deema <strong>KD {sDeema.toFixed(3)}</strong></span>}
-                  {sTabby>0 && <span style={{ fontSize:10, color:"#059669" }}>Tabby <strong>KD {sTabby.toFixed(3)}</strong></span>}
-                  {sTaly>0  && <span style={{ fontSize:10, color:"#2D6FD4" }}>Taly <strong>KD {sTaly.toFixed(3)}</strong></span>}
-                  {sVisa>0  && <span style={{ fontSize:10, color:"#1E2D6B" }}>VISA/MC <strong>KD {sVisa.toFixed(3)}</strong></span>}
-                  {sLink>0  && <span style={{ fontSize:10, color:"#7C3AED" }}>Link <strong>KD {sLink.toFixed(3)}</strong></span>}
-                  {sExtra>0 && <span style={{ fontSize:10, color:"#EA580C" }}>⚡ Extra <strong>KD {sExtra.toFixed(3)}</strong></span>}
+              <div style={{ overflowX:"auto" }}>
+                <table style={{ width:"100%", minWidth:660, borderCollapse:"collapse", tableLayout:"fixed" }}>
+                  <colgroup>{COLS.map(function(c){ return <col key={c[0]} style={{ width:c[1] }} />; })}</colgroup>
+                  <thead>
+                    <tr style={{ background:"#F8F9FB" }}>
+                      {COLS.map(function(c){ return <th key={c[0]} style={{ padding:"6px 8px", fontFamily:RP_F, fontSize:9, fontWeight:700, color:"#6B7280", textTransform:"uppercase", letterSpacing:".05em", textAlign:c[2] || "left" }}>{c[0]}</th>; })}
+                    </tr>
+                  </thead>
+                  {groups.map(function(g){
+                    if (!g[2].length) return null;
+                    var sc = RP_ST[g[0]];
+                    return (
+                      <tbody key={g[0]}>
+                        <tr><td colSpan={8} style={{ background:sc.bg, color:sc.fg, padding:"4px 10px", fontFamily:RP_F, fontSize:9.5, fontWeight:700, textTransform:"uppercase", letterSpacing:".05em" }}>{g[1]} · {g[2].length}</td></tr>
+                        {g[2].map(function(o,i){ return <OrderRow key={o.invoiceNo + "-" + i} o={o} i={i} />; })}
+                      </tbody>
+                    );
+                  })}
+                </table>
+              </div>
+              <div style={{ background:"#F8F9FB", padding:"8px 12px", borderTop:"1px solid #E1E5EA", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:6 }}>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+                  {pays.map(function(p){ return <span key={p[0]} style={{ background:"#FFFFFF", border:"1px solid #E1E5EA", borderRadius:999, padding:"2px 9px", fontSize:10, color:"#3A404B" }}>{p[0]} <strong style={{ color:"#111317" }}>KD {p[1].toFixed(3)}</strong></span>; })}
                 </div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, color:"#0F172A" }}>
-                  Store Total: KD {(sTotal+sExtra).toFixed(3)}
-                </div>
+                <div style={{ fontSize:12, fontWeight:700, color:"#111317" }}>Store total <span style={{ fontFamily:RP_H, color:"#2546C4" }}>KD {(sTotal+sExtra).toFixed(3)}</span></div>
               </div>
             </div>
           );
         })}
 
         {/* ── COMMISSION & EXPENSES ── */}
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:10, fontWeight:700, color:"#64748B", letterSpacing:1, textTransform:"uppercase", borderBottom:"2px solid #FF5A1F", paddingBottom:3, marginBottom:10, marginTop:16 }}>Commission &amp; Expenses</div>
-        <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:12 }}>
-          <SCard label={comm.earned?"Commission ("+comm.eligible+" orders × KD 0.250)":"Commission (not yet earned)"} value={comm.earned?"KD "+comm.amount.toFixed(3):"-"} color={comm.earned?"#059669":"#D97706"} bg={comm.earned?"#DCFCE7":"#FEF3C7"} />
-          <SCard label="Vehicle Expenses" value={totalExpAmt>0?"- KD "+totalExpAmt.toFixed(3):"None"} color="#DC2626" bg="#FEE2E2" />
-          <SCard label="Net Total (Collected + Comm − Exp)" value={"KD "+(grandTotal+(comm.earned?comm.amount:0)-totalExpAmt).toFixed(3)} color="#FF5A1F" bg="#FFF7ED" />
+        <RPSection top>Commission &amp; expenses</RPSection>
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:10 }}>
+          <SCard label="Commission" value={comm.earned ? "KD " + comm.amount.toFixed(3) : "—"} color={comm.earned ? "#136C3A" : "#7A4F00"}
+            sub={comm.earned ? comm.eligible + " orders × KD 0.250" : "Not earned yet"} />
+          <SCard label="Vehicle expenses" value={totalExpAmt > 0 ? "− KD " + totalExpAmt.toFixed(3) : "None"} color="#A3261B" />
+          <SCard label="Net total" value={"KD " + _netTotal.toFixed(3)} tone="blue" sub="Collected + commission − expenses" />
         </div>
 
         {myExpenses.length > 0 && (
-          <div style={{ background:"#fff", borderRadius:10, overflow:"hidden", border:"1px solid #E2E8F0", marginBottom:12 }}>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 2fr auto", background:"#1E293B", padding:"7px 14px" }}>
-              {["Type","Amount","Note","Time"].map(function(h){ return <span key={h} style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FF5A1F", fontSize:9.5, fontWeight:700, textTransform:"uppercase" }}>{h}</span>; })}
-            </div>
-            {myExpenses.map(function(e,i){
-              return (
-                <div key={e.id||i} style={{ display:"grid", gridTemplateColumns:"1fr 1fr 2fr auto", padding:"7px 14px", background:i%2===0?"#fff":"#F8FAFC", borderTop:"1px solid #F1F5F9", fontSize:11 }}>
-                  <span style={{ fontWeight:600, color:"#DC2626" }}>{e.type}</span>
-                  <span style={{ fontWeight:700, color:"#DC2626" }}>- KD {Number(e.amount).toFixed(3)}</span>
-                  <span style={{ color:"#64748B" }}>{e.note||"-"}</span>
-                  <span style={{ color:"#94A3B8", fontSize:10 }}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</span>
-                </div>
-              );
-            })}
+          <div style={{ border:"1px solid #E1E5EA", borderRadius:14, overflow:"hidden", marginBottom:12, pageBreakInside:"avoid" }}>
+            <table style={{ width:"100%", borderCollapse:"collapse", tableLayout:"fixed" }}>
+              <thead>
+                <tr style={{ background:"#F8F9FB" }}>
+                  {[["Type","22%"],["Amount","22%"],["Note","40%"],["Time","16%","right"]].map(function(h){ return <th key={h[0]} style={{ width:h[1], padding:"6px 12px", fontFamily:RP_F, fontSize:9, fontWeight:700, color:"#6B7280", textTransform:"uppercase", letterSpacing:".05em", textAlign:h[2] || "left" }}>{h[0]}</th>; })}
+                </tr>
+              </thead>
+              <tbody>
+                {myExpenses.map(function(e,i){
+                  var td = { padding:"7px 12px", fontFamily:RP_F, fontSize:11, borderTop:"1px solid #EEF0F3" };
+                  return (
+                    <tr key={e.id||i} style={{ background:i%2===0 ? "#FFFFFF" : "#F8F9FB" }}>
+                      <td style={Object.assign({}, td, { fontWeight:600, color:"#111317" })}>{e.type}</td>
+                      <td style={Object.assign({}, td, { fontWeight:700, color:"#A3261B" })}>− KD {Number(e.amount).toFixed(3)}</td>
+                      <td style={Object.assign({}, td, { color:"#4A505C" })}>{e.note || "—"}</td>
+                      <td style={Object.assign({}, td, { color:"#6B7280", fontSize:10, textAlign:"right" })}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
 
         {/* ── FOOTER ── */}
-        <div style={{ marginTop:24, paddingTop:12, borderTop:"2px solid #FF5A1F", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <div style={{ marginTop:20, paddingTop:10, borderTop:"1px solid #E1E5EA", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:6 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <div style={{ width:24, height:24, background:"#2F5BEA", borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center" }}>
-              <svg viewBox="0 0 200 200" width={14} height={14}>
+            <div style={{ width:22, height:22, background:"#2F5BEA", borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <svg viewBox="0 0 200 200" width={13} height={13}>
                 <polygon points="100,42 154,73 100,104 46,73" fill="white"/>
                 <polygon points="46,73 100,104 100,162 46,131" fill="rgba(255,255,255,0.6)"/>
                 <polygon points="154,73 100,104 100,162 154,131" fill="rgba(255,255,255,0.35)"/>
               </svg>
             </div>
-            <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700 }}>
-              <span style={{ color:"#FF5A1F" }}>DELIVER</span>FLOW
-            </span>
-            <span style={{ fontSize:10, color:"#94A3B8" }}>· AMTEL TELECOM FOR GENERAL TRADING CO.</span>
+            <span style={{ fontFamily:RP_H, fontSize:12, fontWeight:700, color:"#2546C4" }}>DeliverFlow</span>
+            <span style={{ fontSize:10, color:"#6B7280" }}>· AMTEL TELECOM FOR GENERAL TRADING CO.</span>
           </div>
-          <span style={{ fontSize:10, color:"#94A3B8" }}>{myOrders.length} orders · {date}</span>
+          <span style={{ fontSize:10, color:"#6B7280" }}>{myOrders.length} orders · {date}</span>
         </div>
 
+      </div>
       </div>
     </div>
   );
