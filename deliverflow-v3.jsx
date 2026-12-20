@@ -1868,7 +1868,7 @@ function AdminOrderCard({ order, onStatusUpdate, onEditOrder }) {
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:4 }}>
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif", color:"#fff", fontSize:14, fontWeight:700 }}>{order.customer}</div>
-            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(255,255,255,.35)", fontSize:11, marginTop:1 }}>#{order.invoiceNo} {order.onlineOrderNo ? "  OO:" + (order.onlineOrderNo) : ""}   {order.store}</div>
+            <div style={{ fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif", color:"rgba(255,255,255,.35)", fontSize:11, marginTop:1 }}>#{order.invoiceNo}{order.onlineOrderNo ? <span style={{ display:"inline-block", margin:"0 6px", padding:"1px 7px", borderRadius:6, background:"rgba(0,212,255,.15)", border:"1px solid rgba(0,212,255,.45)", color:"#00D4FF", fontWeight:700, letterSpacing:.3 }}>OO:{String(order.onlineOrderNo)}</span> : " "}{order.store}</div>
           </div>
           <Badge status={order.status} />
         </div>
