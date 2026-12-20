@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.1 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.2 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -2689,9 +2689,9 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
     <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
 
       {/* Progress bar */}
-      <div style={{ background:"rgba(17,19,23,.055)", borderRadius:16, padding:16, marginBottom:14 }}>
+      <div style={{ background:"#FFFFFF", borderRadius:20, padding:16, marginBottom:14, boxShadow:"0 2px 10px rgba(20,40,90,.06)" }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:13 }}>Collection Progress</span>
+          <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>Collection Progress</span>
           <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:14, fontWeight:700 }}>{scanned.length}/{myOrders.length}</span>
         </div>
         <div style={{ background:"rgba(17,19,23,.088)", borderRadius:30, height:8, overflow:"hidden" }}>
@@ -4518,7 +4518,7 @@ function CommissionCard({ deliveredCount }) {
   const pct    = Math.min(100, Math.round(deliveredCount / (COMMISSION_THRESHOLD + 1) * 100));
 
   return (
-    <div style={{ background: earned ? "linear-gradient(135deg,rgba(11,122,84,.15),rgba(8,115,154,.1))" : "rgba(17,19,23,.044)", border:"1px solid " + (earned?"rgba(11,122,84,.3)":"rgba(17,19,23,.11)"), borderRadius:16, padding:16, marginBottom:14 }}>
+    <div style={{ background: earned ? "linear-gradient(135deg,rgba(11,122,84,.15),rgba(8,115,154,.1)), #FFFFFF" : "#FFFFFF", border:"1px solid " + (earned?"rgba(11,122,84,.3)":"transparent"), borderRadius:20, padding:16, marginBottom:14, boxShadow:"0 2px 10px rgba(20,40,90,.06)" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
         <div>
           <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: earned?"#0B7A54":"#111317", fontSize:14, fontWeight:700 }}>
@@ -4587,7 +4587,7 @@ function DriverProfileTab({ user, orders, expenses }) {
     <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
 
       {/* Avatar + name hero */}
-      <div style={{ background:"linear-gradient(135deg,rgba(8,115,154,.08),rgba(124,58,237,.1))", border:"1px solid rgba(8,115,154,.15)", borderRadius:20, padding:24, marginBottom:16, textAlign:"center" }}>
+      <div style={{ background:"linear-gradient(135deg,rgba(8,115,154,.08),rgba(124,58,237,.1)), #FFFFFF", border:"1px solid rgba(8,115,154,.15)", borderRadius:20, padding:24, marginBottom:16, textAlign:"center", boxShadow:"0 2px 10px rgba(20,40,90,.06)" }}>
         <div style={{ width:72, height:72, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:26, fontWeight:800, color:"#fff" }}>
           {driver.avatar || user.name?.slice(0,2).toUpperCase()}
         </div>
@@ -4704,6 +4704,10 @@ function DriverProfileTab({ user, orders, expenses }) {
           })}
         </div>
       )}
+      <div style={{ textAlign:"center", fontFamily:DF_F, fontSize:11, color:"#8C95A6", lineHeight:1.6, margin:"18px 0 4px" }}>
+        <div style={{ fontWeight:600, color:"#5B6270" }}>Amtel Telecom For General Trading</div>
+        <div>DeliverFlow v{DF_VERSION} · Developed by Sulaiman</div>
+      </div>
     </div>
   );
 }
@@ -5287,7 +5291,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
   return (
     <div style={{ flex:1, overflowY:"auto", padding:"16px 16px 80px" }}>
       {/* Header */}
-      <div style={{ background:"linear-gradient(135deg,rgba(11,122,84,.12),rgba(8,115,154,.08))", border:"1px solid rgba(11,122,84,.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
+      <div style={{ background:"linear-gradient(135deg,rgba(11,122,84,.12),rgba(8,115,154,.08)), #FFFFFF", border:"1px solid rgba(11,122,84,.25)", borderRadius:20, padding:"16px 18px", marginBottom:16, boxShadow:"0 2px 10px rgba(20,40,90,.06)" }}>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:16, fontWeight:800, marginBottom:4 }}>Day Closing</div>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
           Send closing reports to each store via WhatsApp
@@ -5714,7 +5718,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.1";
+var DF_VERSION = "5.2.2";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -5773,7 +5777,10 @@ function LoginScreen({ onLogin }) {
             style={{ background:"none", border:"none", padding:"10px 12px", minHeight:44, color:"#C9D0DB", fontFamily:FONT_T, fontSize:14, cursor:"pointer" }}>
             Driver or admin? <b style={{ color:"#fff" }}>Sign in</b>
           </button>
-          <div style={{ fontFamily:FONT_T, fontSize:11, color:"#8C95A6" }}>DeliverFlow v{DF_VERSION} · AMTEL TELECOM</div>
+          <div style={{ fontFamily:FONT_T, fontSize:11, color:"#8C95A6", lineHeight:1.5 }}>
+            <div style={{ color:"#AEB6C4", fontWeight:600 }}>Amtel Telecom For General Trading</div>
+            <div>DeliverFlow v{DF_VERSION} · Developed by Sulaiman</div>
+          </div>
         </div>
       )}
 
@@ -6923,17 +6930,6 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
           ];
           return (
             <div style={{ padding:"0 16px 120px" }}>
-              <div style={{ display:"grid", gridTemplateColumns:"repeat(4,minmax(0,1fr))", gap:8, marginBottom:10 }}>
-                {_kpis.map(function(k){
-                  return (
-                    <div key={k[0]} style={{ background:"#FFFFFF", borderRadius:16, padding:"10px 12px" }}>
-                      <div style={{ fontFamily:DF_F, fontSize:11, color:"#4A505C" }}>{k[0]}</div>
-                      <div style={{ fontFamily:DF_H, fontSize:22, fontWeight:700, color:k[2], lineHeight:1.2 }}>{k[1]}</div>
-                    </div>
-                  );
-                })}
-              </div>
-
               <div style={{ marginBottom:10 }}>
                 <DFDropdowns items={[
                   { key:"date", title:"Date", value: filterDate === "all" ? "All days" : _dayLabel(filterDate),
@@ -6981,20 +6977,24 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
                           <div key={n.id} role="button" tabIndex={0} className="df-card"
                             onClick={function(){ onMarkNotifRead(n.id); }}
                             onKeyDown={function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMarkNotifRead(n.id); } }}
-                            style={{ background: isHelp ? "#FFF5F4" : "#FFFFFF", borderRadius:20, padding:14, cursor:"pointer",
+                            title={n.read ? "Seen" : "New: tap to mark as seen"}
+                            style={{ position:"relative", overflow:"hidden", background: isHelp ? "#FFF5F4" : (n.read ? "#FFFFFF" : "#F3F6FF"), borderRadius:20, padding:"14px 14px 14px " + (n.read ? 14 : 18) + "px", cursor:"pointer",
                               boxShadow: n.read ? "0 1px 3px rgba(20,40,90,.05)" : "0 0 0 1.5px " + (isHelp ? "#F0A49C" : "#AFC2F7") + ", 0 4px 14px rgba(20,40,90,.07)" }}>
+                            {!n.read && <span aria-hidden="true" style={{ position:"absolute", left:0, top:0, bottom:0, width:5, background: isHelp ? "#D12F2F" : "#2F5BEA" }} />}
                             <div style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
                               <div style={{ width:44, height:44, borderRadius:14, background:tile.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                                 <DFIcon name={_ICON[k] || "bell"} size={22} color={tile.fg} />
                               </div>
                               <div style={{ flex:1, minWidth:0 }}>
                                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
-                                  <span style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                                  <span style={{ fontFamily:DF_F, fontSize:15, fontWeight:n.read ? 600 : 800, color:n.read ? "#3A404B" : "#111317", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                                     {isHelp ? (n.driver || "Driver") + " needs help" : (n.customer || "Customer")}
                                   </span>
                                   <span style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
                                     <span style={{ fontFamily:DF_F, fontSize:11, color:"#6B7280", whiteSpace:"nowrap" }}>{smartTime(n.time)}</span>
-                                    {!n.read && <span aria-label="Unread" style={{ width:8, height:8, borderRadius:"50%", background: isHelp ? "#D12F2F" : "#2F5BEA" }} />}
+                                    {!n.read
+                                      ? <span aria-label="Unread" style={{ background: isHelp ? "#D12F2F" : "#2F5BEA", color:"#FFFFFF", borderRadius:999, padding:"2px 8px", fontFamily:DF_F, fontSize:10, fontWeight:800, letterSpacing:".04em" }}>NEW</span>
+                                      : <span aria-label="Seen" style={{ display:"flex", alignItems:"center", gap:3, color:"#9AA1AC", fontFamily:DF_F, fontSize:10.5, fontWeight:600 }}><DFIcon name="check" size={12} color="#9AA1AC" />Seen</span>}
                                   </span>
                                 </div>
                                 <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, flexWrap:"wrap" }}>
@@ -7732,6 +7732,7 @@ window.App = function App() {
         }).subscribe();
     }
 
+    window.__dfSetupRealtime = setupRealtime; // v5.2.2: lets the wake-up catch-up reconnect live updates
     loadSupabaseSDK(setupRealtime);
     return function() {};
   }, []);
@@ -7741,10 +7742,10 @@ window.App = function App() {
     if (!user) return; // only run when logged in
     if (SUPABASE_URL.includes("YOUR_PROJECT")) return;
 
-    function runFetch() {
+    function runFetch(quiet) {
       var sb = getSupabase();
       if (!sb) return;
-      setSyncing(true);
+      if (!quiet) setSyncing(true);
       Promise.all([
         dbLoadOrders(),
         dbLoadExpenses(),
@@ -7871,7 +7872,40 @@ window.App = function App() {
       });
     }
 
-    loadSupabaseSDK(runFetch);
+    loadSupabaseSDK(function() { runFetch(false); });
+
+    // v5.2.2: when the computer wakes up, the tab comes back, or the internet returns,
+    // reload from the database so missed status changes become alerts; admin also re-checks every 60s.
+    var _lastFetch = Date.now();
+    function _catchUp(force) {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (!force && Date.now() - _lastFetch < 15000) return;
+      _lastFetch = Date.now();
+      try { runFetch(true); } catch (e) { console.warn("catch-up failed", e); }
+      try {
+        var sbW = getSupabase();
+        if (sbW && sbW.getChannels) {
+          var chs = sbW.getChannels();
+          var broken = chs.length === 0 || chs.some(function(c) { return c.state !== "joined" && c.state !== "joining"; });
+          if (broken && window.__dfSetupRealtime) {
+            Promise.resolve(sbW.removeAllChannels()).then(function() { window.__dfSetupRealtime(); }, function() { window.__dfSetupRealtime(); });
+          }
+        }
+      } catch (e) {}
+    }
+    function _onVis() { _catchUp(false); }
+    function _onOnline() { _catchUp(true); }
+    document.addEventListener("visibilitychange", _onVis);
+    window.addEventListener("focus", _onVis);
+    window.addEventListener("online", _onOnline);
+    var _tickLast = Date.now();
+    var _catchIv = setInterval(function() {
+      var now = Date.now();
+      var slept = now - _tickLast > 90000; // timers stopped: the computer was asleep
+      _tickLast = now;
+      if (slept) _catchUp(true);
+      else if (user && user.role === "admin" && now - _lastFetch >= 60000) _catchUp(true);
+    }, 20000);
 
     // Auto-cleanup: delete orders older than 7 days from Supabase
     // Runs once per session, only for admin users
@@ -7886,6 +7920,12 @@ window.App = function App() {
           }, function(){});
       });
     }
+    return function() {
+      document.removeEventListener("visibilitychange", _onVis);
+      window.removeEventListener("focus", _onVis);
+      window.removeEventListener("online", _onOnline);
+      clearInterval(_catchIv);
+    };
   }, [user]);
 
   // ── Polling fallback (every 30s) — read-only, never writes to DB ──────────
