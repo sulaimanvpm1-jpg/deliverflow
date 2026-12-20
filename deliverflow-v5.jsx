@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.0 - blue design (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.1 - blue design + Kuwait-time sky (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -1525,19 +1525,9 @@ function SupabaseDBManager({ onOrdersRefresh }) {
   );
 }
 
-// Desktop layout (Dec 2026): screens 1024px+ wide get a wider frame and card grids; phones unchanged
+// Desktop layout removed (Dec 2026, v5.1): computers show the same phone-width layout as phones
 function useIsDesktop() {
-  var q = "(min-width: 1024px)";
-  function get() { try { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(q).matches; } catch (e) { return false; } }
-  const [isDesk, setIsDesk] = useState(get);
-  useEffect(function() {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    var m = window.matchMedia(q);
-    var h = function() { setIsDesk(m.matches); };
-    if (m.addEventListener) m.addEventListener("change", h); else if (m.addListener) m.addListener(h);
-    return function() { if (m.removeEventListener) m.removeEventListener("change", h); else if (m.removeListener) m.removeListener(h); };
-  }, []);
-  return isDesk;
+  return false;
 }
 function dfGrid(isDesktop) {
   return isDesktop ? { display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(360px, 1fr))", columnGap:14, alignItems:"start" } : undefined;
@@ -1549,7 +1539,7 @@ function dfGrid(isDesktop) {
 var DF_F = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
 var DF_H = "'Space Grotesk',Inter,-apple-system,BlinkMacSystemFont,sans-serif";
 var DF_HERO_BG = "linear-gradient(180deg,#C9D8EE 0%,#DEE7F4 60%,#F2F4F7 100%)";
-var DF_UI_CSS = "@keyframes dfCardIn{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes dfMenuIn{from{transform:translateY(-6px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes dfLive{0%,100%{opacity:1}50%{opacity:.35}}.df-card{animation:dfCardIn .4s ease-out both}.df-menu{animation:dfMenuIn .18s ease-out both;transform-origin:top left}.df-live{animation:dfLive 1.4s ease-in-out infinite}.df-noscroll::-webkit-scrollbar{display:none}.df-noscroll{scrollbar-width:none}.df-alert-grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.df-up-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (min-width:1024px){.df-alert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.df-up-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}@media (prefers-reduced-motion: reduce){.df-card,.df-menu,.df-live{animation:none}}";
+var DF_UI_CSS = "@keyframes dfCardIn{from{transform:translateY(10px)}to{transform:translateY(0)}}@keyframes dfMenuIn{from{transform:translateY(-6px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes dfLive{0%,100%{opacity:1}50%{opacity:.35}}.df-card{animation:dfCardIn .4s ease-out both}.df-menu{animation:dfMenuIn .18s ease-out both;transform-origin:top left}.df-live{animation:dfLive 1.4s ease-in-out infinite}.df-noscroll::-webkit-scrollbar{display:none}.df-noscroll{scrollbar-width:none}.df-alert-grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.df-up-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (prefers-reduced-motion: reduce){.df-card,.df-menu,.df-live{animation:none}}";
 
 function DFLogo({ size }) {
   var s = size || 30;
@@ -1632,18 +1622,131 @@ function DFTopBar({ sub, live, right }) {
       <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
         <DFLogo size={30} />
         <div style={{ minWidth:0 }}>
-          <div style={{ fontFamily:DF_H, fontSize:20, fontWeight:700, color:"#2546C4", lineHeight:1.05 }}>DeliverFlow</div>
+          <div style={{ fontFamily:DF_H, fontSize:20, fontWeight:700, color:"var(--df-brand, #2546C4)", lineHeight:1.05 }}>DeliverFlow</div>
           {sub && (
-            <div style={{ fontFamily:DF_F, fontSize:11, color:"#3A404B", display:"flex", alignItems:"center", gap:5, marginTop:3, whiteSpace:"nowrap" }}>
+            <div style={{ fontFamily:DF_F, fontSize:11, color:"var(--df-sub, #3A404B)", display:"flex", alignItems:"center", gap:5, marginTop:3, whiteSpace:"nowrap" }}>
               {sub}
               {live === "live" && <span className="df-live" style={{ width:7, height:7, borderRadius:"50%", background:"#1E9E5A" }} />}
-              {live === "live" && <span style={{ color:"#136C3A", fontWeight:600 }}>Live</span>}
-              {live === "sync" && <span style={{ color:"#7A4F00", fontWeight:600 }}>Syncing…</span>}
+              {live === "live" && <span style={{ color:"var(--df-live, #136C3A)", fontWeight:600 }}>Live</span>}
+              {live === "sync" && <span style={{ color:"var(--df-warn, #7A4F00)", fontWeight:600 }}>Syncing…</span>}
             </div>
           )}
         </div>
       </div>
       <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>{right}</div>
+    </div>
+  );
+}
+
+// v5.1 SKY: the top area's background follows the time of day in Kuwait
+var DF_SKY_CSS = "@keyframes dfHCloud{from{transform:translateX(-220px)}to{transform:translateX(110vw)}}@keyframes dfSpin{to{transform:rotate(360deg)}}@keyframes dfTwinkle{0%,100%{opacity:.2}50%{opacity:1}}@keyframes dfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes dfGlow{0%,100%{opacity:.45}50%{opacity:.85}}.df-hcloud{position:absolute;left:0;animation-name:dfHCloud;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}.df-rays{transform-box:fill-box;transform-origin:center;animation:dfSpin 40s linear infinite}.df-star{animation:dfTwinkle 3s ease-in-out infinite}.df-bob{animation:dfBob 7s ease-in-out infinite}.df-glow{animation:dfGlow 5s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.df-hcloud,.df-rays,.df-star,.df-bob,.df-glow{animation:none}}";
+var DF_SKY = {
+  dawn:      { label:"Dawn",      bg:"linear-gradient(180deg,#AEB2E6 0%,#D9B7D6 38%,#F7CDC2 70%,#F2F4F7 100%)", dark:false, body:"sun",  pos:{ right:"16%", top:82, size:46 }, sun:"#FFD58A", glow:"#FFC9A0", rays:false, cloud:"#FBE4EC", cloudOp:.8,  stars:.45 },
+  morning:   { label:"Morning",   bg:"linear-gradient(180deg,#A9D0F8 0%,#CFE3FA 40%,#FCEBC9 75%,#F2F4F7 100%)", dark:false, body:"sun",  pos:{ right:"24%", top:66, size:50 }, sun:"#FFC83A", glow:"#FFE08A", rays:true,  cloud:"#FFFFFF", cloudOp:.9,  stars:0 },
+  midday:    { label:"Midday",    bg:"linear-gradient(180deg,#8EC2F6 0%,#B9DAFA 45%,#DDEDFC 78%,#F2F4F7 100%)", dark:false, body:"sun",  pos:{ right:"32%", top:58, size:54 }, sun:"#FFD43B", glow:"#FFF1A6", rays:true,  cloud:"#FFFFFF", cloudOp:.95, stars:0 },
+  afternoon: { label:"Afternoon", bg:"linear-gradient(180deg,#A6CBF2 0%,#D4E4F6 42%,#FADFC0 76%,#F2F4F7 100%)", dark:false, body:"sun",  pos:{ right:"13%", top:68, size:50 }, sun:"#FFB938", glow:"#FFD59A", rays:true,  cloud:"#FFF7EC", cloudOp:.9,  stars:0 },
+  sunset:    { label:"Sunset",    bg:"linear-gradient(180deg,#C7A1D6 0%,#EFA2B2 35%,#F9C09A 68%,#F2F4F7 100%)", dark:false, body:"sun",  pos:{ right:"10%", top:78, size:60 }, sun:"#FF9A3D", glow:"#FFB27A", rays:false, cloud:"#FFD6C8", cloudOp:.75, stars:0 },
+  night:     { label:"Night",     bg:"linear-gradient(180deg,#0E1A3F 0%,#1B2B5E 58%,#3A4B86 86%,#F2F4F7 100%)", dark:true,  body:"moon", pos:{ right:"20%", top:62, size:40 }, sun:"#F6F1D5", glow:"#AFC0FF", rays:false, cloud:"#8794CC", cloudOp:.35, stars:1 },
+};
+var DF_SKY_INK_DAY   = { "--df-ink":"#111317", "--df-ink2":"#4A505C", "--df-brand":"#2546C4", "--df-sub":"#3A404B", "--df-live":"#136C3A", "--df-warn":"#7A4F00" };
+var DF_SKY_INK_NIGHT = { "--df-ink":"#FFFFFF", "--df-ink2":"rgba(255,255,255,.8)", "--df-brand":"#CFDAFF", "--df-sub":"rgba(255,255,255,.82)", "--df-live":"#86E3AC", "--df-warn":"#FFD27A" };
+function dfKuwaitClock(d) {
+  d = d || new Date();
+  try {
+    var parts = new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Kuwait", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(d);
+    var h = Number(parts.find(function(p){ return p.type === "hour"; }).value) % 24;
+    var m = Number(parts.find(function(p){ return p.type === "minute"; }).value);
+    return { h:h, m:m };
+  } catch(e) {
+    var k = new Date(d.getTime() + (d.getTimezoneOffset() + 180) * 60000); // Kuwait is UTC+3 all year
+    return { h:k.getHours(), m:k.getMinutes() };
+  }
+}
+function dfSkyPhase(h, m) {
+  var t = h + m / 60;
+  if (t < 4.75)  return "night";
+  if (t < 6.25)  return "dawn";
+  if (t < 11)    return "morning";
+  if (t < 14.5)  return "midday";
+  if (t < 17)    return "afternoon";
+  if (t < 18.5)  return "sunset";
+  return "night";
+}
+function dfClockLabel(h, m) {
+  var ap = h < 12 ? "AM" : "PM";
+  var hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+}
+// Current phase, re-checked every 30 seconds
+function useDFSkyPhase(force) {
+  const [p, setP] = useState(function(){ var c = dfKuwaitClock(); return dfSkyPhase(c.h, c.m); });
+  useEffect(function(){
+    if (force) return;
+    var t = setInterval(function(){ var c = dfKuwaitClock(); setP(dfSkyPhase(c.h, c.m)); }, 30000);
+    return function(){ clearInterval(t); };
+  }, [force]);
+  return force || p;
+}
+function DFCloudShape({ w, fill }) {
+  return (
+    <svg width={w} height={w * .45} viewBox="0 0 100 45" aria-hidden="true" style={{ display:"block" }}>
+      <ellipse cx="50" cy="32" rx="46" ry="12" fill={fill} />
+      <circle cx="34" cy="24" r="15" fill={fill} />
+      <circle cx="58" cy="18" r="18" fill={fill} />
+      <circle cx="76" cy="27" r="11" fill={fill} />
+    </svg>
+  );
+}
+var DF_STARS = [[6,14,0],[14,38,1.2],[22,10,2.1],[31,30,.6],[40,16,1.7],[47,44,2.6],[55,8,.3],[63,26,1.4],[71,12,2.2],[79,40,.9],[86,20,1.9],[93,9,.5],[10,56,2.4],[37,58,1.1],[68,54,.2],[89,60,1.6]];
+function DFSkyScene({ phase }) {
+  var S = DF_SKY[phase] || DF_SKY.midday;
+  const idRef = useRef("dfm" + Math.random().toString(36).slice(2, 8));
+  var sz = S.pos.size;
+  var clouds = [
+    { top:"12%", w:120, dur:110, delay:20 },
+    { top:"34%", w:86,  dur:150, delay:95 },
+    { top:"6%",  w:64,  dur:180, delay:150 },
+    { top:"52%", w:140, dur:130, delay:60 },
+  ];
+  return (
+    <div aria-hidden="true" style={{ position:"absolute", inset:0, overflow:"hidden", pointerEvents:"none", zIndex:0 }}>
+      <style>{DF_SKY_CSS}</style>
+      {S.stars > 0 && DF_STARS.map(function(st, i){
+        return <span key={i} className="df-star" style={{ position:"absolute", left:st[0] + "%", top:st[1] + "%", width:i % 4 === 0 ? 3 : 2, height:i % 4 === 0 ? 3 : 2, borderRadius:"50%", background:"#FFFFFF", opacity:S.stars, animationDelay:st[2] + "s", boxShadow:"0 0 4px rgba(255,255,255,.8)" }} />;
+      })}
+      <div className="df-bob" style={{ position:"absolute", right:S.pos.right, top:S.pos.top, width:sz, height:sz }}>
+        <div className="df-glow" style={{ position:"absolute", inset:-sz * .55, borderRadius:"50%", background:"radial-gradient(circle," + S.glow + " 0%," + S.glow + "00 70%)" }} />
+        {S.rays && (
+          <svg className="df-rays" width={sz * 1.9} height={sz * 1.9} viewBox="0 0 100 100" style={{ position:"absolute", left:-sz * .45, top:-sz * .45 }}>
+            {[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){
+              var a = i * Math.PI / 6;
+              return <line key={i} x1={50 + Math.cos(a) * 32} y1={50 + Math.sin(a) * 32} x2={50 + Math.cos(a) * 44} y2={50 + Math.sin(a) * 44} stroke={S.sun} strokeWidth="3.2" strokeLinecap="round" opacity=".75" />;
+            })}
+          </svg>
+        )}
+        <svg width={sz} height={sz} viewBox="0 0 100 100" style={{ position:"absolute", left:0, top:0 }}>
+          {S.body === "moon" ? (
+            <React.Fragment>
+              <defs>
+                <mask id={idRef.current}>
+                  <rect x="0" y="0" width="100" height="100" fill="#fff" />
+                  <circle cx="66" cy="36" r="40" fill="#000" />
+                </mask>
+              </defs>
+              <circle cx="50" cy="50" r="46" fill={S.sun} mask={"url(#" + idRef.current + ")"} />
+            </React.Fragment>
+          ) : (
+            <circle cx="50" cy="50" r="46" fill={S.sun} />
+          )}
+        </svg>
+      </div>
+      {clouds.map(function(c, i){
+        return (
+          <div key={i} className="df-hcloud" style={{ top:c.top, opacity:S.cloudOp * (i === 2 ? .7 : 1), animationDuration:c.dur + "s", animationDelay:"-" + c.delay + "s" }}>
+            <DFCloudShape w={c.w} fill={S.cloud} />
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1668,17 +1771,23 @@ function DFPillButton({ children, onClick, dark, tone }) {
 }
 
 // Gradient page top. Children sit below the top bar.
-function DFHero({ topBar, children, title, kicker }) {
+function DFHero({ topBar, children, title, kicker, skyPhase }) {
+  var phase = useDFSkyPhase(skyPhase);
+  var S = DF_SKY[phase] || DF_SKY.midday;
+  var vars = S.dark ? DF_SKY_INK_NIGHT : DF_SKY_INK_DAY;
   return (
-    <div style={{ background:DF_HERO_BG, padding:"calc(env(safe-area-inset-top, 0px) + 16px) 16px 14px", display:"flex", flexDirection:"column", gap:14, flexShrink:0 }}>
-      {topBar}
-      {(title || kicker) && (
-        <div>
-          {kicker && <div style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C" }}>{kicker}</div>}
-          {title && <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"#111317", lineHeight:1.2 }}>{title}</div>}
-        </div>
-      )}
-      {children}
+    <div data-sky={phase} style={Object.assign({ position:"relative", background:S.bg, transition:"background 1.2s ease", flexShrink:0 }, vars)}>
+      <DFSkyScene phase={phase} />
+      <div style={{ position:"relative", zIndex:1, padding:"calc(env(safe-area-inset-top, 0px) + 16px) 16px 14px", display:"flex", flexDirection:"column", gap:14 }}>
+        {topBar}
+        {(title || kicker) && (
+          <div>
+            {kicker && <div style={{ fontFamily:DF_F, fontSize:13, color:"var(--df-ink2, #4A505C)" }}>{kicker}</div>}
+            {title && <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"var(--df-ink, #111317)", lineHeight:1.2 }}>{title}</div>}
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }
@@ -3213,10 +3322,10 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
           {onGoScan && <DFRoundButton icon="scan" label="Scan at warehouse" onClick={onGoScan} dark />}
         </div>
         <div>
-          <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"#111317", lineHeight:1.2 }}>
+          <div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"var(--df-ink, #111317)", lineHeight:1.2 }}>
             Hi {_firstName}, {counts.collected} {counts.collected === 1 ? "delivery" : "deliveries"}<br/>left {_isToday ? "today" : "on " + dfDateLabel(selectedDate)}
           </div>
-          <div style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C", marginTop:4 }}>{counts.delivered} delivered · {fmt(_cashToCollect)} cash to collect</div>
+          <div style={{ fontFamily:DF_F, fontSize:13, color:"var(--df-ink2, #4A505C)", marginTop:4 }}>{counts.delivered} delivered · {fmt(_cashToCollect)} cash to collect</div>
         </div>
         <DFDropdowns items={[
           { key:"date", title:"Date", value:dfDateLabel(selectedDate), options:dfDateOptions(_allMine),
@@ -5531,7 +5640,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.0";
+var DF_VERSION = "5.1";
 var DF_WELCOME_IMG = "/assets/van-welcome.jpg";
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
 
@@ -5555,7 +5664,8 @@ function LoginScreen({ onLogin }) {
   var inputStyle = { width:"100%", background:"#FFFFFF", border:"1.5px solid #D6DBE2", borderRadius:14, padding:"14px 16px", color:"#111317", fontFamily:FONT_T, fontSize:16, outline:"none", boxSizing:"border-box", transition:"border-color .2s" };
 
   return (
-    <div style={{ position:"fixed", inset:0, background:"#1B2230", overflow:"hidden" }}>
+    <div style={{ position:"fixed", inset:0, background:"#0F141C" }}>
+    <div style={{ position:"relative", height:"100%", width:"100%", maxWidth:430, margin:"0 auto", background:"#1B2230", overflow:"hidden" }}>
       <style>{DF_WELCOME_CSS}</style>
       {/* Photo */}
       <div className="df-zoom" style={{ position:"absolute", left:0, right:0, top:0, height:"58%", background:"#3A4659" }}>
@@ -5637,6 +5747,7 @@ function LoginScreen({ onLogin }) {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }
