@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.4 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.5 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -3075,9 +3075,9 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
 function DriverOrderRow({ order, onTransfer, selected, onToggleSelect }) {
   const [exp, setExp] = useState(false);
   const rawPhone = (order.phone || "").replace(/\D/g, "");
-  const waPhone  = rawPhone.startsWith("00") ? rawPhone.slice(2) : rawPhone.startsWith("0") ? "965" + rawPhone.slice(1) : rawPhone.startsWith("965") ? rawPhone : rawPhone.length >= 8 ? "965" + rawPhone : rawPhone;
+  const waPhone  = dfIntlPhone(order.phone);
   const callPhone = (order.phone || "").trim();
-  const callHref = "tel:+" + rawPhone.replace(/\D/g,"").slice(0,15);
+  const callHref = "tel:+" + waPhone.slice(0,15);
   const isCOD    = order.paymentType === "Cash" || order.paymentType === "COD";
   const codPart  = isCOD ? " Please have *" + fmt(order.total) + "* ready for cash payment." : "";
   const waMsg    = encodeURIComponent("Dear Customer,\n\nYour order from *" + order.store + "* is out for delivery soon." + codPart + "\n\nThank you!");
@@ -3848,12 +3848,12 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
   const isExchangeOrder = isExchange(order.paymentType) || isExchange(order.originalPaymentType);
   const isCOD = (order.paymentType === "Cash" || order.paymentType === "COD") && !isExchangeOrder;
   const rawPhone = (order.phone || "").replace(/\D/g, "");
-  const waPhone  = rawPhone.startsWith("00") ? rawPhone.slice(2) : rawPhone.startsWith("0") ? "965" + rawPhone.slice(1) : rawPhone.startsWith("965") ? rawPhone : rawPhone.length >= 8 ? "965" + rawPhone : rawPhone;
+  const waPhone  = dfIntlPhone(order.phone);
   const callPhone = (order.phone || "").trim();
   const codPart  = isCOD ? " Please have *" + fmt(order.total) + "* ready for cash payment." : "";
   const waMsg    = encodeURIComponent("Dear Customer,\n\nYour order from *" + order.store + "* is out for delivery soon." + codPart + "\n\nThank you!");
   const waHref   = "https://wa.me/" + waPhone + "?text=" + waMsg;
-  const callHref = "tel:+" + rawPhone.replace(/\D/g,"").slice(0,15);
+  const callHref = "tel:+" + waPhone.slice(0,15);
   var borderColor = "rgba(17,19,23,.077)";
   if (isActive) borderColor = "rgba(8,115,154,.2)";
   else if (isCancelled) borderColor = "rgba(209,47,47,.2)";
@@ -4968,6 +4968,16 @@ function dfByInvoiceAsc(a, b) {
   return String(a.invoiceNo || "").localeCompare(String(b.invoiceNo || ""));
 }
 
+// v5.2.5: phone -> international digits (no +). Only 8-digit Kuwait numbers get 965.
+// "+91 70345 64370" -> 917034564370 ; "56534882" -> 96556534882 ; "0096556534882" -> 96556534882
+function dfIntlPhone(v) {
+  var d = String(v == null ? "" : v).replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.length === 9 && d.charAt(0) === "0") d = d.slice(1);
+  if (d.length === 8) d = "965" + d;
+  return d;
+}
+
 function ReportPreview({ data, onClose }) {
   const { drvName, myOrders, deliveredOrds, cancelledOrds, postponedOrds, pendingOrds,
           exchangeOrds, nonExDel, orderedStores, collectionRows, comm,
@@ -5773,7 +5783,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.4";
+var DF_VERSION = "5.2.5";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
