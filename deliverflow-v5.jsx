@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.5 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.2.6 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -3130,10 +3130,9 @@ function DriverOrderRow({ order, onTransfer, selected, onToggleSelect }) {
               <span style={{ fontSize:16 }}></span>
               <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:12, fontWeight:700 }}>Call</span>
             </button>
-            <button onClick={function(e){ e.preventDefault(); var callUrl = "whatsapp://call?phone=" + waPhone; window.location.href = callUrl; }} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(37,211,102,.12)", border:"1px solid rgba(37,211,102,.35)", borderRadius:10, padding:"10px 8px" }}>
-              <span style={{ fontSize:16 }}></span>
+            <a href={dfWaChatUrl(waPhone) || "#"} target="_blank" rel="noopener noreferrer" onClick={function(e){ dfOpenWaChat(e, waPhone); }} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:7, background:"rgba(37,211,102,.12)", border:"1px solid rgba(37,211,102,.35)", borderRadius:10, padding:"10px 8px", textDecoration:"none", boxSizing:"border-box" }}>
               <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#25D366", fontSize:12, fontWeight:700 }}>WA Call</span>
-            </button>
+            </a>
           </div>
           <div style={{ background:"rgba(37,211,102,.07)", border:"1px solid rgba(37,211,102,.2)", borderRadius:10, padding:"10px 12px", marginBottom:10 }}>
             <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:6, textTransform:"uppercase", letterSpacing:.5 }}>Out-for-Delivery Notification</div>
@@ -3978,9 +3977,9 @@ function DeliveryOrderCard({ order, onUpdate, onOpenTransfer, onRequestHelp, ord
             <button style={_tile} onClick={function(e){ e.preventDefault(); window.location.href = callHref; }}>
               <DFIcon name="phone" size={18} color="#136C3A" />Call
             </button>
-            <button style={_tile} onClick={function(e){ e.preventDefault(); window.location.href = "whatsapp://call?phone=" + waPhone; }}>
+            <a href={dfWaChatUrl(waPhone) || "#"} target="_blank" rel="noopener noreferrer" style={Object.assign({}, _tile, { textDecoration:"none", boxSizing:"border-box" })} onClick={function(e){ dfOpenWaChat(e, waPhone); }}>
               <DFIcon name="chat" size={18} color="#136C3A" />WA Call
-            </button>
+            </a>
             <button style={Object.assign({}, _tile, helpOpen ? { background:"#FDE2E0" } : null)} onClick={function(){ setHelpOpen(function(v){ return !v; }); }} aria-expanded={helpOpen}>
               <DFIcon name="help" size={18} color="#C7372A" />Help
             </button>
@@ -4968,6 +4967,13 @@ function dfByInvoiceAsc(a, b) {
   return String(a.invoiceNo || "").localeCompare(String(b.invoiceNo || ""));
 }
 
+// v5.2.6: WhatsApp has no public "start a call" link (the old call?phone= scheme is invalid).
+// Open the customer's WhatsApp chat via the official wa.me link; driver taps the call icon there.
+function dfWaChatUrl(num) { return num ? "https://wa.me/" + num : ""; }
+function dfOpenWaChat(e, num) {
+  if (!num) { if (e) e.preventDefault(); alert("No phone number on this order."); return; }
+}
+
 // v5.2.5: phone -> international digits (no +). Only 8-digit Kuwait numbers get 965.
 // "+91 70345 64370" -> 917034564370 ; "56534882" -> 96556534882 ; "0096556534882" -> 96556534882
 function dfIntlPhone(v) {
@@ -5783,7 +5789,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.5";
+var DF_VERSION = "5.2.6";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
