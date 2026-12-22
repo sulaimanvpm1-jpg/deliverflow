@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.2.6 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.3 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -729,6 +729,11 @@ function parseSAPDeliveryText(rawText) {
 
       // Process remaining tokens — amounts have leading spaces so trim first
       const SKIP_RE = /^(?:Page|Printed|SAP|Business|One|Fahaheel|AMTEL|TELECOM|GENEAL|TRADING|Grand|Hyper|Office|Kuwait|FA|JA|KU|AH|HA|Invoice No|Invoice Total|Online Order No|Open Amount|Due On|Overdue days|Payment Terms|Date|▐)$/i;
+      // v5.3: payment comes from SAP's own Payment Terms column ("- Cash Basic -",
+      // "Knet Payment Gateway"), never from words in the address ("Al muzaini exchange").
+      const isPayTerm = function(x) { return /^-\s*\S.*\s-$/.test(x) || /^\S+\s+Payment\s+Gateway$/i.test(x); };
+      const hasPayTerm = orderTokens.some(function(x) { return isPayTerm(x.trim()); });
+      const isZeroAmount = !orderTokens.some(function(x) { return amountRe.test(x.trim()) && parseFloat(x) > 0; });
       for (let j = 0; j < orderTokens.length; j++) {
         const tok = orderTokens[j].trim(); // TRIM leading spaces (amounts have them)
         if (!tok) continue;
@@ -738,7 +743,9 @@ function parseSAPDeliveryText(rawText) {
         if (dateRe.test(tok)) { if (!date) date = tok; continue; }
         if (amountRe.test(tok)) { if (!total) total = parseFloat(tok); continue; }
         if (/^\d{1,3}$/.test(tok)) continue;
-        const dp = detectPayment(tok);
+        let dp = detectPayment(tok);
+        // Address text only counts when the sheet has no payment term, or for a zero-amount exchange
+        if (dp && hasPayTerm && !isPayTerm(tok) && !(dp === "Exchange" && isZeroAmount)) dp = null;
         if (dp) { if (paymentType === "Cash") paymentType = dp; continue; }
         addrTokens.push(tok);
       }
@@ -1209,7 +1216,7 @@ function ManualOrderForm({ onAdd, driverList }) {
             <button onClick={function(){ setArea(""); setAreaSearch(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", cursor:"pointer", fontSize:14 }}>✕</button>
           </div>
         ) : areaSearch ? (
-          <div style={{ background:"#1A2035", border:"1px solid rgba(255,255,255,.15)", borderRadius:"0 0 10px 10px", maxHeight:160, overflowY:"auto" }}>
+          <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.156)", borderRadius:"0 0 10px 10px", maxHeight:160, overflowY:"auto" }}>
             {ALL_AREAS.filter(function(a){ return a.toLowerCase().includes(areaSearch.toLowerCase()); }).slice(0,20).map(function(a){
               return <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); }}
                 style={{ padding:"8px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
@@ -1377,6 +1384,7 @@ function SupabaseDBManager({ onOrdersRefresh }) {
     sb.from("orders").delete().neq("id", "__never__").then(function(res) {
       if (res && res.error) { showMsg("Wipe failed: " + res.error.message, true); return; }
       showMsg("Wiped ALL orders from database");
+      if (onOrdersRefresh) onOrdersRefresh();
       setCounts(null);
       fetchCounts();
     }, function(){ showMsg("Wipe failed", true); });
@@ -2657,11 +2665,7 @@ function DriverWarehouseTab({ orders, driverId, onScan, onRequestTransfer, onOpe
       var norm = _normDate(d);
       return !norm || norm === _today;
     });
-    // Fallback: if no today orders found, show ALL active orders for this driver
-    if (todayFiltered.length === 0) {
-      return _allMine.filter(function(o) { return o.status === "pending" || o.scanned; });
-    }
-    return todayFiltered;
+    return todayFiltered; // v5.3: never fall back to older days
   })();
 
   const allOrders = orders;
@@ -3311,7 +3315,7 @@ function DriverManualOrderForm({ driverId, onAdd, extra }) {
             <button onClick={function(){ setArea(""); setAreaSearch(""); }} style={{ background:"none", border:"none", color:"rgba(17,19,23,.65)", cursor:"pointer", fontSize:14 }}>✕</button>
           </div>
         ) : areaSearch ? (
-          <div style={{ background:"#1A2035", border:"1px solid rgba(255,255,255,.15)", borderTop:"none", borderRadius:"0 0 10px 10px", maxHeight:150, overflowY:"auto" }}>
+          <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.156)", borderTop:"none", borderRadius:"0 0 10px 10px", maxHeight:150, overflowY:"auto" }}>
             {ALL_AREAS.filter(function(a){ return a.toLowerCase().includes(areaSearch.toLowerCase()); }).slice(0,15).map(function(a){
               return <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); }}
                 style={{ padding:"7px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12, cursor:"pointer", borderBottom:"1px solid rgba(17,19,23,.055)" }}>{a}</div>;
@@ -3399,10 +3403,7 @@ function DriverDeliveryTab({ orders, driverId, driverName, onStatusUpdate, onOpe
       var norm = _nd(d);
       return !norm || norm === target;
     });
-    if (todayFiltered.length === 0) {
-      return _allMine.filter(function(o) { return o.status === "pending" || o.scanned; });
-    }
-    return todayFiltered;
+    return todayFiltered; // v5.3: never fall back to older days
   })();
   const myStores   = ["all"].concat(Array.from(new Set(myOrders.map(function(o) { return o.store; }).filter(Boolean))));
   const myPayments = ["all"].concat(Array.from(new Set(myOrders.map(function(o) { return o.paymentType; }).filter(function(p) { return p && p !== "Exchange"; }))));
@@ -3702,7 +3703,7 @@ function EditOrderModal({ order, onSave, onClose }) {
     onClose();
   }
 
-  const inputStyle = { width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:"12px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" };
+  const inputStyle = { width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:"12px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" };
   const labelStyle = { fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11, marginBottom:5, textTransform:"uppercase", letterSpacing:.5, display:"block" };
 
   return (
@@ -3766,7 +3767,7 @@ function EditOrderModal({ order, onSave, onClose }) {
             style={inputStyle}
           />
           {showAreaDrop && areaSearch && filteredAreas.length > 0 && (
-            <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"#1E2530", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, maxHeight:180, overflowY:"auto", zIndex:100, marginTop:4 }}>
+            <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"#FFFFFF", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, maxHeight:180, overflowY:"auto", zIndex:100, marginTop:4 }}>
               {filteredAreas.slice(0,10).map(function(a) {
                 return (
                   <div key={a} onClick={function(){ setArea(a); setAreaSearch(a); setShowAreaDrop(false); }}
@@ -5789,7 +5790,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.2.6";
+var DF_VERSION = "5.3";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -6950,7 +6951,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
         })()}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
-        {tab==="upload" && <AdminUploadTab allOrders={orders} onOrdersParsed={handleOrdersAssign} onAssignDriver={() => {}} onStatusUpdate={onStatusUpdate} />}
+        {tab==="upload" && <AdminUploadTab allOrders={orders} onOrdersParsed={handleOrdersAssign} onAssignDriver={() => {}} onStatusUpdate={onStatusUpdate} onOrdersRefresh={onOrdersRefresh} />}
         {tab==="orders" && <AdminOrdersTab orders={filteredOrders} onStatusUpdate={onStatusUpdate} onRemoveOrder={onRemoveOrderAdmin} onEditOrder={onEditOrder}
           allOrders={orders} selectedDate={selectedDate} onSetSelectedDate={onSetSelectedDate} topBar={adminTop} presence={presence} />}
 
@@ -7206,10 +7207,8 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
     return !norm || norm === todayStr;
   });
 
-  // If no today orders found, show ALL pending orders (catches date format issues)
-  const myOrders = todayOrders.length > 0 ? todayOrders : allMyOrders.filter(function(o) {
-    return o.status === "pending" || o.scanned;
-  });
+  // v5.3: only the chosen day. Older days are in the date menu, never mixed into today.
+  const myOrders = todayOrders;
   const collected  = myOrders.filter(o => o.scanned && o.status === "pending").length;
   const pending    = myOrders.filter(o => !o.scanned && o.status === "pending").length;
   const _todayStr  = new Date().toDateString();
@@ -7367,11 +7366,39 @@ function lsSet(key, value) {
 }
 
 // ─── Supabase DB helpers ──────────────────────────────────────────────────────
+// v5.3: an order missing from the database is kept on the device (and sent again) only if it is
+// today's. Older ones were removed on purpose, and sending them back restored outdated statuses.
+function dfIsTodayOrder(o) {
+  var d = String(o.assignedDate || o.date || "");
+  var m = d.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  var dt = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : dfParseDMY(d);
+  return !!dt && dt.toDateString() === new Date().toDateString();
+}
+
+// v5.3: for each uploaded invoice, the id of the earlier-day pending record to move to today
+function dfCarryIds(prev, newOrders, todayStr, normD) {
+  function dayNum(o) {
+    var p = normD(o.assignedDate || o.date || "").split("/");
+    return p.length === 3 ? Number(p[2]) * 10000 + Number(p[1]) * 100 + Number(p[0]) : 0;
+  }
+  var wanted = {}, hasToday = {}, best = {}, out = {};
+  newOrders.forEach(function(n) { if (n.invoiceNo && !n._forceInsert) wanted[n.invoiceNo] = true; });
+  prev.forEach(function(o) {
+    if (!wanted[o.invoiceNo]) return;
+    if (normD(o.assignedDate || o.date || "") === todayStr) { hasToday[o.invoiceNo] = true; return; }
+    if (o.status !== "pending" || !o.id) return;
+    if (!best[o.invoiceNo] || dayNum(o) >= dayNum(best[o.invoiceNo])) best[o.invoiceNo] = o;
+  });
+  Object.keys(best).forEach(function(inv) { if (!hasToday[inv]) out[inv] = best[inv].id; });
+  return out;
+}
+
 async function dbLoadOrders() {
   const sb = getSupabase();
   if (!sb) return null;
-  const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: true });
+  const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
   if (error) { console.warn("Supabase load orders:", error.message); return null; }
+  data.reverse(); // v5.3: fetch newest first (the API stops at 1000 rows), then show oldest first as before
   return data.map(function(r) {
     var cust = r.customer || "";
     var oo   = r.online_order_no || "";
@@ -7650,6 +7677,21 @@ window.App = function App() {
   });
   const [orders, setOrders]           = useState(function() { return lsGet(LS_KEYS.orders, []); });
   const [selectedDate, setSelectedDate] = useState(new Date().toDateString());
+  // v5.3: app left open overnight - when the day changes, move from the old "today" to the new one
+  const dayRef = useRef(new Date().toDateString());
+  useEffect(function() {
+    function checkDay() {
+      var now = new Date().toDateString();
+      var was = dayRef.current;
+      if (now === was) return;
+      dayRef.current = now;
+      setSelectedDate(function(cur) { return !cur || cur === was ? now : cur; });
+    }
+    var iv = setInterval(checkDay, 30000);
+    document.addEventListener("visibilitychange", checkDay);
+    window.addEventListener("focus", checkDay);
+    return function() { clearInterval(iv); document.removeEventListener("visibilitychange", checkDay); window.removeEventListener("focus", checkDay); };
+  }, []);
   // Smart date: keep today selected always (new day = fresh start)
   // Don't auto-switch — let users see the empty state for today and tap date filter for history
   const [transfers, setTransfers]     = useState(function() { return lsGet(LS_KEYS.transfers, []); });
@@ -7852,7 +7894,7 @@ window.App = function App() {
               if (!o.onlineOrderNo && localOOMap[o.invoiceNo]) return Object.assign({}, o, { onlineOrderNo: localOOMap[o.invoiceNo] });
               return o;
             });
-            var localOnly = localOrders.filter(function(o) { return o.id && !dbById[o.id]; });
+            var localOnly = localOrders.filter(function(o) { return o.id && !dbById[o.id] && dfIsTodayOrder(o); });
             if (localOnly.length > 0) {
               merged2 = merged2.concat(localOnly);
               var sbSync = getSupabase();
@@ -8015,7 +8057,7 @@ window.App = function App() {
           data.forEach(function(o) { if (o.id) dbById[o.id] = o; });
 
           // Keep local-only records (not yet saved to DB — no matching id)
-          var localOnly = prev.filter(function(o) { return o.id && !dbById[o.id]; });
+          var localOnly = prev.filter(function(o) { return o.id && !dbById[o.id] && dfIsTodayOrder(o); });
 
           // Merge: DB is source of truth, append local-only
           var merged = data.concat(localOnly);
@@ -8030,9 +8072,9 @@ window.App = function App() {
 
           // Only update state if something actually changed
           var prevMap = {};
-          prev.forEach(function(o) { if (o.id) prevMap[o.id] = o.status + "|" + o.driverId + "|" + o.scanned; });
+          prev.forEach(function(o) { if (o.id) prevMap[o.id] = o.status + "|" + o.driverId + "|" + o.scanned + "|" + (o.assignedDate||""); });
           var changed = merged.length !== prev.length || merged.some(function(o) {
-            return !prevMap[o.id] || prevMap[o.id] !== (o.status + "|" + o.driverId + "|" + o.scanned);
+            return !prevMap[o.id] || prevMap[o.id] !== (o.status + "|" + o.driverId + "|" + o.scanned + "|" + (o.assignedDate||""));
           });
           if (!changed) return prev;
           lsSet(LS_KEYS.orders, merged);
@@ -8318,6 +8360,12 @@ setOrders(function(prev) {
         }
       });
 
+      // v5.3: an undelivered order from an earlier day that is on today's PDF moves to today.
+      // Only its latest pending record moves, and only if the invoice has no record today already.
+      const carryIds = dfCarryIds(prev, newOrders, todayStr, normD);
+      const movedRows = [];
+      Object.keys(carryIds).forEach(function(inv) { todayPendingSet.add(inv); });
+
       // Step 1: update/merge existing records
       const merged = prev.map(function(o) {
         const match = newOrders.find(function(n) { return n.invoiceNo === o.invoiceNo && !n._forceInsert; });
@@ -8332,6 +8380,23 @@ setOrders(function(prev) {
             todayPendingSet.add(o.invoiceNo);
           }
           return o;
+        }
+        if (o.status === "pending" && normD(o.assignedDate||o.date||"") !== todayStr) {
+          if (!o.id || carryIds[o.invoiceNo] !== o.id) return o; // older duplicate: keep as history
+          var carryDriver = match.driverId || o.driverId;
+          var carried = {
+            ...o,
+            assignedDate: todayStr,
+            driverId: carryDriver,
+            // Same driver still holds the item, so it stays collected; a new driver must collect it
+            scanned: o.scanned === true && carryDriver === o.driverId,
+            onlineOrderNo: match.onlineOrderNo || o.onlineOrderNo || "",
+            customer: (match.customer && match.customer !== "Unknown") ? match.customer : o.customer,
+            address: match.address || o.address || "",
+            phone: match.phone || o.phone || "",
+          };
+          movedRows.push(carried);
+          return carried;
         }
         if (o.scanned === true && o.status === "pending") {
           return { ...o, onlineOrderNo: match.onlineOrderNo || o.onlineOrderNo || "" };
@@ -8362,7 +8427,7 @@ setOrders(function(prev) {
           return o;
         }
 
-        if (isReup) todayPendingSet.add(o.invoiceNo);
+        if (isReup) return o; // already has a pending record for today: keep the postponed one as history
         var updated = {
           ...o,
           onlineOrderNo: match.onlineOrderNo||o.onlineOrderNo||"",
@@ -8374,6 +8439,7 @@ setOrders(function(prev) {
           status: isReup?"pending":o.status,
           scanned: isReup?false:o.scanned,
         };
+        if (updated.id && updated.driverId !== o.driverId) movedRows.push(updated); // v5.3: save driver change
         return updated;
       });
 
@@ -8397,6 +8463,40 @@ setOrders(function(prev) {
           if (!isForce) todayPendingSet.add(fo.invoiceNo); // only block dupes for PDF orders
         }
       });
+
+      // v5.3: save moved orders. Only rows still pending in the database are touched, so a
+      // delivery recorded by the driver a moment ago is never overwritten.
+      if (movedRows.length > 0) {
+        var sbMv = getSupabase&&getSupabase();
+        if (sbMv) {
+          Promise.all(movedRows.map(function(o) {
+            return sbMv.from("orders").update({
+              assigned_date:o.assignedDate, driver_id:o.driverId||null, scanned:o.scanned||false,
+              updated_at:new Date().toISOString(),
+            }).eq("id", o.id).eq("status", "pending").select("id").then(function(res) {
+              if (!res || res.error || (res.data && res.data.length > 0)) return res;
+              // Not pending in the database: this device was behind. If it was postponed (or is
+              // missing there) or cancelled, add today's record; a delivered order is left alone.
+              return sbMv.from("orders").select("status").eq("id", o.id).then(function(q) {
+                if (!q || q.error) return q;
+                var dbStatus = q.data && q.data[0] ? q.data[0].status : null;
+                if (dbStatus && dbStatus !== "postponed" && dbStatus !== "cancelled") return q;
+                return sbMv.from("orders").upsert([{
+                  id:(o.invoiceNo + "_" + todayStr).replace(/[^a-zA-Z0-9_]/g,"_"),
+                  invoice_no:o.invoiceNo, online_order_no:o.onlineOrderNo||"", date:o.date||todayStr,
+                  assigned_date:todayStr, store:o.store||"", customer:o.customer||"", address:o.address||"",
+                  phone:o.phone||"", total:o.total||0, payment_type:o.paymentType||"Cash",
+                  original_payment_type:o.originalPaymentType||"", status:"pending", driver_id:o.driverId||null,
+                  scanned:false, note:"", created_at:new Date().toISOString(), updated_at:new Date().toISOString(),
+                }], { onConflict:"id", ignoreDuplicates:true });
+              });
+            });
+          })).then(function(rs) {
+            var bad = rs.filter(function(x){ return x && x.error; });
+            if (bad.length) { console.warn("Move to today:", bad[0].error.message); setSaveStatus("⚠️ Some orders failed to save"); setTimeout(function(){setSaveStatus("");},5000); }
+          }, function(e) { console.warn("Move to today err:", e); setSaveStatus("⚠️ Some orders failed to save"); setTimeout(function(){setSaveStatus("");},5000); });
+        }
+      }
 
       // Step 3: batch upsert fresh to Supabase
       if (fresh.length > 0) {
@@ -8710,7 +8810,7 @@ setOrders(function(prev) {
                   lsSet(LS_KEYS.orders, deduped);
                   return deduped;
                 });
-              } else {
+              } else if (data) { // null means the load failed: keep what is on screen
                 setOrders([]);
                 lsSet(LS_KEYS.orders, []);
               }
@@ -8726,7 +8826,7 @@ setOrders(function(prev) {
                 setOrders(function(prev) {
                   var dbById = {};
                   data.forEach(function(o) { if (o.id) dbById[o.id] = o; });
-                  var localOnly = prev.filter(function(o) { return o.id && !dbById[o.id]; });
+                  var localOnly = prev.filter(function(o) { return o.id && !dbById[o.id] && dfIsTodayOrder(o); });
                   var merged = data.concat(localOnly);
                   var seen = new Set();
                   merged = merged.filter(function(o) { if (!o.id||seen.has(o.id)) return false; seen.add(o.id); return true; });
