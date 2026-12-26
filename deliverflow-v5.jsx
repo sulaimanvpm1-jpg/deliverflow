@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.3 - blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.4 - POS payment with authentication code; blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -97,6 +97,7 @@ const PAYMENT_CFG = {
   "Taly":           { color:"#fff",     bg:"#1A1F2E",  border:"#2D6FD4",  label:"Taly"         },
   "Deema":          { color:"#fff",     bg:"#C0596A",  border:"#C0596A",  label:"Deema"        },
   "GoCollect":      { color:"#fff",     bg:"#E8003D",  border:"#E8003D",  label:"GoCollect"    },
+  "POS":            { color:"#fff",     bg:"#0F6E84",  border:"#0F6E84",  label:"POS"          },
   "Trikart Link":   { color:"#fff",     bg:"#6366F1",  border:"#6366F1",  label:"🔗 Trikart"   },
   "WAMD":           { color:"#F5C518",  bg:"#1B2B4B",  border:"#F5C518",  label:"WAMD"         },
   "Tap/KNET":       { color:"#fff",     bg:"#1B3A8C",  border:"#1B3A8C",  label:"Tap / KNET"   },
@@ -246,6 +247,57 @@ function playSound(sndType) {
 // Payment types that require NO cash collection from driver
 const NO_COLLECT_PAYMENTS = ["Exchange","Tabby","Taly","Deema","KNET","VISA/Mastercard","Tap/KNET"];
 const isExchange = p => p === "Exchange";
+// v5.4: POS (card machine) payments. The 6-character AUTH CODE from the merchant copy is kept
+// inside the order note as "POS Auth: 164679", so no database change is needed.
+const DF_POS_RE = /(^|\| )POS Auth: ([A-Z0-9]{6})(?= \||$)/;
+function dfCleanAuth(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
+function dfPosAuth(o) {
+  if (!o || o.paymentType !== "POS") return "";
+  var m = DF_POS_RE.exec(o.note || "");
+  return m ? m[2] : "";
+}
+function dfNoteWithoutAuth(note) { return String(note || "").replace(DF_POS_RE, "").replace(/^ \| /, ""); }
+function dfNoteWithAuth(note, code) {
+  var rest = dfNoteWithoutAuth(note);
+  return "POS Auth: " + code + (rest ? " | " + rest : "");
+}
+// v5.4: the extra amount is read back from the note, because only the note is stored in the database.
+const DF_EXTRA_RE = /(?:^|\| )Extra collected: KD (\d+(?:\.\d+)?)(?= \||$)/;
+function dfExtraFromNote(note) { var m = DF_EXTRA_RE.exec(note || ""); return m ? Number(m[1]) : 0; }
+function dfNoteWithoutExtra(note) { return String(note || "").replace(DF_EXTRA_RE, "").trim(); }
+// v5.4: one place that decides where the money of an order belongs, used by every report.
+// A split order ("Split: Cash KD 5.000 + GoCollect KD 10.000") is divided between cash and its link;
+// the link part is the rest of the order total, so the parts always add up to the total.
+const DF_PAY_KEYS = ["cash","knet","visa","pos","deema","tabby","taly","gocollect","trikart","wamd","other"];
+function dfPayKey(p) {
+  var l = String(p || "").toLowerCase();
+  if (l === "cash" || l === "cod") return "cash";
+  if (l === "pos") return "pos";
+  if (l.includes("knet")) return "knet";
+  if (l.includes("visa") || l.includes("mastercard")) return "visa";
+  if (l.includes("deema")) return "deema";
+  if (l.includes("tabby")) return "tabby";
+  if (l.includes("taly")) return "taly";
+  if (l.includes("gocollect")) return "gocollect";
+  if (l.includes("trikart")) return "trikart";
+  if (l.includes("wamd")) return "wamd";
+  return "other";
+}
+function dfPaySums(list) {
+  var out = { total:0 };
+  DF_PAY_KEYS.forEach(function(k) { out[k] = 0; });
+  list.forEach(function(o) {
+    var total = Number(o.total) || 0;
+    var m = /^Split: Cash KD ([\d.]+) \+ (.+?) KD [\d.-]+$/.exec(o.paymentType || "");
+    out.total += total;
+    if (m) {
+      var cash = Math.min(Number(m[1]) || 0, total);
+      out.cash += cash;
+      out[dfPayKey(m[2])] += total - cash;
+    } else out[dfPayKey(o.paymentType)] += total;
+  });
+  return out;
+}
 const STORES = ["All Stores","ReStore Online","Trikart Online","Webstore Online","GadgetPro Online"];
 const KUWAIT_AREAS = [
   ["south abdullah mubarak","Abdullah Al-Mubarak"],
@@ -1591,6 +1643,7 @@ var DF_ICONS = {
   cash:      <g><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.8v4.4M17.5 9.8v4.4"/></g>,
   link:      <g><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1-1"/></g>,
   split:     <g><rect x="2.5" y="5" width="12" height="8" rx="1.6"/><circle cx="8.5" cy="9" r="1.7"/><path d="M13.5 17.5a2.6 2.6 0 0 0 3.7 0l2.3-2.3a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M11.5 19.6"/></g>,
+  pos:       <g><rect x="6" y="3" width="12" height="18" rx="2.2"/><path d="M9 7h6v3H9z"/><path d="M9.2 13.6h.01M12 13.6h.01M14.8 13.6h.01M9.2 17h.01M12 17h.01M14.8 17h.01"/></g>,
   prepaid:   <g><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.6"/></g>,
   fuel:      <g><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20"/><path d="M4 20h11M7.5 8h4"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8.5L18.5 6"/></g>,
   parking:   <g><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.5V7.5h3a2.6 2.6 0 0 1 0 5.2h-3"/></g>,
@@ -1824,7 +1877,7 @@ var DF_3D_TONES = {
   slate:["#A3AEC2","#5B6678","rgba(91,102,120,.3)"], orange:["#FFAA70","#E5602A","rgba(229,96,42,.32)"],
   sky:["#74CCFF","#1F8FE0","rgba(31,143,224,.32)"], wa:["#4BE38A","#128C7E","rgba(18,140,126,.32)"]
 };
-var DF_3D_DEFAULT = { cash:"amber", link:"purple", split:"teal", prepaid:"green", fuel:"orange", parking:"blue", toll:"slate", carwash:"sky",
+var DF_3D_DEFAULT = { cash:"amber", link:"purple", split:"teal", pos:"blue", prepaid:"green", fuel:"orange", parking:"blue", toll:"slate", carwash:"sky",
   wrench:"purple", receipt:"slate", user:"blue", phone:"green", globe:"teal", calendar:"orange", hash:"purple", id:"blue", doc:"amber",
   alert:"red", box:"amber", car:"blue", truck:"blue", bike:"blue", inbox:"slate", chat:"wa", send:"wa", trophy:"amber", check:"green", plus:"amber", card:"teal" };
 function DF3DIcon({ name, size, tone }) {
@@ -3673,6 +3726,8 @@ function EditOrderModal({ order, onSave, onClose }) {
   const [payType,    setPayType]    = useState(order.paymentType || "Cash");
   const [amount,     setAmount]     = useState(order.total !== undefined && order.total !== null ? String(order.total) : "");
   const [amountErr,  setAmountErr]  = useState("");
+  const [authCode,   setAuthCode]   = useState(dfPosAuth(order)); // v5.4
+  const [authErr,    setAuthErr]    = useState("");
   const [area,       setArea]       = useState("");
   const [areaSearch, setAreaSearch] = useState("");
   const [showAreaDrop, setShowAreaDrop] = useState(false);
@@ -3681,7 +3736,8 @@ function EditOrderModal({ order, onSave, onClose }) {
   const filteredAreas = ALL_AREAS.filter(function(a) { return a.toLowerCase().includes(areaSearch.toLowerCase()); });
 
   // Payment options: all known payment types + the order's current one (if non-standard)
-  var payOptions = Object.keys(PAYMENT_CFG);
+  // v5.4: POS is chosen when the order is delivered, so it is only offered here to correct a delivered order
+  var payOptions = Object.keys(PAYMENT_CFG).filter(function(p) { return p !== "POS" || order.status === "delivered" || order.paymentType === "POS"; });
   if (order.paymentType && payOptions.indexOf(order.paymentType) === -1) payOptions = [order.paymentType].concat(payOptions);
 
   function save() {
@@ -3689,6 +3745,7 @@ function EditOrderModal({ order, onSave, onClose }) {
     var amtStr = String(amount).trim();
     var amtNum = Number(amtStr);
     if (amtStr === "" || isNaN(amtNum) || amtNum < 0) { setAmountErr("Enter a valid amount (0 or more)"); return; }
+    if (payType === "POS" && authCode.length !== 6) { setAuthErr("Enter the 6-character authentication code"); return; }
     var fullAddress = addr.trim() + (area ? ", " + area : "");
     var fields = {
       onlineOrderNo: oo.trim(),
@@ -3699,6 +3756,11 @@ function EditOrderModal({ order, onSave, onClose }) {
     // Only include payment/amount when actually changed, so nothing else is affected
     if (payType && payType !== order.paymentType) fields.paymentType = payType;
     if (amtNum !== Number(order.total)) fields.total = amtNum;
+    if (payType === "POS") {
+      if (authCode !== dfPosAuth(order)) fields.note = dfNoteWithAuth(order.note, authCode);
+    } else if (order.paymentType === "POS") {
+      fields.note = dfNoteWithoutAuth(order.note);
+    }
     onSave(order.id || order.invoiceNo, fields);
     onClose();
   }
@@ -3753,6 +3815,16 @@ function EditOrderModal({ order, onSave, onClose }) {
         </div>
         {amountErr && (
           <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginTop:-8, marginBottom:12 }}>{amountErr}</div>
+        )}
+
+        {payType === "POS" && (
+          <div style={{ marginBottom:14 }}>
+            <label htmlFor="df-edit-auth" style={labelStyle}>POS authentication code</label>
+            <input id="df-edit-auth" type="text" value={authCode} onChange={function(e){ setAuthCode(dfCleanAuth(e.target.value)); setAuthErr(""); }}
+              placeholder="e.g. 164679" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              style={Object.assign({}, inputStyle, { fontWeight:700, letterSpacing:3 }, authErr ? { borderColor:"#D12F2F" } : {})} />
+            {authErr && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:12, marginTop:5 }}>{authErr}</div>}
+          </div>
         )}
 
         {/* Area picker */}
@@ -4283,38 +4355,43 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
   const [partialReason,setPartialReason] = useState("");
   const [otherReason,  setOtherReason]  = useState("");
   const [extraAmt,     setExtraAmt]    = useState("");
+  const [authCode,     setAuthCode]    = useState(""); // v5.4: POS authentication code
   const [showCivilId,  setShowCivilId] = useState(false); // after delivery confirmed
   const isCOD   = (order.paymentType === "Cash" || order.paymentType === "COD") && !isExchange(order.paymentType);
   const total   = Number(order.total);
   const actualNum = parseFloat(actualAmt) || 0;
   const cashNum  = parseFloat(cashAmt) || 0;
-  const linkNum  = total - cashNum;
-  const splitValid = cashNum > 0 && cashNum < total && splitLink;
+  const dueNum   = partialMode && actualNum > 0 && actualNum < total ? actualNum : total; // v5.4: split the amount really collected
+  const linkNum  = dueNum - cashNum;
+  const splitValid = cashNum > 0 && cashNum < dueNum && splitLink;
 
   function buildPaymentLabel() {
     if (!payMode) return null;
     if (payMode === "full_link") return linkPlatform ? linkPlatform + " (Link)" : null;
     if (payMode === "split")     return splitValid ? "Split: Cash " + fmt(cashNum) + " + " + splitLink + " " + fmt(linkNum) : null;
     if (payMode === "pre_paid")  return linkPlatform ? linkPlatform : null;
+    if (payMode === "pos")       return authCode.length === 6 ? "POS" : null;
     return null;
   }
   const finalPayment = buildPaymentLabel();
   const canConfirm = status && (status !== "delivered" || !isCOD || !payMode || payMode === "" ||
     (payMode === "full_link" && linkPlatform) ||
     (payMode === "split" && splitValid) ||
-    (payMode === "pre_paid" && linkPlatform));
+    (payMode === "pre_paid" && linkPlatform) ||
+    (payMode === "pos" && authCode.length === 6));
 
   function handleConfirm() {
     if (!canConfirm) return;
     var fullNote = note;
     if (partialMode && actualNum > 0 && actualNum < total) {
-      var reasonText = partialReason === "Other" ? (otherReason || "Other") : partialReason;
+      var reasonText = partialReason === "Other" ? (otherReason.replace(/\|/g, "/").slice(0, 200) || "Other") : partialReason;
       fullNote = (note ? note + " | " : "") + "Partial delivery: KD " + actualNum.toFixed(3) + " of KD " + total.toFixed(3) + (reasonText ? " (" + reasonText + ")" : "");
     }
     var extraNum = parseFloat(extraAmt) || 0;
     if (extraNum > 0) {
       fullNote = (fullNote ? fullNote + " | " : "") + "Extra collected: KD " + extraNum.toFixed(3);
     }
+    if (status === "delivered" && finalPayment === "POS") fullNote = dfNoteWithAuth(fullNote, authCode);
     onUpdate(order.id||order.invoiceNo, status, fullNote, finalPayment || null, (partialMode && actualNum > 0 && actualNum < total) ? actualNum : null, extraNum > 0 ? extraNum : null);
     // Show Civil ID collection step after delivery
     if (status === "delivered") {
@@ -4343,7 +4420,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
             {[["delivered","Delivered","#1E9E5A","#E4F6EC","Handed over"],["postponed","Postponed","#6D4FD8","#EEE9FD","Retry later"],["cancelled","Cancelled","#C7372A","#FCE6E3","Not delivered"]].map(function(item) {
               var s=item[0], l=item[1], c=item[2], tint=item[3], sub=item[4];
               return (
-                <button key={s} onClick={function(){ setStatus(s); setPayMode(""); setLinkPlatform(""); }}
+                <button key={s} onClick={function(){ setStatus(s); setPayMode(""); setLinkPlatform(""); setAuthCode(""); }}
                   aria-pressed={status===s}
                   style={{ height:64, background:status===s?tint:"#FFFFFF", border:"2px solid "+(status===s?c:"transparent"), borderRadius:18, padding:"0 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
                   <div style={{ fontFamily:DF_F, color:"#111317", fontSize:13, fontWeight:700 }}>{l}</div>
@@ -4359,15 +4436,16 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
               <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#A86400", fontSize:13, fontWeight:700, marginBottom:10, display:"flex", alignItems:"center", gap:8 }}>
                 <DF3DIcon name="cash" size={24} /> How was payment collected?
               </div>
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(3,minmax(0,1fr))", gap:8, marginBottom:12 }}>
                 {[
                   { id:"",          label:"cash",    sub:"Cash Only",   color:"#A86400" },
+                  { id:"pos",       label:"pos",     sub:"POS",         color:"#0F6E84" },
                   { id:"full_link", label:"link",    sub:"Link Only",   color:"#A855F7" },
                   { id:"split",     label:"split",   sub:"Split",       color:"#08739A" },
                   { id:"pre_paid",  label:"prepaid", sub:"Pre-Paid",    color:"#0B7A54" },
                 ].map(function(opt) {
                   return (
-                    <button key={opt.id} onClick={function(){ setPayMode(opt.id); setLinkPlatform(""); setSplitLink(""); setCashAmt(""); }}
+                    <button key={opt.id} onClick={function(){ setPayMode(opt.id); setLinkPlatform(""); setSplitLink(""); setCashAmt(""); setAuthCode(""); }}
                       style={{ background:payMode===opt.id?(opt.color+"20"):"rgba(17,19,23,.055)", border:payMode===opt.id?("2px solid "+opt.color):"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"10px 6px", cursor:"pointer", textAlign:"center" }}>
                       <div style={{ display:"flex", justifyContent:"center", marginBottom:6 }}><DF3DIcon name={opt.label} size={34} /></div>
                       <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:payMode===opt.id?opt.color:"rgba(17,19,23,.9)", fontSize:10, fontWeight:700 }}>{opt.sub}</div>
@@ -4375,6 +4453,21 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
                   );
                 })}
               </div>
+
+              {/* POS — authentication code from the merchant copy */}
+              {payMode === "pos" && (
+                <div>
+                  <label htmlFor="df-pos-auth" style={{ display:"block", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>AUTHENTICATION CODE</label>
+                  <input id="df-pos-auth" type="text" value={authCode} onChange={function(e){ setAuthCode(dfCleanAuth(e.target.value)); }}
+                    placeholder="e.g. 164679" autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false}
+                    style={{ width:"100%", boxSizing:"border-box", background:"#FFFFFF", border:"1.5px solid " + (authCode.length === 6 ? "#0F6E84" : "rgba(17,19,23,.195)"), borderRadius:10, padding:"12px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:20, fontWeight:700, letterSpacing:4, outline:"none" }} />
+                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:authCode.length === 6 ? "#0F6E84" : "rgba(17,19,23,.65)", fontSize:12, marginTop:8 }}>
+                    {authCode.length === 6
+                      ? "✓ " + fmt(dueNum) + " by POS · Auth code " + authCode
+                      : "Enter the 6-character AUTH CODE printed under APPROVED on the merchant copy"}
+                  </div>
+                </div>
+              )}
 
               {/* Pre-Paid — pick payment method */}
               {payMode === "pre_paid" && (
@@ -4423,7 +4516,7 @@ function StatusUpdateModal({ order, onUpdate, onClose, driverName }) {
                   <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>CASH AMOUNT RECEIVED</div>
                   <input type="number" value={cashAmt} onChange={function(e){ setCashAmt(e.target.value); }} placeholder={"e.g. " + fmt(total/2)}
                     style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, marginBottom:10, boxSizing:"border-box" }} />
-                  {cashNum > 0 && cashNum < total && (
+                  {cashNum > 0 && cashNum < dueNum && (
                     <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:10 }}>
                       Link amount: <span style={{ color:"#08739A", fontWeight:600 }}>{fmt(linkNum)}</span>
                     </div>
@@ -4928,7 +5021,9 @@ function OrderRow({ o, i }) {
   const isEx = isExchange(o.paymentType)||isExchange(o.originalPaymentType);
   const st   = isEx ? "exchange" : o.status;
   const sc   = RP_ST[st] || RP_ST.pending;
-  const note = o.extraAmount > 0 ? "+ KD " + Number(o.extraAmount).toFixed(3) + " extra" + (o.note ? " · " + o.note : "") : (o.note || "");
+  const auth = dfPosAuth(o);
+  const oNote = dfNoteWithoutExtra(auth ? dfNoteWithoutAuth(o.note) : o.note); // code is shown under Payment instead
+  const note = o.extraAmount > 0 ? "+ KD " + Number(o.extraAmount).toFixed(3) + " extra" + (oNote ? " · " + oNote : "") : oNote;
   return (
     <tr style={{ background:i%2===0 ? "#FFFFFF" : "#F8F9FB" }}>
       <td style={Object.assign({}, RP_TD, { color:"#6B7280" })}>{o.date || ""}</td>
@@ -4938,7 +5033,7 @@ function OrderRow({ o, i }) {
         ? <span style={{ background:"#E4EBFD", color:"#2546C4", borderRadius:6, padding:"1px 6px", fontWeight:700, fontSize:10 }}>{o.onlineOrderNo}</span>
         : <span style={{ color:"#B3B9C3" }}>—</span>}</td>
       <td style={Object.assign({}, RP_TD, { fontWeight:700, color:"#111317", textAlign:"right", whiteSpace:"nowrap" })}>{"KD " + Number(o.total).toFixed(3)}</td>
-      <td style={Object.assign({}, RP_TD, { fontSize:10 })}>{o.paymentType}</td>
+      <td style={Object.assign({}, RP_TD, { fontSize:10 })}>{o.paymentType}{auth && <div style={{ fontWeight:700, color:"#111317", whiteSpace:"nowrap" }}>Auth {auth}</div>}</td>
       <td style={RP_TD}><span style={{ background:sc.bg, color:sc.fg, borderRadius:999, padding:"2px 8px", fontWeight:700, fontSize:9.5, whiteSpace:"nowrap" }}>{sc.label}</span></td>
       <td style={Object.assign({}, RP_TD, { color:"#6B7280", fontSize:10 })}>{note}</td>
     </tr>
@@ -5141,18 +5236,12 @@ function ReportPreview({ data, onClose }) {
           var sCancOrds = allStoreOrds.filter(function(o){ return o.status==="cancelled"; });
           var sPostOrds = allStoreOrds.filter(function(o){ return o.status==="postponed"; });
           var sPendOrds = allStoreOrds.filter(function(o){ return o.status==="pending"; });
-          function sum(f){ return sDelOrds.filter(f).reduce(function(a,o){ return a+Number(o.total); },0); }
-          var sCash  = sum(function(o){ return o.paymentType==="Cash"||o.paymentType==="COD"; });
-          var sKnet  = sum(function(o){ return o.paymentType==="KNET"||o.paymentType==="Tap/KNET"; });
-          var sDeema = sum(function(o){ return o.paymentType==="Deema"; });
-          var sTabby = sum(function(o){ return o.paymentType==="Tabby"; });
-          var sTaly  = sum(function(o){ return o.paymentType==="Taly"; });
-          var sVisa  = sum(function(o){ return o.paymentType==="VISA/Mastercard"; });
-          var sLink  = sum(function(o){ return o.paymentType==="GoCollect"||o.paymentType?.includes("Link")||o.paymentType?.includes("WAMD"); });
+          var ps     = dfPaySums(sDelOrds);
+          var sLink  = ps.gocollect + ps.trikart + ps.wamd;
           var sExtra = allStoreOrds.filter(function(o){ return o.extraAmount>0; }).reduce(function(a,o){ return a+Number(o.extraAmount||0); },0);
-          var sTotal = sCash+sKnet+sDeema+sTabby+sTaly+sVisa+sLink;
+          var sTotal = ps.total;
           var groups = [["delivered","Delivered",sDelOrds],["exchange","Exchange",sExOrds],["cancelled","Cancelled",sCancOrds],["postponed","Postponed",sPostOrds],["pending","Pending (not delivered)",sPendOrds]];
-          var pays = [["Cash",sCash],["KNET",sKnet],["Deema",sDeema],["Tabby",sTabby],["Taly",sTaly],["VISA/MC",sVisa],["Link",sLink],["Extra",sExtra]].filter(function(p){ return p[1] > 0; });
+          var pays = [["Cash",ps.cash],["KNET",ps.knet],["Deema",ps.deema],["Tabby",ps.tabby],["Taly",ps.taly],["VISA/MC",ps.visa],["Link",sLink],["POS",ps.pos],["Other",ps.other],["Extra",sExtra]].filter(function(p){ return p[1] > 0; });
           var counts = [sDelOrds.length+" delivered"].concat(sCancOrds.length?[sCancOrds.length+" cancelled"]:[], sPostOrds.length?[sPostOrds.length+" postponed"]:[], sPendOrds.length?[sPendOrds.length+" pending"]:[], sExOrds.length?[sExOrds.length+" exchange"]:[]).join(" · ");
           return (
             <div key={store} style={{ border:"1px solid #E1E5EA", borderRadius:14, overflow:"hidden", marginBottom:10, pageBreakInside:"avoid" }}>
@@ -5290,9 +5379,11 @@ function DayClosingTab({ orders, driverId, driverName }) {
     var postponed  = storeOrders.filter(function(o){ return o.status === "postponed"; });
     var pending    = storeOrders.filter(function(o){ return o.status === "pending"; });
     var totalAmt   = delivered.reduce(function(a,o){ return a + Number(o.total); }, 0);
-    var cashAmt    = delivered.filter(function(o){ return o.paymentType==="Cash"||o.paymentType==="COD"; }).reduce(function(a,o){ return a+Number(o.total); },0);
-    var onlineAmt  = totalAmt - cashAmt;
-    return { storeOrders, delivered, exchange, cancelled, postponed, pending, totalAmt, cashAmt, onlineAmt };
+    var cashAmt    = dfPaySums(delivered).cash;
+    var posOrders  = delivered.filter(function(o){ return o.paymentType==="POS"; });
+    var posAmt     = posOrders.reduce(function(a,o){ return a+Number(o.total); },0);
+    var onlineAmt  = totalAmt - cashAmt - posAmt;
+    return { posOrders, posAmt, storeOrders, delivered, exchange, cancelled, postponed, pending, totalAmt, cashAmt, onlineAmt };
   }
 
   function buildMessage(store, stats) {
@@ -5312,8 +5403,12 @@ function DayClosingTab({ orders, driverId, driverName }) {
       "*COLLECTION SUMMARY*",
       "*Cash (COD):* KD " + stats.cashAmt.toFixed(3),
       "*Online/Link:* KD " + stats.onlineAmt.toFixed(3),
-      "*Total:* KD " + stats.totalAmt.toFixed(3),
     ];
+    if (stats.posOrders.length) {
+      lines.push("*POS:* KD " + stats.posAmt.toFixed(3));
+      stats.posOrders.forEach(function(o){ lines.push("  #" + o.invoiceNo + " - KD " + Number(o.total).toFixed(3) + " - Auth " + (dfPosAuth(o) || "missing")); });
+    }
+    lines.push("*Total:* KD " + stats.totalAmt.toFixed(3));
     return lines.join("\n");
   }
 
@@ -5441,6 +5536,12 @@ function DayClosingTab({ orders, driverId, driverName }) {
                 <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name="card" size={20} />Online/Link</span>
                 <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:12, fontWeight:700 }}>KD {stats.onlineAmt.toFixed(3)}</span>
               </div>
+              {stats.posOrders.length > 0 && (
+                <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name="pos" size={20} />POS</span>
+                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0F6E84", fontSize:12, fontWeight:700 }}>KD {stats.posAmt.toFixed(3)}</span>
+                </div>
+              )}
             </div>
 
             {/* Send button - use <a> tag for reliable mobile WA opening */}
@@ -5477,9 +5578,9 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
   const pending     = myOrders.filter(o => o.status === "pending" && !o.scanned);
   const exchangeOrders = myOrders.filter(o => isExchange(o.paymentType) || isExchange(o.originalPaymentType));
   const nonExchange = delivered.filter(o => !isExchange(o.paymentType) && !isExchange(o.originalPaymentType));
-  const cod         = nonExchange.filter(o => (o.paymentType === "Cash" || o.paymentType === "COD") && !o.originalPaymentType).reduce((a,o) => a+Number(o.total), 0);
-  const codConverted = nonExchange.filter(o => o.originalPaymentType && (o.originalPaymentType==="Cash"||o.originalPaymentType==="COD")).reduce((a,o) => a+Number(o.total), 0);
-  const nonCash     = nonExchange.filter(o => o.paymentType !== "Cash" && o.paymentType !== "COD" && !o.originalPaymentType).reduce((a,o) => a+Number(o.total), 0);
+  const paySums     = dfPaySums(nonExchange);
+  const cod         = paySums.cash;
+  const cardLink    = paySums.total - paySums.cash;
   const rate        = myOrders.length > 0 ? Math.round(delivered.length/myOrders.length*100) : 0;
   const totalExpenses = (expenses||[]).reduce((a,e)=>a+Number(e.amount),0);
   const commission    = calcCommission(nonExchange.length); // exchange orders excluded
@@ -5504,17 +5605,19 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
     const STORE_ORDER   = ["Trikart Online","ReStore Online","Webstore Online"];
     const allStores     = [...new Set(myOrders.map(o=>o.store).filter(Boolean))];
     const orderedStores = [...STORE_ORDER.filter(s=>allStores.includes(s)), ...allStores.filter(s=>!STORE_ORDER.includes(s))];
+    const ps = dfPaySums(nonExDel);
     const collectionRows = [
-      { label:"Cash in Hand (COD)",  amt: nonExDel.filter(o=>(o.paymentType==="Cash"||o.paymentType==="COD")&&!o.originalPaymentType).reduce((a,o)=>a+Number(o.total),0) },
-      { label:"KNET",                amt: nonExDel.filter(o=>o.paymentType==="KNET").reduce((a,o)=>a+Number(o.total),0) },
-      { label:"VISA / Mastercard",   amt: nonExDel.filter(o=>o.paymentType==="VISA/Mastercard").reduce((a,o)=>a+Number(o.total),0) },
-      { label:"Deema",               amt: nonExDel.filter(o=>o.paymentType==="Deema").reduce((a,o)=>a+Number(o.total),0) },
-      { label:"Tabby",               amt: nonExDel.filter(o=>o.paymentType==="Tabby").reduce((a,o)=>a+Number(o.total),0) },
-      { label:"Taly",                amt: nonExDel.filter(o=>o.paymentType==="Taly").reduce((a,o)=>a+Number(o.total),0) },
-      { label:"GoCollect (Link)",    amt: nonExDel.filter(o=>o.paymentType?.includes("GoCollect")).reduce((a,o)=>a+Number(o.total),0) },
-      { label:"Trikart Link",        amt: nonExDel.filter(o=>o.paymentType?.includes("Trikart Link")).reduce((a,o)=>a+Number(o.total),0) },
-      { label:"WAMD (Link)",         amt: nonExDel.filter(o=>o.paymentType?.includes("WAMD")).reduce((a,o)=>a+Number(o.total),0) },
-      { label:"Split (Cash+Link)",   amt: nonExDel.filter(o=>o.paymentType?.startsWith("Split")).reduce((a,o)=>a+Number(o.total),0) },
+      { label:"Cash in Hand (COD)",  amt: ps.cash },
+      { label:"KNET",                amt: ps.knet },
+      { label:"VISA / Mastercard",   amt: ps.visa },
+      { label:"POS (card machine)",  amt: ps.pos },
+      { label:"Deema",               amt: ps.deema },
+      { label:"Tabby",               amt: ps.tabby },
+      { label:"Taly",                amt: ps.taly },
+      { label:"GoCollect (Link)",    amt: ps.gocollect },
+      { label:"Trikart Link",        amt: ps.trikart },
+      { label:"WAMD (Link)",         amt: ps.wamd },
+      { label:"Other",               amt: ps.other },
       { label:"⚡ Extra Collected",   amt: myOrders.filter(o=>o.extraAmount>0).reduce((a,o)=>a+Number(o.extraAmount||0),0) },
     ].filter(r => r.amt > 0);
     return { drvName, myOrders, deliveredOrds, cancelledOrds, postponedOrds, pendingOrds, exchangeOrds, nonExDel, orderedStores, collectionRows, comm, myExpenses, totalExpAmt, successRate: myOrders.length>0?Math.round(deliveredOrds.length/myOrders.length*100):0 };
@@ -5530,7 +5633,7 @@ function DriverReportTab({ orders, driverId, expenses, onOpenReport }) {
         var frac = myOrders.length > 0 ? delivered.length / myOrders.length : 0;
         var rows = [
           ["Cash collected", fmt(cod), "#111317"],
-          ["Card / link", fmt(nonCash + codConverted), "#111317"],
+          ["Card / link", fmt(cardLink), "#111317"],
           ["Expenses", totalExpenses > 0 ? "− " + fmt(totalExpenses) : fmt(0), totalExpenses > 0 ? "#A3261B" : "#111317"],
           ["Commission", fmt(commission && commission.amount ? commission.amount : 0), "#136C3A"],
         ];
@@ -5790,7 +5893,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.3";
+var DF_VERSION = "5.4";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -6535,7 +6638,7 @@ function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, on
         const done         = dOrders.filter(o => o.status === "delivered").length;
         const doneNoEx     = dOrders.filter(o => o.status === "delivered" && !isExchange(o.paymentType) && !isExchange(o.originalPaymentType)).length;
         const scanned      = dOrders.filter(o => o.scanned).length;
-        const cash         = dOrders.filter(o=>o.status==="delivered"&&(o.paymentType==="Cash"||o.paymentType==="COD")&&!o.originalPaymentType).reduce((a,o)=>a+Number(o.total),0);
+        const cash         = dfPaySums(dOrders.filter(o => o.status === "delivered")).cash;
         const dExp         = expenses.filter(e => e.driverId === d.id);
         const dExpAmt      = dExp.reduce((a,e)=>a+Number(e.amount),0);
         const comm         = calcCommission(doneNoEx);
@@ -7418,7 +7521,7 @@ async function dbLoadOrders() {
     address: r.address, phone: r.phone, total: Number(r.total),
     paymentType: r.payment_type, originalPaymentType: r.original_payment_type||"",
     status: r.status, driverId: r.driver_id, scanned: r.scanned||false,
-    note: r.note||"", deliveredAt: r.delivered_at, updatedAt: r.updated_at,
+    note: r.note||"", extraAmount: dfExtraFromNote(r.note), deliveredAt: r.delivered_at, updatedAt: r.updated_at,
   }; });
 }
 
@@ -7784,7 +7887,7 @@ window.App = function App() {
               address: r.address, phone: r.phone, total: Number(r.total),
               paymentType: r.payment_type, originalPaymentType: r.original_payment_type||"",
               status: r.status, driverId: r.driver_id, scanned: r.scanned||false,
-              note: r.note||"",
+              note: r.note||"", extraAmount: dfExtraFromNote(r.note),
             };
             // Generate admin notification for status changes from other devices
             var ALERT_STATUSES = ["delivered","cancelled","postponed"];
@@ -8233,7 +8336,7 @@ window.App = function App() {
       var pending    = dOrds.filter(function(o) { return o.status === "pending"; });
       var exchange   = dOrds.filter(function(o) { return isExchange(o.paymentType); });
       var nonExDel   = delivered.filter(function(o) { return !isExchange(o.paymentType) && !isExchange(o.originalPaymentType); });
-      var cashCOD    = delivered.filter(function(o) { return (o.paymentType==="Cash"||o.paymentType==="COD") && !o.originalPaymentType; }).reduce(function(a,o) { return a+Number(o.total); }, 0);
+      var cashCOD    = dfPaySums(delivered).cash;
       var dExp       = (currentExpenses||[]).filter(function(e) { return e.driverId === d.id; });
       var totalExp   = dExp.reduce(function(a,e) { return a+Number(e.amount); }, 0);
       var comm       = calcCommission(nonExDel.length);
@@ -8331,7 +8434,7 @@ window.App = function App() {
               date:r.date, assignedDate:r.assigned_date||r.date||"", store:r.store, customer:r.customer||"",
               address:r.address||"", phone:r.phone||"", total:Number(r.total),
               paymentType:r.payment_type, originalPaymentType:r.original_payment_type||"",
-              status:r.status, driverId:r.driver_id, scanned:r.scanned||false, note:r.note||"" };
+              status:r.status, driverId:r.driver_id, scanned:r.scanned||false, note:r.note||"", extraAmount:dfExtraFromNote(r.note) };
           }));
         });
       }
@@ -8595,7 +8698,7 @@ setOrders(function(prev) {
             ...(status==="delivered" ? { deliveredAt: new Date().toISOString() } : {}),
             ...(newPaymentType ? { paymentType: newPaymentType, originalPaymentType: o.paymentType } : {}),
             ...(typeof newTotal === "number" && newTotal > 0 ? { total: newTotal, originalTotal: o.total } : {}),
-            ...(typeof extraAmount === "number" && extraAmount > 0 ? { extraAmount } : {}),
+            extraAmount: typeof extraAmount === "number" && extraAmount > 0 ? extraAmount : 0,
           };
           // Save to Supabase immediately
           dbUpdateOrder(updatedOrder.id, {
@@ -8695,6 +8798,7 @@ setOrders(function(prev) {
             if (fields.phone         !== undefined) row.phone            = fields.phone;
             if (fields.paymentType   !== undefined) row.payment_type     = fields.paymentType;
             if (fields.total         !== undefined) row.total            = fields.total;
+            if (fields.note          !== undefined) row.note             = String(fields.note || "").slice(0, 500);
             sb.from("orders").update(row).eq("id", o.id)
               .then(function(){}, function(e){ console.warn("edit order err", e); });
           }
