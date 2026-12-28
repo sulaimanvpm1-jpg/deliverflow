@@ -5893,7 +5893,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.4";
+var DF_VERSION = "5.4.1";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -8491,8 +8491,8 @@ setOrders(function(prev) {
             ...o,
             assignedDate: todayStr,
             driverId: carryDriver,
-            // Same driver still holds the item, so it stays collected; a new driver must collect it
-            scanned: o.scanned === true && carryDriver === o.driverId,
+            // v5.4.1: a new day always starts as "To collect", even for the same driver
+            scanned: false,
             onlineOrderNo: match.onlineOrderNo || o.onlineOrderNo || "",
             customer: (match.customer && match.customer !== "Unknown") ? match.customer : o.customer,
             address: match.address || o.address || "",
