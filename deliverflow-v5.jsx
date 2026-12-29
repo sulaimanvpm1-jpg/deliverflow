@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /* BUILD: 2026-04-29-002 */
 /* 
-   DeliverFlow v5.4 - POS payment with authentication code; blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
+   DeliverFlow v5.6 - Settings, server sign-in, vehicles, daily vehicle choice, true last location. v5.4 - POS payment with authentication code; blue design + Kuwait-time sky + live clock, 3D tiles (Dec 2026). Previous version: deliverflow-v3.jsx
    Admin: Upload PDF -> Parse Orders -> Assign Driver
    Driver: Arrive at Warehouse -> Scan/Confirm Orders -> Deliver
  */
@@ -1022,9 +1022,27 @@ function LabelScanner({ onExtracted, onError, tile }) {
     var file = e.target.files && e.target.files[0];
     if (!file) return;
 
+    var token = dfToken();
+    if (token) { // v5.6: the key stays on the server
+      e.target.value = "";
+      setScanning(true);
+      dfPicture(file, 1600).then(function(pic) {
+        if (!pic) throw new Error("That photo could not be read. Please enter details manually.");
+        return fetch(SUPABASE_URL + "/functions/v1/label-scan", { method:"POST", headers:{ "Content-Type":"application/json", "apikey":SUPABASE_ANON, "Authorization":"Bearer " + SUPABASE_ANON },
+          body:JSON.stringify({ token:token, type:"image/jpeg", image:pic.split(",")[1] }) });
+      }).then(function(res) {
+        return res.json().catch(function() { return {}; }).then(function(d) {
+          if (!res.ok) throw new Error(d.error || "Label scanning is not set up yet. Please enter details manually.");
+          var got; try { got = JSON.parse(String(d.text || "").replace(/```json|```/g, "").trim()); } catch (x) {}
+          if (!got) throw new Error("Could not read label. Please enter details manually.");
+          setScanning(false); onExtracted(got);
+        });
+      }).catch(function(err) { setScanning(false); onError && onError(err instanceof TypeError ? "No internet connection. Please enter details manually." : err.message); });
+      return;
+    }
     var apiKey = getApiKey();
     if (!apiKey) {
-      onError && onError("No API key set. Go to Admin → Vehicles tab → API Key Settings and enter your Anthropic API key.");
+      onError && onError("Label scanning is not set up yet. Please enter details manually.");
       e.target.value = "";
       return;
     }
@@ -1059,7 +1077,7 @@ function LabelScanner({ onExtracted, onError, tile }) {
           return res.text().then(function(t) {
             var msg = t;
             try { msg = JSON.parse(t).error && JSON.parse(t).error.message || t; } catch(e2) {}
-            throw new Error(res.status === 401 ? "Invalid API key. Check Admin → Vehicles → API Key Settings." : "API error " + res.status + ": " + msg);
+            throw new Error(res.status === 401 ? "Label scanning needs a new key. Please enter details manually." : "API error " + res.status + ": " + msg);
           });
         }
         return res.json();
@@ -1669,7 +1687,8 @@ var DF_ICONS = {
   car:       <g><path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></g>,
   history:   <g><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4l3 2"/></g>,
   more:      <g><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></g>,
-  check:     <path d="M5 12.5l4.5 4.5L19 7"/>
+  check:     <path d="M5 12.5l4.5 4.5L19 7"/>,
+  settings:  <g><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></g>
 };
 
 function DFIcon({ name, size, color, width }) {
@@ -2081,8 +2100,8 @@ function DFTabs({ tabs, active, onPick }) {
 // Floating dark bottom bar. items: [{ id, label, icon, badge }]
 function DFFloatNav({ items, active, onPick, activeLabel }) {
   return (
-    <nav aria-label="Main" style={{ position:"absolute", left:0, right:0, bottom:"calc(env(safe-area-inset-bottom, 0px) + 14px)", display:"flex", justifyContent:"center", padding:"0 16px", pointerEvents:"none", zIndex:30 }}>
-      <div style={{ width:"100%", maxWidth:560, height:64, borderRadius:999, background:"#111317", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 8px", boxShadow:"0 10px 30px rgba(17,19,23,.25)", pointerEvents:"auto", gap:2 }}>
+    <nav aria-label="Main" style={{ position:"absolute", left:0, right:0, bottom:"calc(env(safe-area-inset-bottom, 0px) + 14px)", display:"flex", justifyContent:"center", padding:items.length > 5 ? "0 10px" : "0 16px", pointerEvents:"none", zIndex:30 }}>
+      <div style={{ width:"100%", minWidth:0, maxWidth:560, height:64, borderRadius:999, background:"#111317", display:"flex", alignItems:"center", justifyContent:"space-between", boxSizing:"border-box", padding:items.length > 5 ? "0 7px" : "0 8px", boxShadow:"0 10px 30px rgba(17,19,23,.25)", pointerEvents:"auto", gap:2 }}>
         {items.map(function(it) {
           var on = it.id === active;
           var badge = it.badge > 0 ? (
@@ -2091,14 +2110,14 @@ function DFFloatNav({ items, active, onPick, activeLabel }) {
           if (on) {
             return (
               <button key={it.id} onClick={function(){ onPick(it.id); }} aria-current="page"
-                style={{ position:"relative", height:48, borderRadius:999, border:"none", background:"#FFFFFF", display:"flex", alignItems:"center", gap:6, padding:"0 14px", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:700, cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
-                <DFIcon name={it.icon} size={18} color="#2F5BEA" />{(on && activeLabel) || it.label}{badge}
+                style={{ position:"relative", height:48, borderRadius:999, border:"none", background:"#FFFFFF", display:"flex", alignItems:"center", gap:6, padding:items.length > 5 ? "0 11px" : "0 14px", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:700, cursor:"pointer", flex:"0 1 auto", minWidth:44, whiteSpace:"nowrap" }}>
+                <span style={{ display:"flex", flexShrink:0 }}><DFIcon name={it.icon} size={18} color="#2F5BEA" /></span><span style={{ overflow:"hidden", textOverflow:"ellipsis" }}>{(on && activeLabel) || it.label}</span>{badge}
               </button>
             );
           }
           return (
             <button key={it.id} onClick={function(){ onPick(it.id); }} aria-label={it.label} title={it.label}
-              style={{ position:"relative", width:44, height:44, borderRadius:"50%", border:"none", background:"transparent", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0 }}>
+              style={{ position:"relative", flex:"1 1 0", minWidth:32, maxWidth:48, padding:0, height:48, borderRadius:24, border:"none", background:"transparent", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
               <DFIcon name={it.icon} size={20} color="#A9AEB8" />{badge}
             </button>
           );
@@ -2334,7 +2353,7 @@ function AdminUploadTab({ allOrders, onOrdersParsed, onAssignDriver, onStatusUpd
           <div style={{ marginTop:16, marginBottom:12 }}>
             <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:8 }}>ASSIGN TO DRIVER</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-              {DRIVERS.map(function(d) {
+              {DRIVERS.filter(function(d) { return d.status !== "inactive"; }).map(function(d) {
                 return (
                   <button key={d.id} onClick={function() { setAssignTo(d.id); }} style={{ display:"flex", alignItems:"center", gap:8, background:assignTo===d.id?"rgba(8,115,154,.15)":"rgba(17,19,23,.055)", border:assignTo===d.id?"1.5px solid #08739A":"1px solid rgba(17,19,23,.11)", borderRadius:12, padding:"10px 14px", cursor:"pointer" }}>
                     <div style={{ width:30, height:30, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
@@ -2595,7 +2614,7 @@ function TransferModal({ order, fromDriverId, onRequestTransfer, onClose }) {
   const [sent, setSent]         = useState(false);
 
   const ownerDriver = DRIVERS.find(d => d.id === order.driverId);
-  const otherDrivers = DRIVERS.filter(d => d.id !== fromDriverId);
+  const otherDrivers = DRIVERS.filter(d => d.id !== fromDriverId && d.status !== "inactive");
 
   function submit() {
     if (!toDriver) return;
@@ -4701,41 +4720,42 @@ function Row({ icon, label, value, highlight }) {
   );
 }
 
-function DriverProfileTab({ user, orders, expenses }) {
+function DriverProfileTab({ user, orders, expenses, onPickVehicle }) {
   const driver      = DRIVERS.find(d => d.id === user.id) || {};
-  const selVehicle = (function(){
-    try { return JSON.parse(localStorage.getItem("df_vehicle_" + user.id)) || null; } catch(e){ return null; }
-  })();
+  const S = useDFSet();
+  const mine = ((S.data && S.data.drivers) || []).filter(function(p) { return p.driver_id === user.id; })[0];
+  const veh = dfVehToday(user.id);
   const delivered   = orders.filter(o => o.status === "delivered").length;
   const totalExpAmt = expenses.reduce((a,e) => a + Number(e.amount), 0);
   const comm        = calcCommission(orders.filter(o => o.status === "delivered" && !isExchange(o.paymentType) && !isExchange(o.originalPaymentType)).length);
 
   // Daftar expiry warning
-  const daftarDate    = driver.daftarExpiry ? new Date(driver.daftarExpiry) : null;
+  const _daftar       = mine ? mine.daftar_expiry : driver.daftarExpiry;
+  const daftarDate    = _daftar ? new Date(_daftar) : null;
   const daysToExpiry  = daftarDate ? Math.ceil((daftarDate - new Date()) / 86400000) : null;
   const daftarWarning = daysToExpiry !== null && daysToExpiry <= 60;
   const daftarExpired = daysToExpiry !== null && daysToExpiry <= 0;
 
-  const vehicleIcon = driver.vehicleType === "Van" ? "truck" : driver.vehicleType === "Bike" ? "bike" : "car";
+  const vehicleIcon = dfVehIcon(veh ? veh.type : driver.vehicleType);
 
 
 
   return (
-    <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
+    <div style={{ flex:1, padding:"0 16px 20px" }}>
 
       {/* Avatar + name hero */}
       <div style={{ background:"linear-gradient(135deg,rgba(8,115,154,.08),rgba(124,58,237,.1)), #FFFFFF", border:"1px solid rgba(8,115,154,.15)", borderRadius:20, padding:24, marginBottom:16, textAlign:"center", boxShadow:"0 2px 10px rgba(20,40,90,.06)" }}>
         <div style={{ width:72, height:72, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:26, fontWeight:800, color:"#fff" }}>
-          {driver.avatar || user.name?.slice(0,2).toUpperCase()}
+          {mine && mine.photo ? <img src={mine.photo} alt="" style={{ width:72, height:72, borderRadius:"50%", objectFit:"cover" }} /> : (driver.avatar || user.name?.slice(0,2).toUpperCase())}
         </div>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:20, fontWeight:800 }}>{driver.name}</div>
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:20, fontWeight:800 }}>{driver.name || user.name}</div>
         <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:13, marginTop:4 }}>ID: {user.id.toUpperCase()}   Delivery Driver</div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginTop:10 }}>
           <span style={{ background: driver.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color: driver.status==="active"?"#0B7A54":"#5B6270", border:"1px solid " + (driver.status==="active"?"rgba(11,122,84,.3)":"rgba(107,114,128,.3)"), borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:600 }}>
             {driver.status==="active" ? "Active" : "Inactive"}
           </span>
           <span style={{ background:"rgba(47,91,234,.1)", color:"#2F5BEA", border:"1px solid rgba(47,91,234,.25)", borderRadius:20, padding:"3px 12px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12 }}>
-            <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name={vehicleIcon} size={18} />{driver.vehicleType || "-"}</span>
+            <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><DF3DIcon name={vehicleIcon} size={18} />{veh ? veh.type : user.srv ? "No vehicle yet" : driver.vehicleType || "-"}</span>
           </span>
         </div>
       </div>
@@ -4751,35 +4771,20 @@ function DriverProfileTab({ user, orders, expenses }) {
 
       {/* Vehicle Details */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Vehicle Details</div>
-        <Row icon={vehicleIcon} label="Vehicle Type"   value={driver.vehicleType} />
-        <Row icon="hash"          label="Vehicle Number" value={driver.vehicleNo} />
-        <Row icon="id"          label="License No."    value={driver.licenseNo} />
+        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", padding:"12px 0 4px" }}>Vehicle and papers</div>
+        {!mine && <Row icon={vehicleIcon} label="Vehicle Type"   value={driver.vehicleType} />}
+        {!mine && <Row icon="hash"          label="Vehicle Number" value={driver.vehicleNo} />}
+        <Row icon="id"          label="License No."    value={mine ? mine.license_no : driver.licenseNo} />
+        {mine && <Row icon="calendar" label="License expiry" value={dfNiceDate(mine.license_expiry)} />}
+        {mine && <Row icon="id" label="Civil ID expiry" value={dfNiceDate(mine.civil_id_expiry)} />}
         <Row icon="doc"          label="Daftar Renewal"
           value={daftarDate ? daftarDate.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"}) + (daysToExpiry !== null ? " (" + (daftarExpired ? "EXPIRED" : daysToExpiry+" days") + ")" : "") : "-"}
           highlight={daftarExpired ? "#D12F2F" : daftarWarning ? "#A86400" : undefined}
         />
       </div>
 
-      {/* Company Vehicle Assignment */}
-      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"14px 16px", marginBottom:14 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:12 }}>Assigned Vehicle</div>
-        {selVehicle ? (
-          <div>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{selVehicle.brand} {selVehicle.model}</div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginTop:2 }}>
-                  Plate: <span style={{ color:"#2F5BEA", fontWeight:600 }}>{selVehicle.plate}</span>   {selVehicle.color} {selVehicle.type}
-                </div>
-              </div>
-              <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>Assigned by Admin</span>
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>No vehicle assigned yet. Contact admin.</div>
-        )}
-      </div>
+      {/* v5.6: today's vehicle, chosen by the driver */}
+      <div style={{ margin:"0 -16px 2px" }}><DFVehicleBar user={user} onChange={onPickVehicle} /></div>
 
       {/* Daftar expiry alert */}
       {(daftarWarning || daftarExpired) && (
@@ -4842,7 +4847,7 @@ function DriverProfileTab({ user, orders, expenses }) {
         </div>
       )}
       <div style={{ textAlign:"center", fontFamily:DF_F, fontSize:11, color:"#8C95A6", lineHeight:1.6, margin:"18px 0 4px" }}>
-        <div style={{ fontWeight:600, color:"#5B6270" }}>Amtel Telecom For General Trading</div>
+        <div style={{ fontWeight:600, color:"#5B6270" }}>{dfCompanyName()}</div>
         <div>DeliverFlow v{DF_VERSION} · Developed by Sulaiman</div>
       </div>
     </div>
@@ -4854,7 +4859,9 @@ function DriverProfileTab({ user, orders, expenses }) {
 // Lines: DriverExpensesTab
 // ============================================================
 /*  Driver: Expenses Tab  */
-function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpense, onUpdateExpense, onDeleteExpense }) {
+function DriverExpensesTab({ user, driverId, driverName, expenses, orders, onAddExpense, onUpdateExpense, onDeleteExpense, onPickVehicle }) {
+  useDFSet();
+  const veh = dfVehToday(driverId);
   const [expType, setExpType] = useState("");
   const [amount, setAmount] = useState("");
   const [note,   setNote]   = useState("");
@@ -4872,8 +4879,9 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
   function submit() {
     if (!expType) { setErr("Select expense type"); return; }
     if (!amount || isNaN(amount) || Number(amount) <= 0) { setErr("Enter a valid amount"); return; }
+    if (dfNeedVehicle(user)) { setErr("Choose today’s vehicle first"); onPickVehicle(); return; }
     setErr("");
-    onAddExpense({ driverId, driverName, type:expType, amount: Number(amount), note });
+    onAddExpense(Object.assign({ driverId, driverName, type:expType, amount: Number(amount), note }, veh ? { vehicleId:veh.vehicleId, vehicleLabel:veh.label } : null));
     setSaved(true); setExpType(""); setAmount(""); setNote("");
     setTimeout(() => setSaved(false), 2500);
   }
@@ -4882,6 +4890,8 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
     <div style={{ flex:1, overflowY:"auto", padding:"0 16px 80px" }}>
       {/* Commission card */}
       <CommissionCard deliveredCount={delivCount} />
+
+      <div style={{ margin:"0 -16px 4px" }}><DFVehicleBar user={user} onChange={onPickVehicle} /></div>
 
       {/* Add expense form */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:16, marginBottom:16 }}>
@@ -4959,6 +4969,7 @@ function DriverExpensesTab({ driverId, driverName, expenses, orders, onAddExpens
                 <div style={{ marginRight:12 }}><DF3DIcon name={dfExpIcon(e.type)} size={36} /></div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:600 }}>{e.type}</div>
+                  {e.vehicleLabel && <DFSmall>{e.vehicleLabel}</DFSmall>}
                   {e.note && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginTop:2 }}>{e.note}</div>}
                   <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10, marginTop:2 }}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</div>
                 </div>
@@ -5303,7 +5314,7 @@ function ReportPreview({ data, onClose }) {
                     <tr key={e.id||i} style={{ background:i%2===0 ? "#FFFFFF" : "#F8F9FB" }}>
                       <td style={Object.assign({}, td, { fontWeight:600, color:"#111317" })}>{e.type}</td>
                       <td style={Object.assign({}, td, { fontWeight:700, color:"#A3261B" })}>− KD {Number(e.amount).toFixed(3)}</td>
-                      <td style={Object.assign({}, td, { color:"#4A505C" })}>{e.note || "—"}</td>
+                      <td style={Object.assign({}, td, { color:"#4A505C" })}>{[e.vehicleLabel, e.note].filter(Boolean).join(" · ") || "—"}</td>
                       <td style={Object.assign({}, td, { color:"#6B7280", fontSize:10, textAlign:"right" })}>{new Date(e.createdAt).toLocaleTimeString("en-KW",{hour:"2-digit",minute:"2-digit"})}</td>
                     </tr>
                   );
@@ -5903,7 +5914,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.5.1";
+var DF_VERSION = "5.6";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -5913,14 +5924,14 @@ function LoginScreen({ onLogin }) {
   const [pass, setPass] = useState("");
   const [err,  setErr]  = useState("");
   const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(false);
+  const [note] = useState(function() { try { var m = sessionStorage.getItem("df_signin_msg") || ""; sessionStorage.removeItem("df_signin_msg"); return m; } catch (e) { return ""; } });
+  const [showForm, setShowForm] = useState(!!note);
   const [imgOk, setImgOk] = useState(true);
 
   function doLogin() {
+    if (loading) return;
     setLoading(true);
-    setTimeout(function() {
-      performLogin(user, pass, function(e) { setErr(e); setLoading(false); }, onLogin);
-    }, 300);
+    dfSignIn(user, pass, function(e) { setErr(e); setLoading(false); }, onLogin);
   }
 
   var FONT_D = "-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif";
@@ -5963,7 +5974,7 @@ function LoginScreen({ onLogin }) {
             Driver or admin? <b style={{ color:"#fff" }}>Sign in</b>
           </button>
           <div style={{ fontFamily:FONT_T, fontSize:11, color:"#8C95A6", lineHeight:1.5 }}>
-            <div style={{ color:"#AEB6C4", fontWeight:600 }}>Amtel Telecom For General Trading</div>
+            <div style={{ color:"#AEB6C4", fontWeight:600 }}>{dfCompanyName()}</div>
             <div>DeliverFlow v{DF_VERSION} · Developed by Sulaiman</div>
           </div>
         </div>
@@ -5980,7 +5991,7 @@ function LoginScreen({ onLogin }) {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111317" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
           </div>
-          <div style={{ fontFamily:FONT_T, color:"#4A505C", fontSize:13, marginBottom:20 }}>Sign in to your workspace</div>
+          <div style={{ fontFamily:FONT_T, color:"#4A505C", fontSize:13, marginBottom:20 }}>{note || "Sign in to your workspace"}</div>
 
           <label style={{ display:"block", marginBottom:14 }}>
             <div style={{ fontFamily:FONT_T, color:"#4A505C", fontSize:12, fontWeight:600, marginBottom:6 }}>Username</div>
@@ -6023,160 +6034,106 @@ function LoginScreen({ onLogin }) {
 // SECTION 17B: LIVE DRIVER MAP
 // Uses OpenStreetMap + Leaflet (free, no API key needed)
 // ============================================================
-function LiveMapTab({ onlineDrivers, activeDrivers, orders }) {
+// Where a driver is, in words. Live = the phone sent its place in the last 2 minutes.
+function dfSpotState(s) {
+  if (!s || !s.seen) return { key:"none", label:"Not used yet", tone:"grey" };
+  var fresh = s.online && Date.now() - Date.parse(s.seen) < 120000;
+  if (s.locState === "denied") return { key:"off", label:"Location blocked", tone:"red" };
+  if (fresh && s.locState === "unavailable") return { key:"off", label:"No GPS signal", tone:"amber" };
+  if (fresh && s.latitude && Date.now() - Date.parse(s.locatedAt) < 120000) return { key:"live", label:"Live", tone:"green" };
+  return s.online ? { key:"seen", label:"Last seen", tone:"grey" } : { key:"out", label:"Signed out", tone:"grey" };
+}
+function LiveMapTab({ spots, orders }) {
   const mapRef = React.useRef(null);
   const mapInstanceRef = React.useRef(null);
   const markersRef = React.useRef({});
+  const fitted = React.useRef(false);
   const [mapReady, setMapReady] = useState(false);
-  const [noLocation, setNoLocation] = useState(false);
-
-  // Driver colors
-  const DRIVER_COLORS = ["#2F5BEA","#08739A","#15803D","#6D45D9","#A86400","#D12F2F"];
+  const [mapFail, setMapFail] = useState(false);
+  const [, tick] = useState(0);
+  const COLORS = ["#2F5BEA","#08739A","#15803D","#6D45D9","#A86400","#D12F2F"];
+  useDFSet();
+  var list = DRIVERS.filter(function(d) { return d.status !== "inactive"; });
 
   useEffect(function() {
-    // Load Leaflet CSS
+    var gone = false;
     if (!document.getElementById("leaflet-css")) {
       var link = document.createElement("link");
-      link.id = "leaflet-css";
-      link.rel = "stylesheet";
-      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      link.id = "leaflet-css"; link.rel = "stylesheet"; link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
       document.head.appendChild(link);
     }
-    // Load Leaflet JS
-    if (window.L) { setMapReady(true); return; }
-    var script = document.createElement("script");
-    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-    script.onload = function() { setMapReady(true); };
-    document.head.appendChild(script);
+    if (window.L) setMapReady(true);
+    else {
+      var script = document.createElement("script");
+      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.onload = function() { if (!gone) setMapReady(true); };
+      script.onerror = function() { if (!gone) setMapFail(true); };
+      document.head.appendChild(script);
+    }
+    var iv = setInterval(function() { tick(function(n) { return n + 1; }); }, 20000);
+    return function() {
+      gone = true; clearInterval(iv);
+      if (mapInstanceRef.current) { try { mapInstanceRef.current.remove(); } catch (e) {} mapInstanceRef.current = null; markersRef.current = {}; }
+    };
   }, []);
 
   useEffect(function() {
-    if (!mapReady || !mapRef.current) return;
-    if (mapInstanceRef.current) return; // already initialized
-    var L = window.L;
-    var map = L.map(mapRef.current, { zoomControl: true }).setView([29.3759, 47.9774], 11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '© OpenStreetMap',
-      maxZoom: 18,
-    }).addTo(map);
-    mapInstanceRef.current = map;
+    if (!mapReady || !mapRef.current || mapInstanceRef.current) return;
+    try {
+      var L = window.L, map = L.map(mapRef.current, { zoomControl:true }).setView([29.3375, 47.9774], 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"© OpenStreetMap", maxZoom:18 }).addTo(map);
+      mapInstanceRef.current = map;
+      setTimeout(function() { if (mapInstanceRef.current === map) map.invalidateSize(); }, 300);
+      tick(function(n) { return n + 1; });
+    } catch (e) { setMapFail(true); }
   }, [mapReady]);
 
-  // Update markers when driver locations change
+  // Runs on every draw, so pins also appear when the map loads after the drivers did.
   useEffect(function() {
-    if (!mapInstanceRef.current || !window.L) return;
-    var L = window.L;
-    var map = mapInstanceRef.current;
-    var driverIds = Object.keys(onlineDrivers || {});
-    var hasAnyLocation = false;
-
-    driverIds.forEach(function(dId, idx) {
-      var info = onlineDrivers[dId];
-      if (!info || !info.latitude || !info.longitude) return;
-      hasAnyLocation = true;
-
-      var color = DRIVER_COLORS[idx % DRIVER_COLORS.length];
-      var isActive = activeDrivers && activeDrivers[dId];
-      var dOrders = (orders||[]).filter(function(o){ return o.driverId === dId; });
-      var delivered = dOrders.filter(function(o){ return o.status === "delivered"; }).length;
-      var total = dOrders.length;
-      var age = info.online_at ? Math.floor((Date.now() - new Date(info.online_at).getTime()) / 1000) : 999;
-      var ageStr = age < 60 ? age + "s ago" : Math.floor(age/60) + "m ago";
-
-      // Custom colored icon
-      var iconHtml = '<div style="width:36px;height:36px;border-radius:50%;background:' + color + ';display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(17,19,23,.14);font-size:11px;font-weight:700;color:#fff;font-family:-apple-system,sans-serif;">' + info.name.slice(0,2).toUpperCase() + '</div>';
-      var icon = L.divIcon({ html: iconHtml, className: "", iconSize: [36,36], iconAnchor: [18,18] });
-
-      var popup = '<div style="font-family:-apple-system,sans-serif;min-width:150px;">' +
-        '<div style="font-weight:700;font-size:13px;color:#111;margin-bottom:4px;">' + info.name + '</div>' +
-        '<div style="font-size:11px;color:#666;margin-bottom:2px;">' + (info.area || "Location known") + '</div>' +
-        '<div style="font-size:11px;color:#888;margin-bottom:6px;">Updated ' + ageStr + '</div>' +
-        '<div style="font-size:11px;background:#f5f5f5;border-radius:6px;padding:6px 8px;">' +
-        delivered + ' / ' + total + ' orders delivered' +
-        '</div>' +
-        '<div style="font-size:10px;color:' + (isActive?"#15803D":"#A86400") + ';margin-top:4px;">' +
-        (isActive ? "● Active" : "○ Idle") +
-        '</div></div>';
-
-      if (markersRef.current[dId]) {
-        markersRef.current[dId].setLatLng([info.latitude, info.longitude]);
-        markersRef.current[dId].setIcon(icon);
-        markersRef.current[dId].setPopupContent(popup);
-      } else {
-        var marker = L.marker([info.latitude, info.longitude], { icon }).addTo(map);
-        marker.bindPopup(popup);
-        markersRef.current[dId] = marker;
-      }
+    var map = mapInstanceRef.current, L = window.L;
+    if (!map || !L) return;
+    var pts = [];
+    list.forEach(function(d, i) {
+      var s = spots[d.id], st = dfSpotState(s), m = markersRef.current[d.id];
+      if (!s || !s.latitude || !s.longitude) { if (m) { map.removeLayer(m); delete markersRef.current[d.id]; } return; }
+      var at = [s.latitude, s.longitude], live = st.key === "live";
+      pts.push(at);
+      var txt = String(d.avatar || d.name || "").replace(/[^A-Za-z0-9\u0600-\u06FF]/g, "").slice(0, 2);
+      var icon = L.divIcon({ className:"", iconSize:[38,38], iconAnchor:[19,19], html:'<div style="width:38px;height:38px;box-sizing:border-box;border-radius:50%;background:' + (live ? COLORS[i % COLORS.length] : "#6B7280") + ';opacity:' + (live ? 1 : .72) + ';display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(17,19,23,.3);font:700 12px sans-serif;color:#fff">' + txt + '</div>' });
+      var pop = document.createElement("div"); // plain text only, never HTML from the database
+      [d.name, st.label + (s.locatedAt ? " · " + dfWhen(s.locatedAt) : ""), s.area].filter(Boolean).forEach(function(t, k) { var x = document.createElement("div"); x.textContent = t; if (!k) x.style.fontWeight = "700"; pop.appendChild(x); });
+      if (m) { m.setLatLng(at); m.setIcon(icon); m.setPopupContent(pop); }
+      else markersRef.current[d.id] = L.marker(at, { icon:icon }).addTo(map).bindPopup(pop);
+      markersRef.current[d.id].setZIndexOffset(live ? 1000 : 0); // a live driver is never hidden behind an old pin
     });
+    if (pts.length && !fitted.current) { fitted.current = true; map.fitBounds(pts, { padding:[45,45], maxZoom:14 }); }
+  });
 
-    // Remove markers for offline drivers
-    Object.keys(markersRef.current).forEach(function(dId) {
-      if (!onlineDrivers || !onlineDrivers[dId] || !onlineDrivers[dId].latitude) {
-        mapInstanceRef.current.removeLayer(markersRef.current[dId]);
-        delete markersRef.current[dId];
-      }
-    });
-
-    setNoLocation(!hasAnyLocation && driverIds.length > 0);
-  }, [onlineDrivers, activeDrivers, orders]);
-
-  var onlineCount = Object.keys(onlineDrivers||{}).length;
-
+  function show(id) { var m = markersRef.current[id], map = mapInstanceRef.current; if (m && map) { map.setView(m.getLatLng(), 15); m.openPopup(); if (mapRef.current.scrollIntoView) mapRef.current.scrollIntoView({ block:"center", behavior:"smooth" }); } }
+  var liveN = list.filter(function(d) { return dfSpotState(spots[d.id]).key === "live"; }).length;
   return (
-    <div style={{ padding:"0 0 16px" }}>
-      {/* Header */}
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 16px", background:"#FFFFFF", borderRadius:12, marginBottom:12 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700 }}>
-          Live Driver Map
-        </div>
-        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <div style={{ width:8, height:8, borderRadius:"50%", background: onlineCount > 0 ? "#15803D" : "#5B6270" }}></div>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}>
-            {onlineCount} driver{onlineCount !== 1 ? "s" : ""} online
-          </div>
-        </div>
+    <div style={{ padding:"0 16px 20px" }}>
+      <div style={{ position:"relative", isolation:"isolate", height:mapFail ? 0 : 360, borderRadius:16, overflow:"hidden", background:"#DDE3EB", marginBottom:12 }}>
+        <div ref={mapRef} style={{ position:"absolute", inset:0 }} />
       </div>
-
-      {/* Map container */}
-      <div ref={mapRef} style={{ width:"100%", height:420, borderRadius:12, overflow:"hidden", border:"1px solid rgba(17,19,23,.077)" }} />
-
-      {/* No location notice */}
-      {noLocation && (
-        <div style={{ background:"rgba(168,100,0,.1)", border:"1px solid rgba(168,100,0,.25)", borderRadius:10, padding:"10px 14px", marginTop:10, fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FBBF24", fontSize:12 }}>
-          Drivers are online but haven't shared their location yet. Location updates every 30 seconds when driver has the app open.
-        </div>
-      )}
-
-      {/* Driver cards */}
-      <div style={{ display:"flex", gap:8, marginTop:12, flexWrap:"wrap" }}>
-        {DRIVERS.map(function(d, idx) {
-          var info = onlineDrivers && onlineDrivers[d.id];
-          var isActive = activeDrivers && activeDrivers[d.id];
-          var dOrders = (orders||[]).filter(function(o){ return o.driverId === d.id; });
-          var delivered = dOrders.filter(function(o){ return o.status === "delivered"; }).length;
-          var total = dOrders.length;
-          var color = DRIVER_COLORS[idx % DRIVER_COLORS.length];
-          return (
-            <div key={d.id} style={{ flex:"1 1 140px", background:"#FFFFFF", borderRadius:10, padding:"10px 12px", borderLeft:"3px solid " + (info ? color : "#C3CAD4") }}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:700 }}>{d.name}</div>
-                <div style={{ width:8, height:8, borderRadius:"50%", background: info ? (isActive ? "#15803D" : "#A86400") : "#C3CAD4" }}></div>
-              </div>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:4 }}>
-                {info ? (info.area || "Location shared") : "Offline"}
-              </div>
-              {total > 0 && (
-                <div>
-                  <div style={{ background:"rgba(17,19,23,.055)", borderRadius:4, height:3, marginBottom:3 }}>
-                    <div style={{ background:color, width:(delivered/total*100)+"%", height:3, borderRadius:4 }}></div>
-                  </div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10 }}>{delivered}/{total} delivered</div>
-                </div>
-              )}
+      {mapFail && <div style={DF_CARD}><DFSmall>The map picture could not load. Driver locations are still listed below.</DFSmall></div>}
+      <DFSmall style={{ margin:"0 2px 10px" }}>{liveN ? liveN + " live now. " : "Nobody is live now. "}A phone sends its place only while DeliverFlow is open on the screen. Grey pins show the last known place.</DFSmall>
+      {list.map(function(d) {
+        var s = spots[d.id] || {}, st = dfSpotState(spots[d.id]), veh = dfVehToday(d.id), has = s.latitude && s.longitude;
+        var mine = (orders || []).filter(function(o) { return o.driverId === d.id && dfIsTodayOrder(o); }), done = mine.filter(function(o) { return o.status === "delivered"; }).length;
+        return (
+          <div key={d.id} style={DF_CARD}>
+            <div style={{ display:"flex", alignItems:"center", gap:10 }}><DFFace text={d.avatar} size={36} /><div style={{ flex:1, minWidth:0 }}><DFStrong>{d.name}</DFStrong><DFSmall>{veh ? veh.label : "No vehicle chosen today"}</DFSmall></div><DFMini tone={st.tone}>{st.label}</DFMini></div>
+            <div style={{ marginTop:10 }}>
+              <DFSmall color="#111317">{has ? "Location: " + (s.area || "on the map") + (s.locatedAt ? ", " + dfWhen(s.locatedAt) : ", time not recorded") : "No location received yet"}</DFSmall>
+              {s.seen && <DFSmall>App last open: {dfWhen(s.seen)}</DFSmall>}
+              {mine.length > 0 && <DFSmall>{done} of {mine.length} delivered today</DFSmall>}
+              {st.key === "off" && s.locState === "denied" && <DFSmall color="#A3261B">Ask {d.name} to allow Location for DeliverFlow in the phone settings.</DFSmall>}
             </div>
-          );
-        })}
-      </div>
+            {has && <div style={{ display:"flex", gap:8, marginTop:10 }}>{!mapFail && <DFBtn small kind="soft" onClick={function() { show(d.id); }}>Show on map</DFBtn>}<a href={"https://www.google.com/maps?q=" + Number(s.latitude) + "," + Number(s.longitude)} target="_blank" rel="noopener noreferrer" style={{ minHeight:40, display:"inline-flex", alignItems:"center", padding:"0 14px", borderRadius:12, background:"#EEF1F5", color:"#111317", fontFamily:DF_F, fontSize:13, fontWeight:700, textDecoration:"none" }}>Google Maps</a></div>}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -6397,374 +6354,6 @@ function DriverOrderManager({ driverId, driverName, orders, onRemoveOrder }) {
   );
 }
 
-// Collapsible expense group per driver
-function DriverExpGroup({ driver, expenses, total }) {
-  const [open, setOpen] = useState(false);
-  var ICONS = { Fuel:"⛽", Parking:"🅿️", Toll:"🛣️", "Car Wash":"🚿", Maintenance:"🔧" };
-  return (
-    <div style={{ marginBottom:10, borderRadius:12, border:"1px solid rgba(17,19,23,.077)", overflow:"hidden" }}>
-      <button onClick={function(){ setOpen(function(p){ return !p; }); }}
-        style={{ width:"100%", background:"#FFFFFF", border:"none", padding:"11px 14px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ width:32, height:32, borderRadius:"50%", background:"rgba(209,47,47,.15)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:11, fontWeight:700 }}>{driver.avatar||driver.name.slice(0,2).toUpperCase()}</div>
-          <div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, textAlign:"left" }}>{driver.name}</div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{expenses.length} expense{expenses.length!==1?"s":""}</div>
-          </div>
-        </div>
-        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:14, fontWeight:800 }}>- {fmt(total)}</div>
-          <div style={{ color:"rgba(17,19,23,.5)", fontSize:12 }}>{open?"▲":"▼"}</div>
-        </div>
-      </button>
-      {open && (
-        <div style={{ background:"#FFFFFF", padding:"8px 14px 10px" }}>
-          {expenses.map(function(e, i) {
-            return (
-              <div key={e.id||i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 0", borderBottom: i<expenses.length-1?"1px solid rgba(17,19,23,.055)":"none" }}>
-                <div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{ICONS[e.type]||"📋"} {e.type}</div>
-                  {e.note && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>{e.note}</div>}
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:10 }}>{new Date(e.createdAt).toLocaleString("en-KW",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
-                </div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:800 }}>- {fmt(e.amount)}</div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AdminVehiclesTab({ orders, expenses, driverProfiles, onUpdateDriver, onAddDriver, passwords, onSetPassword, onRemoveOrderAdmin, onlineDrivers, activeDrivers }) {
-  const totalExpenses = expenses.reduce((a,e) => a + Number(e.amount), 0);
-
-  const [editDriver, setEditDriver] = React.useState(null);
-  const [showAdd, setShowAdd] = React.useState(false);
-  const [newDrv, setNewDrv] = React.useState({ id:"", name:"", avatar:"", phone:"", status:"active", vehicleType:"Car", vehicleNo:"", licenseNo:"", nationality:"", joinDate:"", daftarExpiry:"" });
-  const allDrivers = Object.keys(driverProfiles||{}).length > 0
-    ? DRIVERS.map(d => ({ ...d, ...(driverProfiles||{})[d.id] }))
-    : DRIVERS;
-
-  // API Key state
-  const [apiKeyInput, setApiKeyInput] = useState(function(){ return getApiKey(); });
-  const [apiKeySaved, setApiKeySaved] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
-  function handleSaveApiKey() {
-    saveApiKey(apiKeyInput);
-    setApiKeySaved(true);
-    setTimeout(function(){ setApiKeySaved(false); }, 2500);
-  }
-  var savedKey = getApiKey();
-  var keyPreview = savedKey ? (savedKey.slice(0,10) + "..." + savedKey.slice(-4)) : "";
-
-  return (
-    <div style={{ padding:"0 16px 80px" }}>
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>Drivers &amp; Expenses</div>
-        <button onClick={function(){ setShowAdd(true); }} style={{ background:"#2F5BEA", border:"none", borderRadius:10, padding:"7px 14px", color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>+ Add Driver</button>
-      </div>
-      <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12, marginBottom:14 }}>Manage drivers, view commission &amp; expenses</div>
-
-      {/* API Key Settings */}
-      <div style={{ background:"rgba(8,115,154,.05)", border:"1px solid rgba(8,115,154,.2)", borderRadius:14, padding:"14px", marginBottom:16 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
-          <span style={{ fontSize:18 }}>🔑</span>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700 }}>Label Scan API Key</div>
-          {savedKey && <span style={{ background:"rgba(11,122,84,.15)", border:"1px solid rgba(11,122,84,.3)", borderRadius:20, padding:"2px 8px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:10, fontWeight:600 }}>✓ Set</span>}
-        </div>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:10 }}>
-          Required for 📷 Scan Label feature. Get your key from{" "}
-          <span style={{ color:"#08739A" }}>console.anthropic.com</span>
-          {savedKey && <span style={{ color:"rgba(17,19,23,.5)" }}>  Current: {keyPreview}</span>}
-        </div>
-        <div style={{ display:"flex", gap:8 }}>
-          <input
-            type={showApiKey ? "text" : "password"}
-            value={apiKeyInput}
-            onChange={function(e){ setApiKeyInput(e.target.value); setApiKeySaved(false); }}
-            placeholder="sk-ant-api03-..."
-            style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"monospace", fontSize:12, outline:"none", boxSizing:"border-box" }}
-          />
-          <button onClick={function(){ setShowApiKey(function(v){ return !v; }); }}
-            style={{ background:"rgba(17,19,23,.088)", border:"1px solid rgba(17,19,23,.156)", borderRadius:10, padding:"9px 12px", color:"rgba(17,19,23,.8)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, cursor:"pointer", flexShrink:0 }}>
-            {showApiKey ? "Hide" : "Show"}
-          </button>
-          <button onClick={handleSaveApiKey}
-            style={{ background: apiKeySaved ? "rgba(11,122,84,.2)" : "rgba(8,115,154,.15)", border: apiKeySaved ? "1px solid #0B7A54" : "1px solid rgba(8,115,154,.4)", borderRadius:10, padding:"9px 14px", color: apiKeySaved ? "#0B7A54" : "#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>
-            {apiKeySaved ? "✓ Saved!" : "Save"}
-          </button>
-        </div>
-      </div>
-
-      {/* Login Credentials Summary */}
-      <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.077)", borderRadius:14, padding:"12px 14px", marginBottom:16 }}>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700, marginBottom:10 }}>Login Credentials</div>
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:8 }}>
-          <div style={{ background:"rgba(47,91,234,.08)", borderRadius:10, padding:"8px 10px" }}>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>ADMIN</div>
-            <div style={{ fontFamily:"monospace", color:"#2F5BEA", fontSize:12 }}>admin</div>
-            <div style={{ fontFamily:"monospace", color:"rgba(17,19,23,.8)", fontSize:11 }}>{"●".repeat(((passwords && passwords["admin"]) || "admin123").length)}</div>
-          </div>
-          {allDrivers.slice(0,3).map(function(d) {
-            return (
-              <div key={d.id} style={{ background:"rgba(8,115,154,.06)", borderRadius:10, padding:"8px 10px" }}>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:10, marginBottom:2 }}>{d.name.toUpperCase()}</div>
-                <div style={{ fontFamily:"monospace", color:"#08739A", fontSize:12 }}>{d.id}</div>
-                <div style={{ fontFamily:"monospace", color:"rgba(17,19,23,.8)", fontSize:11 }}>{"●".repeat(((passwords && passwords[d.id]) || (d.id + "123")).length)}</div>
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.425)", fontSize:11 }}>To change a password: tap Edit on the driver card below</div>
-      </div>
-
-      {/* Add Driver Modal */}
-      {showAdd && (
-        <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:300, display:"flex", alignItems:"flex-end" }}>
-          <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"20px 20px 0 0", padding:20, maxHeight:"85vh", overflowY:"auto" }}>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Add New Driver</div>
-            {[["id","Driver ID (login username)"],["name","Full Name"],["avatar","Avatar (2 letters, e.g. AS)"],["phone","Phone Number"],["nationality","Nationality"],["vehicleType","Vehicle Type (Car/Van/Bike)"],["vehicleNo","Vehicle Number"],["licenseNo","License No"],["joinDate","Join Date (YYYY-MM-DD)"],["daftarExpiry","Daftar Expiry (YYYY-MM-DD)"]].map(function(f){
-              return (
-                <div key={f[0]} style={{ marginBottom:10 }}>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
-                  <input value={newDrv[f[0]]||""} onChange={function(e){ var v=e.target.value; setNewDrv(function(p){ var n={...p}; n[f[0]]=v; return n; }); }}
-                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
-                </div>
-              );
-            })}
-            <div style={{ display:"flex", gap:10, marginTop:16 }}>
-              <button onClick={function(){ setShowAdd(false); setNewDrv({ id:"", name:"", avatar:"", phone:"", status:"active", vehicleType:"Car", vehicleNo:"", licenseNo:"", nationality:"", joinDate:"", daftarExpiry:"" }); }}
-                style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
-              <button onClick={function(){
-                if (!newDrv.id||!newDrv.name) { alert("Driver ID and Name are required"); return; }
-                if (onAddDriver) onAddDriver(newDrv);
-                setShowAdd(false);
-                setNewDrv({ id:"", name:"", avatar:"", phone:"", status:"active", vehicleType:"Car", vehicleNo:"", licenseNo:"", nationality:"", joinDate:"", daftarExpiry:"" });
-              }} style={{ flex:2, background:"#111317", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Driver</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit Driver Modal */}
-      {editDriver && (
-        <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:300, display:"flex", alignItems:"flex-end" }}>
-          <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"20px 20px 0 0", padding:20, maxHeight:"85vh", overflowY:"auto" }}>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:16, fontWeight:700, marginBottom:16 }}>Edit: {editDriver.name}</div>
-            {/* Password change */}
-            <div style={{ marginBottom:14, background:"rgba(8,115,154,.06)", border:"1px solid rgba(8,115,154,.15)", borderRadius:12, padding:"12px 14px" }}>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#08739A", fontSize:13, fontWeight:700, marginBottom:8 }}>Change Password</div>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11, marginBottom:8 }}>
-                Current: <span style={{ color:"rgba(17,19,23,.9)", fontFamily:"monospace" }}>{"●".repeat(((passwords && passwords[editDriver.id]) || (editDriver.id + "123")).length)} (hidden)</span>
-              </div>
-              <input placeholder="New password" id={"pwd-"+editDriver.id}
-                style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"9px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
-              <button onClick={function(){
-                var el = document.getElementById("pwd-"+editDriver.id);
-                if (!el || !el.value.trim()) return;
-                if (el.value.trim().length < 6) { alert("Password must be at least 6 characters."); return; }
-                if (onSetPassword) onSetPassword(editDriver.id, el.value.trim());
-                el.value = "";
-                alert("Password updated!");
-              }} style={{ marginTop:8, background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.3)", borderRadius:8, padding:"7px 16px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-                Update Password
-              </button>
-            </div>
-
-            {[["phone","Phone"],["nationality","Nationality"],["vehicleType","Vehicle Type"],["vehicleNo","Vehicle Number"],["licenseNo","License No"],["joinDate","Join Date (YYYY-MM-DD)"],["daftarExpiry","Daftar Expiry (YYYY-MM-DD)"],["status","Status (active/inactive)"]].map(function(f){
-              return (
-                <div key={f[0]} style={{ marginBottom:10 }}>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11, marginBottom:4 }}>{f[1]}</div>
-                  <input value={editDriver[f[0]]||""} onChange={function(e){ var v=e.target.value; setEditDriver(function(p){ var n={...p}; n[f[0]]=v; return n; }); }}
-                    style={{ width:"100%", background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, boxSizing:"border-box" }} />
-                </div>
-              );
-            })}
-            {/* Vehicle Assignment - Dropdown */}
-            <div style={{ marginBottom:14 }}>
-              <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12, marginBottom:6 }}>Assign Company Vehicle</div>
-              {(function(){
-                var curV = null;
-                try { curV = JSON.parse(localStorage.getItem("df_vehicle_" + editDriver.id)); } catch(e){}
-                var curPlate = curV ? curV.plate : "";
-                return (
-                  <div style={{ display:"flex", gap:8 }}>
-                    <select
-                      value={curPlate}
-                      onChange={function(e){
-                        var plate = e.target.value;
-                        if (!plate) {
-                          localStorage.removeItem("df_vehicle_" + editDriver.id);
-                        } else {
-                          var v = AMTEL_VEHICLES.find(function(x){ return x.plate === plate; });
-                          if (v) localStorage.setItem("df_vehicle_" + editDriver.id, JSON.stringify(v));
-                        }
-                        setEditDriver(function(p){ return Object.assign({},p,{_vUpdated:Date.now()}); });
-                      }}
-                      style={{ flex:1, background:"rgba(17,19,23,.077)", border:"1px solid rgba(17,19,23,.195)", borderRadius:10, padding:"10px 12px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:13, outline:"none", cursor:"pointer" }}>
-                      <option value="" style={{ background:"#FFFFFF", color:"#111317" }}>— No vehicle assigned —</option>
-                      {AMTEL_VEHICLES.map(function(v) {
-                        return <option key={v.plate} value={v.plate} style={{ background:"#FFFFFF", color:"#111317" }}>{v.brand} {v.model} · {v.color} · Plate {v.plate}</option>;
-                      })}
-                    </select>
-                  </div>
-                );
-              })()}
-            </div>
-
-            <div style={{ display:"flex", gap:10, marginTop:16 }}>
-              <button onClick={function(){ setEditDriver(null); }} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
-              <button onClick={function(){
-                if (onUpdateDriver) onUpdateDriver(editDriver.id, editDriver);
-                setEditDriver(null);
-              }} style={{ flex:2, background:"#111317", border:"none", borderRadius:12, padding:13, color:"#fff", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Save Changes</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Total expense hero */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
-        <div style={{ background:"rgba(11,122,84,.1)", border:"1px solid rgba(11,122,84,.25)", borderRadius:14, padding:14, textAlign:"center" }}>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Commission</div>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#0B7A54", fontSize:20, fontWeight:800, marginTop:4 }}>
-            {fmt(DRIVERS.reduce(function(a,d) {
-              const del = orders.filter(o=>o.driverId===d.id&&o.status==="delivered"&&!isExchange(o.paymentType)&&!isExchange(o.originalPaymentType)).length;
-              return a + calcCommission(del).amount;
-            }, 0))}
-          </div>
-        </div>
-        <div style={{ background:"rgba(209,47,47,.1)", border:"1px solid rgba(209,47,47,.25)", borderRadius:14, padding:14, textAlign:"center" }}>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:11 }}> Total Expenses</div>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:20, fontWeight:800, marginTop:4 }}>{fmt(totalExpenses)}</div>
-        </div>
-      </div>
-
-      {/* Per-driver cards */}
-      {allDrivers.map(function(d) {
-        const dOrders      = orders.filter(o => o.driverId === d.id);
-        const done         = dOrders.filter(o => o.status === "delivered").length;
-        const doneNoEx     = dOrders.filter(o => o.status === "delivered" && !isExchange(o.paymentType) && !isExchange(o.originalPaymentType)).length;
-        const scanned      = dOrders.filter(o => o.scanned).length;
-        const cash         = dfPaySums(dOrders.filter(o => o.status === "delivered")).cash;
-        const dExp         = expenses.filter(e => e.driverId === d.id);
-        const dExpAmt      = dExp.reduce((a,e)=>a+Number(e.amount),0);
-        const comm         = calcCommission(doneNoEx);
-        const vehicleIcon  = d.vehicleType === "Van" ? "🚐" : d.vehicleType === "Bike" ? "🏍" : "🚗";
-        const daftarDate   = d.daftarExpiry ? new Date(d.daftarExpiry) : null;
-        const daysToExpiry = daftarDate ? Math.ceil((daftarDate - new Date()) / 86400000) : null;
-        const daftarWarn   = daysToExpiry !== null && daysToExpiry <= 60;
-        const daftarExp    = daysToExpiry !== null && daysToExpiry <= 0;
-
-        return (
-          <div key={d.id} style={{ background:"#FFFFFF", border:"1px solid " + (daftarExp?"rgba(209,47,47,.4)":daftarWarn?"rgba(168,100,0,.3)":"rgba(17,19,23,.088)"), borderRadius:16, padding:16, marginBottom:14 }}>
-
-            {/* Daftar alert */}
-            {(daftarExp || daftarWarn) && (
-              <div style={{ background:daftarExp?"rgba(209,47,47,.12)":"rgba(168,100,0,.1)", borderRadius:10, padding:"8px 12px", marginBottom:12, display:"flex", gap:8, alignItems:"center" }}>
-                <span style={{ fontSize:16 }}>{daftarExp?"🚨":""}</span>
-                <div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:daftarExp?"#D12F2F":"#A86400", fontSize:12, fontWeight:700 }}>{daftarExp?"Daftar EXPIRED":"Daftar expires in " + (daysToExpiry) + " days"}</div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:11 }}>Due: {daftarDate?.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"})}</div>
-                </div>
-              </div>
-            )}
-
-            {/* Driver header */}
-            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
-              <div style={{ position:"relative", flexShrink:0 }}>
-                <div style={{ width:46, height:46, borderRadius:"50%", background:"#2F5BEA", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:16, fontWeight:800, color:"#fff" }}>{d.avatar}</div>
-                <div style={{ position:"absolute", bottom:1, right:1, width:12, height:12, borderRadius:"50%",
-                background:onlineDrivers&&onlineDrivers[d.id]?"#0B7A54":"#C3CAD4",
-                border:"2px solid #070C1A",
-                animation:(onlineDrivers&&onlineDrivers[d.id]&&activeDrivers&&activeDrivers[d.id])?"pulse 1.2s ease-in-out infinite":"none" }}
-              title={onlineDrivers&&onlineDrivers[d.id]?(activeDrivers&&activeDrivers[d.id]?"Active now":"Online - idle"):"Offline"} />
-              </div>
-              <div style={{ flex:1 }}>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:15, fontWeight:700 }}>{d.name}</div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>{d.phone}   {d.nationality}</div>
-              </div>
-              <span style={{ background:d.status==="active"?"rgba(11,122,84,.15)":"rgba(107,114,128,.15)", color:d.status==="active"?"#0B7A54":"#5B6270", borderRadius:20, padding:"3px 10px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:600 }}>
-                {d.status==="active"?"Active":"Inactive"}
-              </span>
-              <button onClick={function(){ setEditDriver({...d}); }}
-                style={{ background:"rgba(8,115,154,.15)", border:"1px solid rgba(8,115,154,.35)", borderRadius:8, padding:"4px 12px", color:"#08739A", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:700, cursor:"pointer", flexShrink:0 }}>Edit</button>
-            </div>
-
-            {/* Vehicle + Daftar row */}
-            <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:10, display:"flex", flexWrap:"wrap", gap:14 }}>
-              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>VEHICLE</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:12, fontWeight:600 }}>{vehicleIcon} {d.vehicleType}   {d.vehicleNo}</div></div>
-              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>LICENSE NO.</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.licenseNo}</div></div>
-              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>DAFTAR RENEWAL</div>
-                <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:daftarExp?"#D12F2F":daftarWarn?"#A86400":"#0B7A54", fontSize:12, fontWeight:600 }}>
-                  {daftarDate ? daftarDate.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"}) : "-"}
-                  {daysToExpiry !== null && <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:11, fontWeight:400 }}> ({daftarExp?"Expired":(daysToExpiry) + "d left"})</span>}
-                </div>
-              </div>
-              <div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>JOINED</div><div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.9)", fontSize:12 }}>{d.joinDate ? new Date(d.joinDate).toLocaleDateString("en-KW",{month:"short",year:"numeric"}) : "-"}</div></div>
-            </div>
-
-            {/* Stats grid */}
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:10 }}>
-              {[[dOrders.length,"Assigned","#fff"],[scanned,"Collected","#08739A"],[done,"Delivered","#0B7A54"],[fmt(cash),"Cash COD","#A86400"]].map(function(item) { const v=item[0],l=item[1],c=item[2]; return (
-                <div key={l} style={{ textAlign:"center", background:"#FFFFFF", borderRadius:10, padding:"8px 4px" }}>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:c, fontSize:l==="Cash COD"?10:15, fontWeight:800 }}>{v}</div>
-                  <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.575)", fontSize:10 }}>{l}</div>
-                </div>
-              )})}
-            </div>
-
-            {/* Commission bar */}
-            <div style={{ background:"#FFFFFF", borderRadius:10, padding:"10px 12px", marginBottom:dExp.length?10:0 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.8)", fontSize:12 }}> Commission {comm.earned?"Earned":"Progress"} <span style={{ color:"rgba(17,19,23,.425)", fontSize:10 }}>(excl. exchange)</span></span>
-                <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:comm.earned?"#0B7A54":"#A86400", fontSize:13, fontWeight:700 }}>{comm.earned ? fmt(comm.amount) : (doneNoEx) + "/" + (COMMISSION_THRESHOLD)}</span>
-              </div>
-              <div style={{ background:"rgba(17,19,23,.088)", borderRadius:30, height:5, overflow:"hidden" }}>
-                <div style={{ height:"100%", width:(Math.min(100,Math.round(doneNoEx/(COMMISSION_THRESHOLD+1)*100))) + "%", background:comm.earned?"#2F5BEA":"#2F5BEA", borderRadius:30 }} />
-              </div>
-              {!comm.earned && <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.5)", fontSize:10, marginTop:3 }}>Need {Math.max(0,COMMISSION_THRESHOLD+1-doneNoEx)} more   KD {COMMISSION_PER_ORDER.toFixed(3)}/order from 21st onwards</div>}
-            </div>
-
-            {/* Expenses */}
-            {dExp.length > 0 && (
-              <div style={{ borderTop:"1px solid rgba(17,19,23,.066)", paddingTop:10 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}> Vehicle Expenses So Far</span>
-                  <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#D12F2F", fontSize:13, fontWeight:700 }}>- {fmt(dExpAmt)}</span>
-                </div>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
-                  {EXPENSE_TYPES.map(function(expT) { const amt = dExp.filter(e=>e.type===expT).reduce((a,e)=>a+Number(e.amount),0); if(!amt)return null; return <span key={expT} style={{ background:"rgba(209,47,47,.1)", borderRadius:20, padding:"2px 9px", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#FCA5A5", fontSize:11 }}>{expT}: {fmt(amt)}</span>; })}
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-
-      {/* All expenses — grouped by driver, collapsible */}
-      {expenses.length > 0 ? (
-        <div style={{ marginTop:8 }}>
-          <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:14, fontWeight:700, marginBottom:10 }}>
-            All Expense Records
-          </div>
-          {DRIVERS.map(function(d) {
-            var dExp = expenses.filter(function(e){ return e.driverId === d.id; }).slice().reverse();
-            if (dExp.length === 0) return null;
-            var dTotal = dExp.reduce(function(a,e){ return a+Number(e.amount); }, 0);
-            return (
-              <DriverExpGroup key={d.id} driver={d} expenses={dExp} total={dTotal} />
-            );
-          })}
-        </div>
-      ) : (
-        <div style={{ textAlign:"center", color:"rgba(17,19,23,.5)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", padding:30 }}>No expenses logged yet</div>
-      )}
-    </div>
-  );
-}
 
 
 function DateFilterBar({ orders, selectedDate, onSetSelectedDate }) {
@@ -6923,7 +6512,7 @@ function AdminCivilIdTab() {
   );
 }
 
-function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onClearNotifs, expenses, onAddExpense, onOrdersAdd, onStatusUpdate, onApproveTransfer, onRejectTransfer, driverProfiles, onUpdateDriver, onAddDriver, onClearData, onClearCollected, onRemoveOrderAdmin, onEditOrder, saveStatus, dbConnected, syncing, onlineDrivers, activeDrivers, clearConfirm, onConfirmClear, onCancelClear, history, passwords, onSetPassword, selectedDate, onSetSelectedDate, onLogout, onOrdersRefresh }) {
+function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onClearNotifs, expenses, onAddExpense, onOrdersAdd, onStatusUpdate, onApproveTransfer, onRejectTransfer, driverSpots, onDriverSaved, onClearData, onClearCollected, onRemoveOrderAdmin, onEditOrder, saveStatus, dbConnected, syncing, onlineDrivers, activeDrivers, clearConfirm, onConfirmClear, onCancelClear, history, selectedDate, onSetSelectedDate, onLogout, onOrdersRefresh }) {
   const [tab, setTab] = useState(function() { return dfTakeOpenParam("alerts") ? "notifs" : "upload"; });
   const lateDrivers = useLateDrivers(); // v5.5
   const lateCount = (lateDrivers || []).filter(function(r) { return r.late; }).length;
@@ -6938,7 +6527,9 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
   const [filterDate, setFilterDate] = useState("all");
   const [alertStoreFilter, setAlertStoreFilter] = useState("all");
   const [alertKind, setAlertKind] = useState("all");
-  const [moreOpen, setMoreOpen] = useState(false);
+  const DFS = useDFSet(); // v5.6
+  const contentRef = useRef(null);
+  useEffect(function() { if (contentRef.current) contentRef.current.scrollTop = 0; }, [tab]);
   // Filter orders by selected date
   var filteredOrders = orders.filter(function(o) {
     var od = o.assignedDate || o.date || "";
@@ -7001,7 +6592,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
           <div style={{ background:"#FFFFFF", borderRadius:24, padding:28, maxWidth:320, width:"100%", border:"1px solid rgba(209,47,47,.2)" }}>
             <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:18, fontWeight:800, marginBottom:8 }}>Clear Day?</div>
             <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:14, marginBottom:24, lineHeight:1.6 }}>
-              This will delete ALL orders, expenses and transfers. Driver profiles will be kept.
+              This will delete today’s orders and transfers. Expenses, vehicles and drivers are kept.
             </div>
             <div style={{ display:"flex", gap:12 }}>
               <button onClick={onCancelClear} style={{ flex:1, background:"rgba(17,19,23,.088)", border:"none", borderRadius:12, padding:13, color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}>Cancel</button>
@@ -7014,57 +6605,32 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 
       <style>{DF_UI_CSS}</style>
       {(function(){
-        var MORE_IDS = ["civilids","vehicles","history","transfers"];
-        var MORE = [
-          { id:"civilids",  label:"Civil IDs", icon:"id" },
-          { id:"vehicles",  label:"Vehicles",  icon:"car" },
-          { id:"history",   label:"History",   icon:"history" },
-          { id:"transfers", label:"Transfers", icon:"transfer", badge:pendingTransfers.length },
-        ];
-        var inMore = MORE_IDS.indexOf(tab) !== -1;
-        var moreTab = MORE.filter(function(m){ return m.id === tab; })[0];
+        var inSet = tab === "settings" || DF_SET_PAGES.indexOf(tab) !== -1;
         var NAV = [
           { id:"upload", label:"Upload",   icon:"upload" },
           { id:"orders", label:"Orders",   icon:"box" },
           { id:"notifs", label:unreadHelp > 0 ? "SOS!" : "Alerts", icon:"bell", badge:unreadNotifs + lateCount },
           { id:"map",    label:"Live map", icon:"pin" },
-          { id:"more",   label:"More",     icon:inMore && moreTab ? moreTab.icon : "more", badge:pendingTransfers.length, badgeTone:"blue" },
+          { id:"settings", label:"Settings", icon:"settings", badge:pendingTransfers.length + dfExpiring().length, badgeTone:"blue" },
         ];
         return (
-          <React.Fragment>
-            <DFFloatNav items={NAV} active={inMore ? "more" : tab} activeLabel={inMore && moreTab ? moreTab.label : null}
-              onPick={function(id){ if (id === "more") { setMoreOpen(function(v){ return !v; }); } else { setMoreOpen(false); setTab(id); } }} />
-            {moreOpen && (
-              <React.Fragment>
-                <div onClick={function(){ setMoreOpen(false); }} style={{ position:"absolute", inset:0, zIndex:31 }} />
-                <div className="df-menu" role="menu" style={{ position:"absolute", right:"max(16px, calc(50% - 280px))", bottom:"calc(env(safe-area-inset-bottom, 0px) + 88px)", zIndex:32, width:220, background:"#FFFFFF", borderRadius:18, padding:6, boxShadow:"0 16px 40px rgba(20,40,90,.18)", display:"flex", flexDirection:"column" }}>
-                  {MORE.map(function(m){
-                    var on = m.id === tab;
-                    return (
-                      <button key={m.id} role="menuitem" onClick={function(){ setTab(m.id); setMoreOpen(false); }}
-                        style={{ minHeight:48, border:"none", borderRadius:12, background:on?"#EEF2FD":"transparent", display:"flex", alignItems:"center", gap:10, padding:"0 12px", fontFamily:DF_F, fontSize:14, fontWeight:on?700:500, color:"#111317", cursor:"pointer", textAlign:"left" }}>
-                        <DFIcon name={m.icon} size={18} color="#2F5BEA" />
-                        <span style={{ flex:1 }}>{m.label}</span>
-                        {m.badge > 0 && <span style={{ minWidth:20, height:20, borderRadius:10, background:"#2F5BEA", color:"#fff", fontSize:11, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", padding:"0 6px" }}>{m.badge}</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </React.Fragment>
-            )}
-          </React.Fragment>
+          <DFFloatNav items={NAV} active={inSet ? "settings" : tab} onPick={setTab} />
         );
       })()}
 
       {/* ── Content (scrolls under the floating bar) ── */}
-      <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
+      <div ref={contentRef} style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", WebkitOverflowScrolling:"touch" }}>
         {tab !== "orders" && (function(){
           var T = {
             upload:    { kicker:"", title:"" },
             notifs:    { kicker:"Real-time updates from drivers", title:"Alerts" },
             civilids:  { kicker:"Collected at delivery", title:"Civil IDs" },
-            vehicles:  { kicker:"Drivers, commission and expenses", title:"Drivers & vehicles" },
-            map:       { kicker:"Where your drivers are now", title:"Live map" },
+            settings:  { kicker:"Company, drivers and vehicles", title:"Settings" },
+            company:   { kicker:"Name, logo and contact details", title:"Company" },
+            drivers:   { kicker:"Details, papers and passwords", title:"Drivers" },
+            vehicles:  { kicker:"Expenses for each vehicle", title:"Vehicles" },
+            logins:    { kicker:"Admin and store passwords", title:"Office logins" },
+            map:       { kicker:"Where your drivers are", title:"Live map" },
             history:   { kicker:"Past days", title:"History" },
             transfers: { kicker:"Review driver transfer requests", title:"Transfers" },
           }[tab] || {};
@@ -7072,7 +6638,9 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
         })()}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
+        {DF_SET_PAGES.indexOf(tab) !== -1 && <div style={{ padding:"0 16px 12px" }}><DFPillButton onClick={function() { setTab("settings"); }}>‹ Settings</DFPillButton></div>}
         {(tab==="upload" || tab==="notifs") && <DFAlertSetup user={user} />}
+        {(tab==="settings" || tab==="notifs") && <DFExpiring onOpen={setTab} />}
         {(tab==="upload" || tab==="notifs") && <DFLateDrivers rows={lateDrivers} onlyLate={tab==="upload"} />}
         {tab==="upload" && <AdminUploadTab allOrders={orders} onOrdersParsed={handleOrdersAssign} onAssignDriver={() => {}} onStatusUpdate={onStatusUpdate} onOrdersRefresh={onOrdersRefresh} />}
         {tab==="orders" && <AdminOrdersTab orders={filteredOrders} onStatusUpdate={onStatusUpdate} onRemoveOrder={onRemoveOrderAdmin} onEditOrder={onEditOrder}
@@ -7223,9 +6791,13 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
         })()}
 
         {/*  Vehicles / Expenses Tab  */}
-        {tab==="vehicles" && <AdminVehiclesTab orders={orders} expenses={expenses} driverProfiles={driverProfiles} onUpdateDriver={onUpdateDriver} onAddDriver={onAddDriver} passwords={passwords} onSetPassword={onSetPassword} onRemoveOrderAdmin={onRemoveOrderAdmin} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} />}
+        {tab==="settings" && <DFSettingsHome user={user} onOpen={setTab} pendingTransfers={pendingTransfers.length} />}
+        {tab==="company"  && <DFCompanyPage user={user} />}
+        {tab==="drivers"  && <DFDriversPage user={user} orders={orders} spots={driverSpots} onDriverSaved={onDriverSaved} onToast={showToast} />}
+        {tab==="vehicles" && <DFVehiclesPage user={user} expenses={expenses} onToast={showToast} />}
+        {tab==="logins"   && <DFLoginsPage user={user} onToast={showToast} />}
         {tab==="civilids" && <AdminCivilIdTab />}
-        {tab==="map"      && <LiveMapTab onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} orders={orders} />}
+        {tab==="map"      && <LiveMapTab spots={driverSpots} orders={orders} />}
         {tab==="history"  && <AdminHistoryTab history={history} />}
 
         {tab==="transfers" && (
@@ -7553,6 +7125,601 @@ function DFLateDrivers({ rows, onlyLate }) {
 // Fix driver dashboard issues here — allMyOrders filter at ~line 5757
 // ============================================================
 /*  Driver App  */
+// ============================================================
+// SECTION 17C: SETTINGS, SIGN-IN AND VEHICLES (v5.6)
+// Company, drivers, vehicles, server sign-in, today's vehicle, expenses per vehicle.
+// Database part: settings_v56.sql. If that part is not there, the app signs in and works as v5.5.1 did.
+// ============================================================
+var DF_SET = { state:"unknown", data:null, subs:[] }; // state: unknown | missing | ok
+
+// Calls a database function. Always answers; errors come back as { error:"missing" | "offline" | text }.
+function dfApi(name, args) {
+  return new Promise(function(resolve) {
+    var done = false;
+    function fin(v) { if (!done) { done = true; clearTimeout(t); resolve(v); } }
+    var t = setTimeout(function() { fin({ error:"offline" }); }, 15000);
+    loadSupabaseSDK(function() {
+      try {
+        var sb = getSupabase();
+        if (!sb) { fin({ error:"offline" }); return; }
+        sb.rpc(name, args || {}).then(function(r) {
+          if (r && r.error) {
+            var m = String(r.error.code || "") + " " + String(r.error.message || "");
+            fin({ error: /PGRST202|could not find the function|function not found/i.test(m) ? "missing" : "offline" });
+          } else fin(r && r.data ? r.data : { error:"offline" });
+        }, function() { fin({ error:"offline" }); });
+      } catch (e) { fin({ error:"offline" }); }
+    });
+  });
+}
+function dfToken() { var s = lsGet(LS_KEYS.session, null); return (s && s.srv) || ""; }
+function dfErrText(e) {
+  return e === "offline" ? "No internet connection. Nothing was saved. Try again." : e === "session" ? "Please sign out and sign in again."
+    : e === "missing" ? "This needs the v5.6 database update first." : e === "not_allowed" ? "Only an admin can do this." : e === "bad_request" ? "That could not be saved. Try again." : String(e || "");
+}
+
+function dfSetTell() { DF_SET.subs.slice().forEach(function(f) { try { f(); } catch (e) {} }); }
+function useDFSet() {
+  const [, bump] = useState(0);
+  useEffect(function() {
+    function f() { bump(function(n) { return n + 1; }); }
+    DF_SET.subs.push(f);
+    return function() { DF_SET.subs = DF_SET.subs.filter(function(x) { return x !== f; }); };
+  }, []);
+  return DF_SET;
+}
+// Loads what this person may see. Answers "session" when they must sign in again.
+function dfSetLoad(user) {
+  if (!user) return Promise.resolve("");
+  if (user.role === "driver" && !DF_SET.data) {
+    var c = lsGet("df_set_cache", null); // lets a driver pick a vehicle with weak internet
+    if (c && c.uid === user.id && c.data) { DF_SET.data = c.data; dfSetTell(); }
+  }
+  return dfApi(user.srv ? "df_settings_get" : "df_company_public", user.srv ? { p_token:user.srv } : {}).then(function(r) {
+    if (dfToken() !== (user.srv || "")) return ""; // signed out or changed while loading
+    if (r.error === "missing") { DF_SET.state = "missing"; DF_SET.data = null; dfSetTell(); return ""; }
+    if (r.error === "session") return "session";
+    if (r.error) { dfSetTell(); return r.error; }
+    if (!user.srv) return "session"; // the server sign-in exists now, this phone still has the old one
+    DF_SET.state = "ok"; DF_SET.data = r;
+    if (r.company) lsSet("df_company", r.company);
+    if (user.role === "driver") lsSet("df_set_cache", { uid:user.id, data:r });
+    try { localStorage.removeItem("df_passwords"); } catch (e) {} // old readable passwords, no longer used
+    dfSetTell();
+    return "";
+  });
+}
+function dfSetReset() { DF_SET.state = "unknown"; DF_SET.data = null; dfSetTell(); }
+function dfCompanyName() { var c = lsGet("df_company", null); return (c && c.name) || "Amtel Telecom For General Trading"; }
+
+function dfSignIn(u, p, setErr, onLogin) {
+  if (!u || !p) { setErr("Enter username and password"); return; }
+  dfApi("df_login", { p_user:u.trim(), p_pass:p.trim() }).then(function(r) {
+    if (r.error === "missing") { performLogin(u, p, setErr, onLogin); return; } // database part not installed: as before
+    if (r.error) {
+      setErr(r.error === "offline" ? "No internet connection. Check it and try again." : r.error === "wait" ? "Too many attempts. Try again in " + r.seconds + "s."
+        : r.error === "inactive" ? "This login is switched off. Ask your admin." : "Incorrect username or password");
+      return;
+    }
+    var s = { id:r.id, name:r.name, avatar:r.avatar, role:r.role, status:"active", srv:r.token };
+    if (r.store) s.store = r.store;
+    s._tok = generateSessionToken(s.id, s.role);
+    onLogin(s);
+  });
+}
+
+// ── Small helpers ──
+function dfKDay(ts) { try { return new Date(ts || Date.now()).toLocaleDateString("en-CA", { timeZone:"Asia/Kuwait" }); } catch (e) { return ""; } }
+function dfWhen(ts) {
+  var t = Date.parse(ts); if (!t) return "";
+  var m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  var d = new Date(t), time = d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", timeZone:"Asia/Kuwait" });
+  if (dfKDay(t) === dfKDay()) return "today " + time;
+  return d.toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"Asia/Kuwait" }) + ", " + time;
+}
+function dfNiceDate(s) { var d = s ? new Date(s + "T12:00:00") : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) : ""; }
+function dfDaysTo(s) { return s ? Math.round((Date.parse(s + "T12:00:00Z") - Date.parse(dfKDay() + "T12:00:00Z")) / 864e5) : null; }
+function dfPicture(file, max) { // smaller JPEG as a data URL; null if the phone cannot read it
+  return new Promise(function(resolve) {
+    try {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function() { URL.revokeObjectURL(url); resolve(null); };
+      im.onload = function() {
+        try {
+          var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          var out = c.toDataURL("image/jpeg", .82); resolve(out.indexOf("data:image/jpeg") === 0 ? out : null);
+        } catch (e) { resolve(null); }
+        URL.revokeObjectURL(url);
+      };
+      im.src = url;
+    } catch (e) { resolve(null); }
+  });
+}
+
+// ── Vehicles in use ──
+function dfVehLabel(v) { return ([v.brand, v.model].filter(Boolean).join(" ") || v.type || "Vehicle") + " · " + v.plate; }
+function dfVehIcon(t) { return t === "Van" || t === "Truck" ? "truck" : t === "Bike" ? "bike" : "car"; }
+// One saved choice as { vehicleId, label, type, own, at }
+function dfChoiceInfo(c) {
+  if (c.own_plate) return { vehicleId:"own:" + c.driver_id + ":" + c.own_plate, label:"Own " + String(c.own_type || "vehicle").toLowerCase() + " · " + c.own_plate, type:c.own_type || "Car", own:true, plate:c.own_plate, at:c.at };
+  var v = ((DF_SET.data && DF_SET.data.vehicles) || []).filter(function(x) { return x.id === c.vehicle_id; })[0];
+  return { vehicleId:c.vehicle_id, label:v ? dfVehLabel(v) : (c.label || "Company vehicle"), type:v ? v.type : "Car", own:false, plate:v ? v.plate : "", at:c.at };
+}
+function dfVehQueue() { return lsGet("df_vehicle_queue", []); }
+function dfChoices(driverId) { // oldest first, with the ones still waiting to be sent
+  var have = {}, all = ((DF_SET.data && DF_SET.data.days) || []).concat(dfVehQueue()).filter(function(c) {
+    if (c.driver_id !== driverId || have[c.id]) return false; have[c.id] = 1; return true;
+  });
+  return all.sort(function(a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+}
+function dfVehToday(driverId) {
+  var t = dfKDay(), l = dfChoices(driverId).filter(function(c) { return dfKDay(c.at) === t; });
+  return l.length ? dfChoiceInfo(l[l.length - 1]) : null;
+}
+// The driver must choose only when the vehicle list is really available on this phone.
+function dfNeedVehicle(user) { return !!(user.srv && DF_SET.state !== "missing" && DF_SET.data && !dfVehToday(user.id)); }
+function dfPickVehicle(user, pick) {
+  var c = { id:"p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12), driver_id:user.id, at:new Date().toISOString(),
+    vehicle_id:pick.vehicle_id || null, own_plate:pick.own_plate || "", own_type:pick.own_type || "", label:pick.label || "" };
+  lsSet("df_vehicle_queue", dfVehQueue().concat([c]));
+  dfSetTell();
+  dfSendVehicles(user);
+}
+var _dfSending = false;
+function dfSendVehicles(user) {
+  var c = dfVehQueue().filter(function(x) { return x.driver_id === user.id; })[0];
+  if (_dfSending || !c || !user.srv) return Promise.resolve();
+  _dfSending = true;
+  return dfApi("df_vehicle_choose", { p_token:user.srv, p_id:c.id, p_vehicle:c.vehicle_id || "", p_plate:c.own_plate, p_type:c.own_type, p_at:c.at }).then(function(r) {
+    _dfSending = false;
+    if (r.error === "offline" || r.error === "session" || r.error === "missing") return; // keep it, send later
+    if (r.ok && DF_SET.data) { DF_SET.data.days = (DF_SET.data.days || []).concat([c]); lsSet("df_set_cache", { uid:user.id, data:DF_SET.data }); }
+    lsSet("df_vehicle_queue", dfVehQueue().filter(function(x) { return x.id !== c.id; }));
+    dfSetTell();
+    return dfSendVehicles(user);
+  });
+}
+
+// ── Shared pieces ──
+var DF_CARD = { background:"#FFFFFF", borderRadius:16, padding:14, marginBottom:10, boxShadow:"0 1px 2px rgba(20,40,90,.04)" };
+var DF_FIELD = { width:"100%", boxSizing:"border-box", minHeight:46, border:"1px solid #D6DBE2", borderRadius:12, padding:"10px 12px", background:"#FFFFFF", color:"#111317", fontFamily:DF_F, fontSize:16, outline:"none", colorScheme:"light" };
+function DFBtn({ children, onClick, kind, disabled, small, full }) {
+  var P = { main:["#2F5BEA","#fff"], dark:["#111317","#fff"], soft:["#EEF2FD","#2546C4"], plain:["#EEF1F5","#111317"] }[kind || "main"];
+  return <button onClick={onClick} disabled={disabled} style={{ minHeight:small ? 40 : 48, width:full ? "100%" : "auto", border:"none", borderRadius:12, padding:"0 16px", background:P[0], color:P[1], opacity:disabled ? .55 : 1, fontFamily:DF_F, fontSize:small ? 13 : 15, fontWeight:700, cursor:disabled ? "default" : "pointer" }}>{children}</button>;
+}
+function DFFace({ photo, text, size }) {
+  var s = size || 44;
+  return photo ? <img src={photo} alt="" style={{ width:s, height:s, borderRadius:"50%", objectFit:"cover", flexShrink:0 }} />
+    : <span aria-hidden="true" style={{ width:s, height:s, borderRadius:"50%", background:"#2F5BEA", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontFamily:DF_F, fontSize:Math.round(s * .36), fontWeight:800 }}>{text}</span>;
+}
+function DFSmall({ children, color, style }) { return <div style={Object.assign({ fontFamily:DF_F, fontSize:12.5, lineHeight:1.45, color:color || "#5B6270" }, style)}>{children}</div>; }
+function DFStrong({ children, size }) { return <div style={{ fontFamily:DF_F, fontSize:size || 15, fontWeight:700, color:"#111317", overflowWrap:"anywhere" }}>{children}</div>; }
+function DFMini({ children, tone }) {
+  var P = { green:["#DDF5E7","#136C3A"], amber:["#FFF1D6","#7A4F00"], red:["#FDE2E0","#A3261B"], blue:["#EEF2FD","#2546C4"], grey:["#EEF1F5","#4A505C"] }[tone || "grey"];
+  return <span style={{ display:"inline-flex", alignItems:"center", borderRadius:999, padding:"3px 9px", background:P[0], color:P[1], fontFamily:DF_F, fontSize:11.5, fontWeight:700, whiteSpace:"nowrap" }}>{children}</span>;
+}
+function DFHead({ children }) { return <div style={{ fontFamily:DF_F, fontSize:12, fontWeight:700, color:"#5B6270", margin:"16px 2px 8px" }}>{children}</div>; }
+function DFSheet({ title, onClose, children }) {
+  return (
+    <div role="dialog" aria-label={title} style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(17,19,23,.55)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ width:"100%", maxWidth:430, maxHeight:"90dvh", background:"#F2F4F7", borderRadius:"24px 24px 0 0", display:"flex", flexDirection:"column" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, padding:"14px 16px 8px" }}>
+          <div style={{ fontFamily:DF_H, fontSize:20, fontWeight:700, color:"#111317" }}>{title}</div>
+          <DFRoundButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        <div style={{ overflowY:"auto", padding:"4px 16px calc(env(safe-area-inset-bottom, 0px) + 20px)" }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+// A form in a sheet. fields: [{ k, label, type, options, hint, max, fixed }]. onSave answers with { error } or { ok }.
+function DFForm({ title, fields, start, onSave, onClose, saveLabel }) {
+  const [v, setV] = useState(start || {});
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const alive = useRef(true);
+  useEffect(function() { alive.current = true; return function() { alive.current = false; }; }, []);
+  function put(k, x) { setErr(""); setV(function(p) { var n = Object.assign({}, p); n[k] = x; return n; }); }
+  function save() {
+    if (busy) return;
+    setBusy(true); setErr("");
+    Promise.resolve(onSave(v)).then(function(r) {
+      if (!alive.current) return;
+      setBusy(false);
+      if (r && r.error) setErr(dfErrText(r.error)); else onClose();
+    }, function() { if (alive.current) { setBusy(false); setErr("That could not be saved. Try again."); } });
+  }
+  return (
+    <DFSheet title={title} onClose={onClose}>
+      {fields.map(function(f) {
+        var val = v[f.k] == null ? "" : v[f.k];
+        if (f.type === "photo") return (
+          <div key={f.k} style={{ display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
+            {val ? <img src={val} alt="" style={{ width:64, height:64, objectFit:f.contain ? "contain" : "cover", borderRadius:f.contain ? 12 : "50%", background:"#fff" }} /> : <DFFace text={f.initials ? String(v[f.initials] || v.name || "").slice(0, 2).toUpperCase() : "+"} size={64} />}
+            <label style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#2546C4", padding:"12px 4px", cursor:"pointer" }}>{val ? "Change " : "Add "}{f.label}
+              <input type="file" accept="image/*" style={{ position:"absolute", width:1, height:1, opacity:0 }} onChange={function(e) {
+                var file = e.target.files && e.target.files[0]; e.target.value = "";
+                if (file) dfPicture(file, 240).then(function(p) { if (p) put(f.k, p); else setErr("That picture could not be used. Try another one."); });
+              }} />
+            </label>
+            {val && <button onClick={function() { put(f.k, ""); }} style={{ border:"none", background:"none", fontFamily:DF_F, fontSize:14, color:"#A3261B", padding:"12px 4px", cursor:"pointer" }}>Remove</button>}
+          </div>
+        );
+        return (
+          <label key={f.k} style={{ display:"block", marginBottom:12 }}>
+            <DFSmall color="#4A505C" style={{ fontWeight:600, marginBottom:5 }}>{f.label}</DFSmall>
+            {f.type === "select"
+              ? <select value={val} onChange={function(e) { put(f.k, e.target.value); }} style={DF_FIELD}>{f.options.map(function(o) { return <option key={o[0]} value={o[0]}>{o[1]}</option>; })}</select>
+              : <input type={f.type || "text"} value={val} maxLength={f.max || 80} disabled={f.fixed} autoCapitalize={f.lower ? "none" : undefined} autoComplete={f.type === "password" ? "new-password" : "off"}
+                  onChange={function(e) { put(f.k, f.lower ? e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") : e.target.value); }} style={Object.assign({}, DF_FIELD, f.fixed ? { background:"#EEF1F5", color:"#5B6270" } : null)} />}
+            {f.hint && <DFSmall style={{ marginTop:4 }}>{f.hint}</DFSmall>}
+          </label>
+        );
+      })}
+      {err && <div role="alert" style={{ background:"#FDE2E0", color:"#A3261B", borderRadius:12, padding:"10px 12px", fontFamily:DF_F, fontSize:13.5, marginBottom:12 }}>{err}</div>}
+      <DFBtn full onClick={save} disabled={busy}>{busy ? "Saving…" : (saveLabel || "Save")}</DFBtn>
+    </DFSheet>
+  );
+}
+
+// ── Driver: which vehicle today? ──
+function DFVehicleSheet({ user, onClose }) {
+  const S = useDFSet();
+  const list = ((S.data && S.data.vehicles) || []).filter(function(v) { return v.status === "active"; });
+  const past = dfChoices(user.id), last = past[past.length - 1], cur = dfVehToday(user.id);
+  const lastOwn = past.filter(function(c) { return c.own_plate; }).slice(-1)[0];
+  const [ask, setAsk] = useState(null);
+  const [own, setOwn] = useState(false);
+  const [plate, setPlate] = useState(lastOwn ? lastOwn.own_plate : "");
+  const [type, setType] = useState(lastOwn ? lastOwn.own_type || "Car" : "Car");
+  const [err, setErr] = useState("");
+  var taken = {}; ((S.data && S.data.taken) || []).forEach(function(t) { taken[t.vehicle_id] = (taken[t.vehicle_id] ? taken[t.vehicle_id] + ", " : "") + t.name; });
+  function pick(v) { dfPickVehicle(user, { vehicle_id:v.id, label:dfVehLabel(v) }); onClose(true); }
+  function pickOwn() {
+    var p = plate.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!p) { setErr("Enter the plate number"); return; }
+    dfPickVehicle(user, { own_plate:p, own_type:type }); onClose(true);
+  }
+  var sorted = list.slice().sort(function(a, b) { return (last && b.id === last.vehicle_id ? 1 : 0) - (last && a.id === last.vehicle_id ? 1 : 0); });
+  var row = { width:"100%", minHeight:62, border:"none", background:"#FFFFFF", borderRadius:16, marginBottom:8, padding:"10px 12px", display:"flex", alignItems:"center", gap:12, textAlign:"left", cursor:"pointer" };
+  return (
+    <DFSheet title="Which vehicle today?" onClose={function() { onClose(false); }}>
+      <DFSmall style={{ marginBottom:12 }}>Your expenses today are saved to this vehicle. You can change it later.</DFSmall>
+      {list.length === 0 && <DFSmall style={{ marginBottom:12 }}>No company vehicles to show. Use your own vehicle below, or ask your admin.</DFSmall>}
+      {sorted.map(function(v) {
+        var who = taken[v.id], isCur = cur && cur.vehicleId === v.id;
+        return (
+          <div key={v.id}>
+            <button style={Object.assign({}, row, isCur ? { boxShadow:"inset 0 0 0 2px #2F5BEA" } : null)} onClick={function() { if (isCur) onClose(false); else if (who) setAsk(ask === v.id ? null : v.id); else pick(v); }}>
+              <DF3DIcon name={dfVehIcon(v.type)} size={36} />
+              <span style={{ flex:1, minWidth:0 }}><DFStrong>{v.plate}</DFStrong><DFSmall>{[v.brand, v.model, v.color].filter(Boolean).join(" ")}</DFSmall></span>
+              {isCur ? <DFMini tone="blue">In use</DFMini> : who ? <DFMini tone="amber">With {who}</DFMini> : last && last.vehicle_id === v.id ? <DFMini tone="green">Last used</DFMini> : null}
+            </button>
+            {ask === v.id && who && (
+              <div style={{ background:"#FFF1D6", borderRadius:14, padding:12, margin:"-2px 0 10px" }}>
+                <DFSmall color="#7A4F00" style={{ marginBottom:10 }}>{who} chose this vehicle today. Use it anyway?</DFSmall>
+                <div style={{ display:"flex", gap:8 }}><DFBtn small kind="plain" onClick={function() { setAsk(null); }}>No</DFBtn><DFBtn small kind="dark" onClick={function() { pick(v); }}>Yes, use it</DFBtn></div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button style={row} aria-expanded={own} onClick={function() { setOwn(!own); }}>
+        <DF3DIcon name="user" size={36} />
+        <span style={{ flex:1 }}><DFStrong>My own vehicle</DFStrong><DFSmall>{lastOwn ? lastOwn.own_plate : "Enter the plate number"}</DFSmall></span>
+        <span style={{ display:"flex", transform:"rotate(" + (own ? 180 : 0) + "deg)" }}><DFIcon name="chev" size={16} /></span>
+      </button>
+      {own && (
+        <div style={DF_CARD}>
+          <label style={{ display:"block", marginBottom:10 }}><DFSmall style={{ marginBottom:5 }}>Plate number</DFSmall><input value={plate} maxLength={20} onChange={function(e) { setPlate(e.target.value); setErr(""); }} style={DF_FIELD} /></label>
+          <label style={{ display:"block", marginBottom:12 }}><DFSmall style={{ marginBottom:5 }}>Type</DFSmall><select value={type} onChange={function(e) { setType(e.target.value); }} style={DF_FIELD}>{["Car","Van","Bike"].map(function(t) { return <option key={t}>{t}</option>; })}</select></label>
+          {err && <DFSmall color="#A3261B" style={{ marginBottom:10 }}>{err}</DFSmall>}
+          <DFBtn full onClick={pickOwn}>Use my vehicle</DFBtn>
+        </div>
+      )}
+    </DFSheet>
+  );
+}
+function DFVehicleBar({ user, onChange }) {
+  useDFSet();
+  var cur = dfVehToday(user.id), need = dfNeedVehicle(user);
+  if (!cur && !need) return null;
+  return (
+    <div style={{ margin:"0 16px 12px" }}>
+      {need ? (
+        <div style={Object.assign({}, DF_CARD, { marginBottom:0, padding:16 })}>
+          <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:14 }}><DF3DIcon name="car" size={40} /><div><DFStrong size={16}>Choose today’s vehicle</DFStrong><DFSmall>Then you can start collecting orders.</DFSmall></div></div>
+          <DFBtn full onClick={onChange}>Choose vehicle</DFBtn>
+        </div>
+      ) : (
+        <div style={Object.assign({}, DF_CARD, { marginBottom:0, padding:"8px 8px 8px 12px", display:"flex", alignItems:"center", gap:10 })}>
+          <DF3DIcon name={dfVehIcon(cur.type)} size={30} />
+          <div style={{ flex:1, minWidth:0 }}><DFSmall>Today’s vehicle</DFSmall><DFStrong size={14}>{cur.label}</DFStrong></div>
+          <DFBtn small kind="soft" onClick={onChange}>Change</DFBtn>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Admin: papers that end within 30 days ──
+function dfExpiring() {
+  var D = DF_SET.data, out = [];
+  if (!D || !D.companies) return out;
+  function add(who, what, date, page) { var n = dfDaysTo(date); if (n !== null && n <= 30) out.push({ who:who, what:what, date:date, days:n, page:page }); }
+  (D.drivers || []).forEach(function(p) {
+    var d = DRIVERS.find(function(x) { return x.id === p.driver_id; }) || {};
+    if (d.status === "inactive") return;
+    var n = d.name || p.driver_id;
+    add(n, "Driving licence", p.license_expiry, "drivers"); add(n, "Civil ID", p.civil_id_expiry, "drivers"); add(n, "Daftar", p.daftar_expiry, "drivers");
+  });
+  (D.vehicles || []).forEach(function(v) { if (v.status === "sold") return; add(dfVehLabel(v), "Daftar", v.daftar_expiry, "vehicles"); add(dfVehLabel(v), "Insurance", v.insurance_expiry, "vehicles"); });
+  return out.sort(function(a, b) { return a.days - b.days; });
+}
+function DFExpiring({ onOpen }) {
+  useDFSet();
+  const [all, setAll] = useState(false);
+  var l = dfExpiring();
+  if (!l.length) return null;
+  return (
+    <div style={Object.assign({}, DF_CARD, { margin:"0 16px 12px" })}>
+      <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}><DF3DIcon name="alert" size={30} tone="amber" /><DFStrong>Papers to renew</DFStrong></div>
+      {(all ? l : l.slice(0, 3)).map(function(x, i) {
+        return (
+          <button key={i} onClick={function() { onOpen(x.page); }} style={{ width:"100%", minHeight:48, border:"none", borderTop:i ? "1px solid #EEF0F3" : "none", background:"none", display:"flex", alignItems:"center", gap:10, padding:"6px 0", textAlign:"left", cursor:"pointer" }}>
+            <span style={{ flex:1, minWidth:0 }}><DFStrong size={13.5}>{x.what}</DFStrong><DFSmall>{x.who} · {dfNiceDate(x.date)}</DFSmall></span>
+            <DFMini tone={x.days < 0 ? "red" : "amber"}>{x.days < 0 ? "Expired" : x.days === 0 ? "Today" : x.days + (x.days === 1 ? " day" : " days")}</DFMini>
+          </button>
+        );
+      })}
+      {l.length > 3 && <DFBtn small kind="plain" full onClick={function() { setAll(!all); }}>{all ? "Show less" : "Show all " + l.length}</DFBtn>}
+    </div>
+  );
+}
+
+// ── Admin: Settings pages ──
+var DF_SET_PAGES = ["company","drivers","vehicles","logins","civilids","history","transfers"];
+function DFSettingsNote({ user }) {
+  const S = useDFSet();
+  if (S.state === "ok") return null;
+  return (
+    <div style={Object.assign({}, DF_CARD, { background:"#FFF1D6" })}>
+      <DFSmall color="#7A4F00">{S.state === "missing" ? "Company, drivers, vehicles and logins need the v5.6 database update. Everything else works as before." : "Loading settings. If this stays, check the internet connection."}</DFSmall>
+      {S.state !== "missing" && <div style={{ marginTop:10 }}><DFBtn small kind="dark" onClick={function() { dfSetLoad(user); }}>Try again</DFBtn></div>}
+    </div>
+  );
+}
+function DFSettingsHome({ user, onOpen, pendingTransfers }) {
+  const S = useDFSet();
+  var D = S.state === "ok" ? S.data : null;
+  var starters = D ? (D.logins || []).filter(function(l) { return l.starter; }).length : 0;
+  var dStart = D ? (D.drivers || []).filter(function(l) { return l.starter; }).length : 0;
+  function row(id, icon, title, sub, badge, off) {
+    return (
+      <button key={id} disabled={off} onClick={function() { onOpen(id); }} style={{ width:"100%", minHeight:60, border:"none", background:"none", display:"flex", alignItems:"center", gap:12, padding:"8px 0", textAlign:"left", cursor:off ? "default" : "pointer", opacity:off ? .5 : 1 }}>
+        <DF3DIcon name={icon} size={36} />
+        <span style={{ flex:1, minWidth:0 }}><DFStrong>{title}</DFStrong><DFSmall>{sub}</DFSmall></span>
+        {badge}
+        <span style={{ display:"flex", transform:"rotate(-90deg)" }}><DFIcon name="chev" size={16} color="#8C95A6" /></span>
+      </button>
+    );
+  }
+  var warn = function(n) { return n ? <DFMini tone="amber">{n} starter</DFMini> : null; };
+  return (
+    <div style={{ padding:"0 16px 20px" }}>
+      <DFSettingsNote user={user} />
+      <DFHead>Setup</DFHead>
+      <div style={Object.assign({}, DF_CARD, { padding:"4px 14px" })}>
+        {row("company", "globe", "Company", D ? dfCompanyName() : "Name, logo and contact details", null, !D)}
+        {row("drivers", "user", "Drivers", D ? D.drivers.length + " drivers" : "Add and edit drivers", warn(dStart), !D)}
+        {row("vehicles", "car", "Vehicles", D ? D.vehicles.filter(function(v) { return v.status !== "sold"; }).length + " vehicles, with expenses" : "Expenses per vehicle", null, false)}
+        {row("logins", "id", "Office logins", "Admin and store passwords", warn(starters), !D)}
+      </div>
+      {starters + dStart > 0 && <DFSmall style={{ margin:"0 2px" }}>“Starter” means the login still uses its first password, which is easy to guess. Please change it.</DFSmall>}
+      <DFHead>Records</DFHead>
+      <div style={Object.assign({}, DF_CARD, { padding:"4px 14px" })}>
+        {row("civilids", "id", "Civil IDs", "Collected at delivery")}
+        {row("history", "calendar", "History", "Past days")}
+        {row("transfers", "send", "Transfers", "Driver transfer requests", pendingTransfers ? <DFMini tone="blue">{pendingTransfers} waiting</DFMini> : null)}
+      </div>
+    </div>
+  );
+}
+function dfSaveAnd(user, name, args) { // save, then load the fresh list
+  return dfApi(name, Object.assign({ p_token:user.srv || "" }, args)).then(function(r) { return r.error ? r : dfSetLoad(user).then(function() { return r; }); });
+}
+function DFCompanyPage({ user }) {
+  const S = useDFSet();
+  const [edit, setEdit] = useState(null);
+  var list = (S.data && S.data.companies) || [];
+  return (
+    <div style={{ padding:"0 16px 20px" }}>
+      <DFSettingsNote user={user} />
+      {list.map(function(c) {
+        return (
+          <div key={c.id} style={Object.assign({}, DF_CARD, { display:"flex", alignItems:"center", gap:12 })}>
+            {c.logo ? <img src={c.logo} alt="" style={{ width:44, height:44, objectFit:"contain", borderRadius:10 }} /> : <DF3DIcon name="globe" size={40} />}
+            <div style={{ flex:1, minWidth:0 }}><DFStrong>{c.name}</DFStrong><DFSmall>{[c.cr_no && "CR " + c.cr_no, c.phone, c.address].filter(Boolean).join(" · ") || "No contact details yet"}</DFSmall>{c.is_main && <div style={{ marginTop:6 }}><DFMini tone="green">Shown in the app</DFMini></div>}</div>
+            <DFBtn small kind="soft" onClick={function() { setEdit(c); }}>Edit</DFBtn>
+          </div>
+        );
+      })}
+      {S.state === "ok" && <DFBtn full onClick={function() { setEdit({}); }}>Add company</DFBtn>}
+      {edit && <DFForm title={edit.id ? "Edit company" : "Add company"} start={Object.assign({ main:edit.is_main ? "yes" : "no" }, edit)} onClose={function() { setEdit(null); }}
+        fields={[{ k:"logo", label:"logo", type:"photo", contain:true }, { k:"name", label:"Company name", max:120 }, { k:"cr_no", label:"CR number", max:40 }, { k:"phone", label:"Phone", type:"tel", max:40 }, { k:"address", label:"Address", max:300 }]
+          .concat(edit.is_main ? [] : [{ k:"main", label:"Show this company’s name in the app", type:"select", options:[["no","No"],["yes","Yes"]] }])}
+        onSave={function(v) { return dfSaveAnd(user, "df_company_save", { p:{ id:v.id || "", name:v.name, logo:v.logo || "", cr_no:v.cr_no, phone:v.phone, address:v.address, is_main:v.main === "yes" } }); }} />}
+    </div>
+  );
+}
+function DFPasswordForm({ user, who, onClose, onDone }) {
+  return <DFForm title={"New password for " + who.name} start={{}} onClose={onClose} saveLabel="Save password"
+    fields={[{ k:"a", label:"New password", type:"password", max:72, hint:"At least 6 characters. " + (who.id === user.id ? "Your other phones will be signed out." : "They will be signed out and must use the new one.") }, { k:"b", label:"Type it again", type:"password", max:72 }]}
+    onSave={function(v) {
+      var a = String(v.a || "").trim();
+      if (a.length < 6) return { error:"Password: at least 6 characters" };
+      if (a !== String(v.b || "").trim()) return { error:"The two passwords are not the same" };
+      return dfSaveAnd(user, "df_set_password", { p_id:who.id, p_pass:a }).then(function(r) { if (r.ok && onDone) onDone("Password saved for " + who.name); return r; });
+    }} />;
+}
+function DFLoginsPage({ user, onToast }) {
+  const S = useDFSet();
+  const [who, setWho] = useState(null);
+  return (
+    <div style={{ padding:"0 16px 20px" }}>
+      <DFSettingsNote user={user} />
+      {((S.data && S.data.logins) || []).map(function(l) {
+        return (
+          <div key={l.id} style={Object.assign({}, DF_CARD, { display:"flex", alignItems:"center", gap:12, padding:"10px 14px" })}>
+            <div style={{ flex:1, minWidth:0 }}><DFStrong>{l.name}{l.id === user.id ? " (you)" : ""}</DFStrong><DFSmall>{l.role === "admin" ? "Admin" : l.store}</DFSmall>{l.starter && <div style={{ marginTop:5 }}><DFMini tone="amber">Starter password</DFMini></div>}</div>
+            <DFBtn small kind="soft" onClick={function() { setWho(l); }}>Set password</DFBtn>
+          </div>
+        );
+      })}
+      {who && <DFPasswordForm user={user} who={who} onClose={function() { setWho(null); }} onDone={onToast} />}
+    </div>
+  );
+}
+function DFDriversPage({ user, orders, spots, onDriverSaved, onToast }) {
+  const S = useDFSet();
+  const [edit, setEdit] = useState(null);
+  const [pwd, setPwd] = useState(null);
+  var priv = {}; ((S.data && S.data.drivers) || []).forEach(function(p) { priv[p.driver_id] = p; });
+  var comps = ((S.data && S.data.companies) || []).map(function(c) { return [c.id, c.name]; });
+  var isNew = edit && !edit.id;
+  function save(v) {
+    if (isNew) {
+      if (!v.newId) return { error:"Enter a driver ID" };
+      if (String(v.password || "").trim().length < 6) return { error:"Password: at least 6 characters" };
+    }
+    var id = isNew ? v.newId : edit.id;
+    var p = { id:id, name:v.name, avatar:v.avatar, photo:v.photo || "", phone:v.phone, nationality:v.nationality, license_no:v.license_no, license_expiry:v.license_expiry || "", civil_id_expiry:v.civil_id_expiry || "",
+      daftar_expiry:v.daftar_expiry || "", join_date:v.join_date || "", company_id:v.company_id || "", emergency_contact:v.emergency_contact, status:v.status, password:isNew ? String(v.password).trim() : "" };
+    return dfSaveAnd(user, "df_driver_save", { p:p, p_new:isNew }).then(function(r) {
+      if (r.ok) {
+        onDriverSaved(id, { id:id, name:String(p.name || "").trim(), avatar:(String(p.avatar || "").trim() || String(p.name || "").trim()).slice(0, 2).toUpperCase(), phone:p.phone || "", status:p.status, nationality:p.nationality || "", joinDate:p.join_date, licenseNo:"" });
+        onToast(isNew ? "Driver added" : "Driver saved");
+      }
+      return r;
+    });
+  }
+  var fields = [{ k:"photo", label:"photo", type:"photo", initials:"avatar" }]
+    .concat(isNew ? [{ k:"newId", label:"Driver ID (to sign in)", lower:true, max:30, hint:"Small letters and numbers, no spaces. It cannot be changed later." }, { k:"password", label:"Password", type:"password", max:72, hint:"At least 6 characters" }] : [])
+    .concat([{ k:"name", label:"Full name" }, { k:"avatar", label:"Initials (2 letters)", max:2 }, { k:"phone", label:"Mobile number", type:"tel", max:40 }, { k:"nationality", label:"Nationality", max:40 },
+      { k:"license_no", label:"Driving licence number", max:40 }, { k:"license_expiry", label:"Driving licence expiry", type:"date" }, { k:"civil_id_expiry", label:"Civil ID expiry", type:"date" }, { k:"daftar_expiry", label:"Daftar expiry", type:"date" },
+      { k:"join_date", label:"Joining date", type:"date" }, { k:"company_id", label:"Company", type:"select", options:[["", "Not set"]].concat(comps) }, { k:"emergency_contact", label:"Emergency contact", max:120 },
+      { k:"status", label:"Status", type:"select", options:[["active","Active"],["inactive","Inactive (cannot sign in)"]] }]);
+  var rows = DRIVERS.slice().sort(function(a, b) { return (a.status === "inactive") - (b.status === "inactive"); });
+  return (
+    <div style={{ padding:"0 16px 20px" }}>
+      <DFSettingsNote user={user} />
+      {S.state === "ok" && <div style={{ marginBottom:12 }}><DFBtn full onClick={function() { setEdit({ start:{ status:"active", company_id:(comps[0] || [""])[0] } }); }}>Add driver</DFBtn></div>}
+      {rows.map(function(d) {
+        var p = priv[d.id] || {}, off = d.status === "inactive", mine = orders.filter(function(o) { return o.driverId === d.id && dfIsTodayOrder(o); });
+        var done = mine.filter(function(o) { return o.status === "delivered"; }), noEx = done.filter(function(o) { return !isExchange(o.paymentType) && !isExchange(o.originalPaymentType); }).length;
+        var comm = calcCommission(noEx), veh = dfVehToday(d.id), sp = spots[d.id];
+        return (
+          <div key={d.id} style={Object.assign({}, DF_CARD, off ? { opacity:.7 } : null)}>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <DFFace photo={p.photo} text={d.avatar} />
+              <div style={{ flex:1, minWidth:0 }}><DFStrong>{d.name}</DFStrong><DFSmall>{[d.phone, d.nationality].filter(Boolean).join(" · ")}</DFSmall></div>
+              {off ? <DFMini>Inactive</DFMini> : p.starter ? <DFMini tone="amber">Starter password</DFMini> : null}
+            </div>
+            {!off && (
+              <React.Fragment>
+                <DFSmall style={{ marginTop:10 }}>{veh ? "Today: " + veh.label : "No vehicle chosen today"}{sp && sp.seen ? " · App last open " + dfWhen(sp.seen) : ""}</DFSmall>
+                <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:6, margin:"10px 0" }}>
+                  {[["Today", mine.length], ["Collected", mine.filter(function(o) { return o.scanned; }).length], ["Delivered", done.length], ["Cash KD", dfPaySums(done).cash.toFixed(3)]].map(function(x) {
+                    return <div key={x[0]} style={{ background:"#F2F4F7", borderRadius:12, padding:"8px 4px", textAlign:"center" }}><DFStrong size={14}>{x[1]}</DFStrong><DFSmall style={{ fontSize:11 }}>{x[0]}</DFSmall></div>;
+                  })}
+                </div>
+                <DFSmall>{comm.earned ? "Commission today: " + fmt(comm.amount) : "Commission: " + noEx + " of " + (COMMISSION_THRESHOLD + 1) + " deliveries needed"}</DFSmall>
+              </React.Fragment>
+            )}
+            {S.state === "ok" && (
+              <div style={{ display:"flex", gap:8, marginTop:12 }}>
+                <DFBtn small kind="soft" onClick={function() { setEdit({ id:d.id, start:Object.assign({}, p, { name:d.name, avatar:d.avatar, phone:d.phone, nationality:d.nationality, join_date:d.joinDate, status:off ? "inactive" : "active", company_id:p.company_id || "" }) }); }}>Edit</DFBtn>
+                <DFBtn small kind="plain" onClick={function() { setPwd({ id:d.id, name:d.name }); }}>Set password</DFBtn>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {edit && <DFForm key={edit.id || "new"} title={isNew ? "Add driver" : "Edit " + edit.start.name} fields={fields} start={edit.start} onSave={save} onClose={function() { setEdit(null); }} />}
+      {pwd && <DFPasswordForm user={user} who={pwd} onClose={function() { setPwd(null); }} onDone={onToast} />}
+    </div>
+  );
+}
+function DFVehiclesPage({ user, expenses, onToast }) {
+  const S = useDFSet();
+  const [month, setMonth] = useState(dfKDay().slice(0, 7));
+  const [open, setOpen] = useState(null);
+  const [edit, setEdit] = useState(null);
+  var D = S.data || {}, months = {}; months[dfKDay().slice(0, 7)] = 1;
+  expenses.forEach(function(e) { if (e.createdAt) months[dfKDay(e.createdAt).slice(0, 7)] = 1; });
+  function mName(m) { return m === "all" ? "All months" : new Date(m + "-15T12:00:00").toLocaleDateString("en-GB", { month:"long", year:"numeric" }); }
+  var opts = Object.keys(months).sort().reverse().map(function(m) { return { label:mName(m), value:m }; }).concat([{ label:"All months", value:"all" }]);
+  var inM = expenses.filter(function(e) { return month === "all" || dfKDay(e.createdAt).slice(0, 7) === month; });
+  var by = {}, sum = function(l) { return l.reduce(function(a, e) { return a + Number(e.amount || 0); }, 0); };
+  inM.forEach(function(e) { var k = e.vehicleId || ""; (by[k] = by[k] || []).push(e); });
+  var today = {}; DRIVERS.forEach(function(d) { var v = dfVehToday(d.id); if (v) today[v.vehicleId] = (today[v.vehicleId] ? today[v.vehicleId] + ", " : "") + d.name; });
+  var known = {}, rows = (D.vehicles || []).map(function(v) { known[v.id] = 1; return { id:v.id, v:v, title:v.plate, sub:[v.brand, v.model, v.color].filter(Boolean).join(" "), type:v.type }; });
+  Object.keys(today).concat(Object.keys(by)).forEach(function(k) {
+    if (!k || known[k]) return; known[k] = 1;
+    var label = (by[k] && by[k][0].vehicleLabel) || "", bits = k.split(":");
+    var dn = (DRIVERS.find(function(d) { return d.id === bits[1]; }) || {}).name || bits[1];
+    rows.push(bits[0] === "own" ? { id:k, title:bits.slice(2).join(":"), sub:"Own vehicle of " + dn, type:/van/i.test(label) ? "Van" : /bike/i.test(label) ? "Bike" : "Car" } : { id:k, title:label || "Vehicle", sub:"No longer in the list", type:"Car" });
+  });
+  rows.sort(function(a, b) { return ((a.v && a.v.status === "sold") - (b.v && b.v.status === "sold")) || sum(by[b.id] || []) - sum(by[a.id] || []); });
+  if (by[""]) rows.push({ id:"", title:"Vehicle not recorded", sub:"Expenses saved before v5.6, or without a vehicle", type:"" });
+  var comps = (D.companies || []).map(function(c) { return [c.id, c.name]; }), cur = open === null ? null : rows.filter(function(r) { return r.id === open; })[0];
+  var days = cur ? (D.days || []).map(function(c) { return { c:c, i:dfChoiceInfo(c) }; }).filter(function(x) { return x.i.vehicleId === cur.id; }).reverse() : [];
+  function group(list, key) { var g = {}; list.forEach(function(e) { var k = key(e); g[k] = (g[k] || 0) + Number(e.amount || 0); }); return Object.keys(g).sort(function(a, b) { return g[b] - g[a]; }).map(function(k) { return [k, g[k]]; }); }
+  function line(k, a, i) { return <div key={k + i} style={{ display:"flex", justifyContent:"space-between", gap:10, padding:"8px 0", borderTop:i ? "1px solid #EEF0F3" : "none", fontFamily:DF_F, fontSize:14, color:"#111317" }}><span>{k}</span><b>{fmt(a)}</b></div>; }
+  var name = function(e) { return e.driverName || (DRIVERS.find(function(d) { return d.id === e.driverId; }) || {}).name || "Unknown"; };
+  var L = cur ? (by[cur.id] || []).slice().sort(function(a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); }) : [];
+  return (
+    <div style={{ padding:"0 16px 20px" }}>
+      <DFSettingsNote user={user} />
+      <div style={{ position:"relative", zIndex:5, marginBottom:10 }}><DFDropdowns items={[{ key:"m", title:"Month", value:mName(month), options:opts, onPick:setMonth }]} /></div>
+      <div style={Object.assign({}, DF_CARD, { display:"flex", justifyContent:"space-between", alignItems:"center" })}><div><DFSmall>Vehicle expenses</DFSmall><div style={{ fontFamily:DF_H, fontSize:24, fontWeight:700, color:"#111317" }}>{fmt(sum(inM))}</div></div>{S.state === "ok" && <DFBtn small onClick={function() { setEdit({}); }}>Add vehicle</DFBtn>}</div>
+      {rows.map(function(r) {
+        var st = r.v ? r.v.status : "";
+        return (
+          <button key={r.id || "none"} onClick={function() { setOpen(r.id); }} style={Object.assign({}, DF_CARD, { width:"100%", border:"none", display:"flex", alignItems:"center", gap:12, textAlign:"left", cursor:"pointer", opacity:st === "sold" ? .6 : 1 })}>
+            <DF3DIcon name={r.id ? dfVehIcon(r.type) : "receipt"} size={38} />
+            <span style={{ flex:1, minWidth:0 }}><DFStrong>{r.title}</DFStrong><DFSmall>{r.sub}</DFSmall>
+              {(today[r.id] || st === "garage" || st === "sold") && <span style={{ display:"flex", gap:6, marginTop:6, flexWrap:"wrap" }}>{today[r.id] && <DFMini tone="green">Today: {today[r.id]}</DFMini>}{st === "garage" && <DFMini tone="amber">In garage</DFMini>}{st === "sold" && <DFMini>Sold</DFMini>}</span>}
+            </span>
+            <span style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#111317", whiteSpace:"nowrap" }}>{fmt(sum(by[r.id] || []))}</span>
+          </button>
+        );
+      })}
+      {cur && !edit && (
+        <DFSheet title={cur.title} onClose={function() { setOpen(null); }}>
+          <DFSmall style={{ marginBottom:10 }}>{cur.sub}{cur.v && cur.v.daftar_expiry ? " · Daftar " + dfNiceDate(cur.v.daftar_expiry) : ""}{cur.v && cur.v.insurance_expiry ? " · Insurance " + dfNiceDate(cur.v.insurance_expiry) : ""}</DFSmall>
+          {cur.v && S.state === "ok" && <div style={{ marginBottom:12 }}><DFBtn small kind="soft" onClick={function() { setEdit(cur.v); }}>Edit vehicle</DFBtn></div>}
+          <div style={DF_CARD}><DFStrong>{mName(month)}: {fmt(sum(L))}</DFStrong>{L.length === 0 && <DFSmall style={{ marginTop:4 }}>No expenses for this month.</DFSmall>}{group(L, function(e) { return e.type || "Other"; }).map(function(g, i) { return line(g[0], g[1], i); })}</div>
+          {L.length > 0 && <div style={DF_CARD}><DFStrong>Paid by</DFStrong>{group(L, name).map(function(g, i) { return line(g[0], g[1], i); })}</div>}
+          {days.length > 0 && <div style={DF_CARD}><DFStrong>Used by, last 2 months</DFStrong>{days.slice(0, 40).map(function(x) { return <DFSmall key={x.c.id} style={{ padding:"5px 0" }}>{(DRIVERS.find(function(d) { return d.id === x.c.driver_id; }) || {}).name || x.c.driver_id} · {dfWhen(x.c.at)}</DFSmall>; })}</div>}
+          {L.length > 0 && <div style={DF_CARD}><DFStrong>All expenses</DFStrong>{L.slice(0, 200).map(function(e, i) {
+            return <div key={e.id || i} style={{ display:"flex", justifyContent:"space-between", gap:10, padding:"8px 0", borderTop:i ? "1px solid #EEF0F3" : "none" }}><div style={{ minWidth:0 }}><DFStrong size={13.5}>{e.type}</DFStrong><DFSmall>{name(e)} · {dfWhen(e.createdAt)}{e.note ? " · " + e.note : ""}</DFSmall></div><DFStrong size={13.5}>{fmt(e.amount)}</DFStrong></div>;
+          })}{L.length > 200 && <DFSmall style={{ marginTop:8 }}>Showing the latest 200 of {L.length}.</DFSmall>}</div>}
+        </DFSheet>
+      )}
+      {edit && <DFForm title={edit.id ? "Edit vehicle" : "Add vehicle"} start={Object.assign({ type:"Car", status:"active", company_id:(comps[0] || [""])[0] }, edit, edit.id ? { company_id:edit.company_id || "" } : null)} onClose={function() { setEdit(null); }}
+        fields={[{ k:"plate", label:"Plate number", max:20 }, { k:"brand", label:"Brand", max:40 }, { k:"model", label:"Model", max:40 }, { k:"color", label:"Colour", max:30 }, { k:"type", label:"Type", type:"select", options:[["Car","Car"],["Van","Van"],["Bike","Bike"],["Truck","Truck"]] },
+          { k:"company_id", label:"Company", type:"select", options:[["", "Not set"]].concat(comps) }, { k:"daftar_expiry", label:"Daftar expiry", type:"date" }, { k:"insurance_expiry", label:"Insurance expiry", type:"date" },
+          { k:"status", label:"Status", type:"select", options:[["active","Active"],["garage","In garage"],["sold","Sold"]] }]}
+        onSave={function(v) { return dfSaveAnd(user, "df_vehicle_save", { p:{ id:v.id || "", plate:v.plate, brand:v.brand, model:v.model, color:v.color, type:v.type, company_id:v.company_id, daftar_expiry:v.daftar_expiry || "", insurance_expiry:v.insurance_expiry || "", status:v.status } }).then(function(r) { if (r.ok) onToast("Vehicle saved"); return r; }); }} />}
+    </div>
+  );
+}
+
 function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDeleteExpense, onScan, onStatusUpdate, onLogout, onRequestTransfer, onRemoveOrder, onRequestHelp, orderTags, onSetTag, onAddOrder, selectedDate, onSetSelectedDate, onEditOrder, onRefresh }) {
   // Wrapper: driver manual orders go through addOrders but also mark as scanned
   // v5.5: tapping "Update now" on a phone alert opens the collected orders
@@ -7565,6 +7732,13 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
   const [toast, setToast]           = useState(null);
   const [transferOrder, setTransferOrder] = useState(null);
   const [reportData, setReportData] = useState(null);
+  // v5.6: ask once a day which vehicle is used today
+  useDFSet();
+  const [vehOpen, setVehOpen] = useState(false);
+  const askedDay = useRef("");
+  const needVeh = dfNeedVehicle(user);
+  useEffect(function() { var t = dfKDay(); if (needVeh && askedDay.current !== t) { askedDay.current = t; setVehOpen(true); } }, [needVeh, selectedDate]);
+  function pickVehicle() { setVehOpen(true); }
 
   function showToast(msg) { setToast({ msg, ttype:"success" }); setTimeout(function() { setToast(null); }, 3000); }
 
@@ -7641,6 +7815,7 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
       <DFRingAlert user={user} openCount={openToday} onOpen={openCollected} />
+      {vehOpen && <DFVehicleSheet user={user} onClose={function(saved) { setVehOpen(false); if (saved) showToast("Vehicle saved"); }} />}
 
       {tab==="preview" && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
 
@@ -7665,7 +7840,8 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
         )}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingBottom: tab==="delivery" ? 0 : 110 }}>
-        {tab==="warehouse" && <DriverWarehouseTab orders={orders} driverId={user.id}
+        {tab==="warehouse" && <DFVehicleBar user={user} onChange={pickVehicle} />}
+        {tab==="warehouse" && !needVeh && <DriverWarehouseTab orders={orders} driverId={user.id}
           onScan={(id) => { onScan(id); showToast("📦 Order collected!", "success"); }}
           onRequestTransfer={handleTransferRequest}
           onOpenTransfer={setTransferOrder}
@@ -7687,8 +7863,8 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
         {tab==="report"    && <DriverReportTab   orders={myOrders} driverId={user.id} expenses={myExpenses} onOpenReport={(data) => { setReportData(data); setTab("preview"); }} />}
         {tab==="preview"   && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
         {tab==="dayclose"  && <DayClosingTab orders={allMyOrders} driverId={user.id} driverName={user.name} onOpenCollected={openCollected} />}
-        {tab==="expenses"  && <DriverExpensesTab  driverId={user.id} driverName={user.name} expenses={myExpenses} orders={myOrders} onAddExpense={onAddExpense} onUpdateExpense={onUpdateExpense} onDeleteExpense={onDeleteExpense} />}
-        {tab==="profile"   && <DriverProfileTab   user={user} orders={myOrders} expenses={myExpenses} />}
+        {tab==="expenses"  && <DriverExpensesTab  user={user} onPickVehicle={pickVehicle} driverId={user.id} driverName={user.name} expenses={myExpenses} orders={myOrders} onAddExpense={onAddExpense} onUpdateExpense={onUpdateExpense} onDeleteExpense={onDeleteExpense} />}
+        {tab==="profile"   && <DriverProfileTab   user={user} onPickVehicle={pickVehicle} orders={myOrders} expenses={myExpenses} />}
         </div>
       </div>
 
@@ -7854,16 +8030,22 @@ async function dbUpdateOrder(id, fields, invoiceNo) {
   }
 }
 
+function dfExpRow(r) { return {
+    id: r.id, driverId: r.driver_id, driverName: r.driver_name||"",
+    type: r.type, amount: Number(r.amount), note: r.note||"",
+    createdAt: r.created_at, vehicleId: r.vehicle_id||"", vehicleLabel: r.vehicle_label||"",
+  }; }
 async function dbLoadExpenses() {
   const sb = getSupabase();
   if (!sb) return null;
-  const { data, error } = await sb.from("expenses").select("*").order("created_at", { ascending: false });
-  if (error) { console.warn("Supabase load expenses:", error.message); return null; }
-  return data.map(function(r) { return {
-    id: r.id, driverId: r.driver_id, driverName: r.driver_name||"",
-    type: r.type, amount: Number(r.amount), note: r.note||"",
-    createdAt: r.created_at,
-  }; });
+  var all = [];
+  for (var i = 0; i < 30; i++) { // v5.6: the database answers with at most 1000 rows, so read page by page
+    const { data, error } = await sb.from("expenses").select("*").order("created_at", { ascending: false }).order("id").range(i * 1000, i * 1000 + 999);
+    if (error) { console.warn("Supabase load expenses:", error.message); return null; }
+    all = all.concat(data);
+    if (data.length < 1000) break;
+  }
+  return all.map(dfExpRow);
 }
 
 async function dbUpdateExpense(id, fields) {
@@ -7886,11 +8068,13 @@ async function dbDeleteExpense(id) {
 async function dbInsertExpense(exp) {
   const sb = getSupabase();
   if (!sb) return;
-  const { error } = await sb.from("expenses").insert({
+  const row = {
     id: exp.id, driver_id: exp.driverId, driver_name: exp.driverName||"",
     type: exp.type, amount: exp.amount, note: exp.note||"",
     created_at: exp.createdAt||new Date().toISOString(),
-  });
+  };
+  var { error } = await sb.from("expenses").insert(exp.vehicleId ? Object.assign({ vehicle_id: exp.vehicleId, vehicle_label: exp.vehicleLabel||"" }, row) : row);
+  if (error && exp.vehicleId && /vehicle_|PGRST204/.test(String(error.code) + error.message)) error = (await sb.from("expenses").insert(row)).error; // never lose the expense
   if (error) console.warn("Supabase insert expense:", error.message);
 }
 
@@ -7933,20 +8117,6 @@ async function dbLoadDriverProfiles() {
     };
   });
   return profiles;
-}
-
-async function dbUpsertDriverProfile(id, fields) {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb.from("driver_profiles").upsert({
-    id, name: fields.name||id, avatar: fields.avatar||"",
-    phone: fields.phone||"", status: fields.status||"active",
-    vehicle_type: fields.vehicleType||"Car", vehicle_no: fields.vehicleNo||"",
-    license_no: fields.licenseNo||"", nationality: fields.nationality||"",
-    join_date: fields.joinDate||"", daftar_expiry: fields.daftarExpiry||"",
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "id" });
-  if (error) console.warn("Supabase upsert driver:", error.message);
 }
 
 const DEFAULT_PROFILES = {
@@ -8106,9 +8276,8 @@ window.App = function App() {
   const [clearConfirm, setClearConfirm] = useState(false);
   const [onlineDrivers, setOnlineDrivers] = useState({});
   const [activeDrivers, setActiveDrivers] = useState({}); // drivers actively using browser
+  const [driverSpots, setDriverSpots] = useState({}); // v5.6: last place and last online time of every driver
   const [history, setHistory] = useState(function() { return lsGet(LS_KEYS.history, []); });
-  const [passwords, setPasswords] = useState(function() { return lsGet(LS_KEYS.passwords, {}); });
-  useEffect(function() { lsSet(LS_KEYS.passwords, passwords); }, [passwords]);
   const [orderTags, setOrderTags] = useState(function() { return lsGet("df_order_tags", {}); });
   useEffect(function() { lsSet("df_order_tags", orderTags); }, [orderTags]);
   function setTag(invoiceNo, tag) { setOrderTags(function(p){ var n={...p}; if(tag) n[invoiceNo]=tag; else delete n[invoiceNo]; return n; }); }
@@ -8212,7 +8381,7 @@ window.App = function App() {
       sb.channel("expenses-changes")
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "expenses" }, function(payload) {
           var r = payload.new;
-          var newExp = { id: r.id, driverId: r.driver_id, driverName: r.driver_name||"", type: r.type, amount: Number(r.amount), note: r.note||"", createdAt: r.created_at };
+          var newExp = dfExpRow(r);
           setExpenses(function(prev) {
             if (prev.find(function(e) { return e.id === r.id; })) return prev;
             return [newExp, ...prev];
@@ -8475,137 +8644,122 @@ window.App = function App() {
     return function() { clearInterval(pollInterval); };
   }, [user]);
 
-  // ── Driver online presence tracking ───────────────────────────────────────
-  // Rule: Driver is ONLINE if they have logged in and NOT explicitly signed out.
-  // Minimizing / locking phone / closing browser tab does NOT set offline.
-  // ONLY tapping Sign Out sets offline.
+  // ── Driver place and last online time (v5.6) ──────────────────────────────
+  // The phone reports only while the app is open on the screen. When it is hidden or closed, the
+  // last report stays, so "last online" and "last location" are true times and never pretend to be live.
   useEffect(function() {
     if (SUPABASE_URL.includes("YOUR_PROJECT")) return;
     if (!user) {
-      // User signed out — mark offline in DB
-      setOnlineDrivers({});
-      setActiveDrivers({});
-      if (window._presenceInterval) { clearInterval(window._presenceInterval); window._presenceInterval = null; }
-      var sb = getSupabase();
-      if (sb && window._presenceDriverId) {
-        sb.from("driver_presence").upsert({
-          driver_id: window._presenceDriverId,
-          driver_name: window._presenceDriverName || "",
-          online: false,
-          active: false,
-          updated_at: new Date().toISOString()
+      setOnlineDrivers({}); setActiveDrivers({}); setDriverSpots({});
+      var sbOut = getSupabase();
+      if (sbOut && window._presenceDriverId) {
+        sbOut.from("driver_presence").upsert({
+          driver_id: window._presenceDriverId, driver_name: window._presenceDriverName || "",
+          online: false, active: false, updated_at: new Date().toISOString()
         }, { onConflict: "driver_id" }).then(function(){}, function(){});
-        window._presenceDriverId = null;
-        window._presenceDriverName = null;
       }
+      window._presenceDriverId = null; window._presenceDriverName = null;
       return;
     }
+    if (user.role === "driver") { window._presenceDriverId = user.id; window._presenceDriverName = user.name; }
 
-    // Cache driver ID immediately (before SDK loads) so sign-out can always find it
-    if (user.role === "driver") {
-      window._presenceDriverId = user.id;
-      window._presenceDriverName = user.name;
-    }
-
+    var stopped = false, iv = null, onVis = null;
     loadSupabaseSDK(function() {
       var sb = getSupabase();
-      if (!sb) return;
+      if (!sb || stopped) return;
 
-      // Driver: mark online immediately on login. No expiry — stays online until sign-out.
       if (user.role === "driver") {
-        function markPresence(isActive, lat, lng, area) {
-          var presenceData = {
-            driver_id: user.id,
-            driver_name: user.name,
-            online: true,
-            active: isActive,
-            updated_at: new Date().toISOString()
-          };
-          if (lat !== undefined && lng !== undefined) {
-            presenceData.latitude = lat;
-            presenceData.longitude = lng;
-            presenceData.area = area || "";
-          }
-          sb.from("driver_presence").upsert(presenceData, { onConflict: "driver_id" })
-            .then(function(){}, function(){});
+        var newCols = true, named = null; // named: the last place we looked up a name for
+        function send(more) {
+          if (stopped) return;
+          var row = Object.assign({ driver_id: user.id, driver_name: user.name, online: true, active: !document.hidden, updated_at: new Date().toISOString() }, more || {});
+          if (!newCols) { delete row.located_at; delete row.loc_state; }
+          sb.from("driver_presence").upsert(row, { onConflict: "driver_id" }).then(function(r) {
+            if (r && r.error && ("loc_state" in row || "located_at" in row) && /located_at|loc_state|PGRST204/.test(String(r.error.code) + r.error.message)) { newCols = false; send(more); }
+          }, function(){});
         }
-
-        // Get GPS location and update presence
-        function updateWithLocation(isActive) {
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function(pos) {
-              var lat = pos.coords.latitude;
-              var lng = pos.coords.longitude;
-              // Reverse geocode using free Nominatim API
-              fetch("https://nominatim.openstreetmap.org/reverse?lat=" + lat + "&lon=" + lng + "&format=json&addressdetails=1")
-                .then(function(r) { return r.json(); })
-                .then(function(data) {
-                  var addr = data.address || {};
-                  var area = addr.suburb || addr.neighbourhood || addr.city_district || addr.town || addr.city || "";
-                  markPresence(isActive, lat, lng, area);
-                })
-                .catch(function() { markPresence(isActive, lat, lng, ""); });
-            }, function() {
-              // Location denied — mark presence without location
-              markPresence(isActive);
-            }, { timeout: 10000, maximumAge: 30000 });
-          } else {
-            markPresence(isActive);
-          }
+        function near(a, b) { return a && Math.abs(a.lat - b.lat) < 0.002 && Math.abs(a.lng - b.lng) < 0.002; } // about 200 m
+        function report() {
+          if (stopped || document.hidden) return;
+          if (!navigator.geolocation) { send({ loc_state: "unavailable" }); return; }
+          navigator.geolocation.getCurrentPosition(function(pos) {
+            if (stopped) return;
+            var p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            var spot = { latitude: p.lat, longitude: p.lng, located_at: new Date(Math.min(Date.now(), pos.timestamp || Date.now())).toISOString(), loc_state: "ok" };
+            if (near(named, p)) { send(Object.assign({ area: named.area }, spot)); return; }
+            send(Object.assign({ area: "" }, spot));
+            fetch("https://nominatim.openstreetmap.org/reverse?lat=" + p.lat + "&lon=" + p.lng + "&format=json&addressdetails=1")
+              .then(function(r) { return r.json(); })
+              .then(function(d) {
+                var a = (d && d.address) || {};
+                named = { lat: p.lat, lng: p.lng, area: a.suburb || a.neighbourhood || a.city_district || a.town || a.city || "" };
+                if (named.area) send(Object.assign({ area: named.area }, spot));
+              }).catch(function(){});
+          }, function(err) {
+            send({ loc_state: err && err.code === 1 ? "denied" : "unavailable" }); // keeps the last known place
+          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
         }
-
-        updateWithLocation(!document.hidden);
-        document.addEventListener("visibilitychange", function() {
-          updateWithLocation(!document.hidden);
-        });
-        // Ping every 30s with fresh location
-        var iv = setInterval(function(){ updateWithLocation(!document.hidden); }, 30000);
-        window._presenceInterval = iv;
+        onVis = function() { if (document.hidden) send(); else report(); };
+        document.addEventListener("visibilitychange", onVis);
+        report();
+        iv = setInterval(report, 30000);
       }
 
-      // Admin + StoreAdmin: poll driver_presence table every 10s
       if (user.role === "admin" || user.role === "storeadmin") {
-        function pollPresence() {
+        function poll() {
+          if (stopped) return;
           sb.from("driver_presence").select("*").then(function(res) {
-            if (!res || !res.data) return;
-            var online = {};
-            var active = {};
-            res.data.forEach(function(row) {
-              if (row.driver_id === "__upcoming__") return;
-              if (row.online) {
-                online[row.driver_id] = {
-                  name: row.driver_name,
-                  online_at: row.updated_at,
-                  latitude: row.latitude || null,
-                  longitude: row.longitude || null,
-                  area: row.area || "",
-                };
-                var age = row.updated_at ? (Date.now() - new Date(row.updated_at).getTime()) : 999999;
-                if (row.active && age < 45000) active[row.driver_id] = true;
-              }
+            if (stopped || !res || !res.data) return;
+            var on = {}, act = {}, all = {};
+            res.data.forEach(function(r) {
+              if (r.driver_id === "__upcoming__") return;
+              var age = r.updated_at ? Date.now() - new Date(r.updated_at).getTime() : Infinity;
+              all[r.driver_id] = { name: r.driver_name, online: !!r.online, seen: r.updated_at, latitude: Number(r.latitude) || null, longitude: Number(r.longitude) || null,
+                area: r.area || "", locatedAt: r.located_at || null, locState: r.loc_state || "" };
+              if (r.online && age < 120000) { on[r.driver_id] = all[r.driver_id]; if (r.active) act[r.driver_id] = true; }
             });
-            setOnlineDrivers(online);
-            setActiveDrivers(active);
-          }).catch(function(){});
+            setOnlineDrivers(on); setActiveDrivers(act); setDriverSpots(all);
+          }, function(){});
         }
-        pollPresence();
-        var pollIv = setInterval(pollPresence, 10000);
-        window._presenceInterval = pollIv;
+        poll();
+        iv = setInterval(poll, 10000);
       }
     });
+    return function() { stopped = true; if (iv) clearInterval(iv); if (onVis) document.removeEventListener("visibilitychange", onVis); };
   }, [user]);
 
-  function addDriver(newDriver) {
-    setDriverProfiles(function(prev) { return { ...prev, [newDriver.id]: newDriver }; });
-    if (!DRIVERS.find(function(d) { return d.id === newDriver.id; })) DRIVERS.push(newDriver);
-    dbUpsertDriverProfile(newDriver.id, newDriver);
+  // ── v5.6: company, drivers, vehicles ──
+  useEffect(function() {
+    if (!user) { dfSetReset(); return; }
+    var stopped = false;
+    function load() {
+      if (stopped || document.hidden) return;
+      dfSetLoad(user).then(function(r) {
+        if (stopped) return;
+        if (r === "session") {
+          try { sessionStorage.setItem("df_signin_msg", user.srv ? "Please sign in again." : "DeliverFlow is updated. Please sign in once more."); } catch (e) {}
+          doLogout(); return;
+        }
+        if (user.role === "driver") dfSendVehicles(user);
+      });
+    }
+    load();
+    var iv = setInterval(load, 60000);
+    document.addEventListener("visibilitychange", load); window.addEventListener("online", load);
+    return function() { stopped = true; clearInterval(iv); document.removeEventListener("visibilitychange", load); window.removeEventListener("online", load); };
+  }, [user]);
+
+  function doLogout() {
+    dfPushAck(true);
+    if (user && user.srv) dfApi("df_logout", { p_token: user.srv });
+    lsSet(LS_KEYS.session, null); setUser(null);
   }
 
-  function updateDriverProfile(driverId, fields) {
-    setDriverProfiles(function(prev) { return { ...prev, [driverId]: { ...prev[driverId], ...fields } }; });
-    var idx = DRIVERS.findIndex(function(d) { return d.id === driverId; });
-    if (idx >= 0) DRIVERS[idx] = { ...DRIVERS[idx], ...fields };
-    dbUpsertDriverProfile(driverId, fields);
+  // The database part is already saved by Settings; this only updates the screen.
+  function driverSaved(id, fields) {
+    var idx = DRIVERS.findIndex(function(d) { return d.id === id; });
+    if (idx >= 0) DRIVERS[idx] = Object.assign({}, DRIVERS[idx], fields); else DRIVERS.push(fields);
+    setDriverProfiles(function(p) { var n = Object.assign({}, p); n[id] = Object.assign({}, p[id], fields); return n; });
   }
 
   // ── Clear all data for new day ────────────────────────────────────────────
@@ -8708,7 +8862,7 @@ window.App = function App() {
       var todayStr = d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
       // Only delete orders assigned TODAY (not historical data)
       sb.from("orders").delete().eq("assigned_date", todayStr).then(function() {});
-      sb.from("expenses").delete().gte("created_at", new Date().toISOString().slice(0,10)).then(function() {});
+      // v5.6: expenses stay, they are the cost history of each vehicle
       sb.from("transfers").delete().gte("created_at", new Date().toISOString().slice(0,10)).then(function() {});
     }
     // Reload orders from DB after a moment to reflect the delete
@@ -9191,8 +9345,8 @@ setOrders(function(prev) {
           onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))}
           onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))}
           onlineDrivers={onlineDrivers} activeDrivers={activeDrivers}
-          onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }} />}
-      {user?.role === "admin"  && <AdminApp  user={user} orders={orders} transfers={transfers} adminNotifs={adminNotifs} onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))} onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))} expenses={expenses} onAddExpense={function(exp){ const e={...exp,id:uid(),createdAt:new Date().toISOString()}; setExpenses(function(p){const n=[...p,e]; lsSet(LS_KEYS.expenses,n); return n;}); dbInsertExpense(e); }} onOrdersAdd={addOrders} onStatusUpdate={updateStatus} onApproveTransfer={approveTransfer} onRejectTransfer={rejectTransfer} driverProfiles={driverProfiles} onUpdateDriver={updateDriverProfile} onAddDriver={addDriver} onClearData={clearAllData} onClearCollected={clearCollected} onRemoveOrderAdmin={removeOrder} onEditOrder={updateOrderDetails} orderTags={orderTags} onSetTag={setTag} saveStatus={saveStatus} dbConnected={dbConnected} syncing={syncing} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} clearConfirm={clearConfirm} onConfirmClear={doClearAllData} onCancelClear={function(){setClearConfirm(false);}} history={history} passwords={passwords} onSetPassword={function(id,pwd){setPasswords(function(prev){var n={...prev};n[id]=pwd;return n;});}} selectedDate={selectedDate} onSetSelectedDate={setSelectedDate} onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }}
+          onLogout={doLogout} />}
+      {user?.role === "admin"  && <AdminApp  user={user} orders={orders} transfers={transfers} adminNotifs={adminNotifs} onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))} onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))} expenses={expenses} onAddExpense={function(exp){ const e={...exp,id:uid(),createdAt:new Date().toISOString()}; setExpenses(function(p){const n=[...p,e]; lsSet(LS_KEYS.expenses,n); return n;}); dbInsertExpense(e); }} onOrdersAdd={addOrders} onStatusUpdate={updateStatus} onApproveTransfer={approveTransfer} onRejectTransfer={rejectTransfer} driverSpots={driverSpots} onDriverSaved={driverSaved} onClearData={clearAllData} onClearCollected={clearCollected} onRemoveOrderAdmin={removeOrder} onEditOrder={updateOrderDetails} orderTags={orderTags} onSetTag={setTag} saveStatus={saveStatus} dbConnected={dbConnected} syncing={syncing} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} clearConfirm={clearConfirm} onConfirmClear={doClearAllData} onCancelClear={function(){setClearConfirm(false);}} history={history} selectedDate={selectedDate} onSetSelectedDate={setSelectedDate} onLogout={doLogout}
           onOrdersRefresh={function() {
             dbLoadOrders().then(function(data) {
               if (data && data.length > 0) {
@@ -9229,7 +9383,7 @@ setOrders(function(prev) {
               if (cb) cb();
             }).catch(function() { if (cb) cb(); });
           }}
-          onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }} />}
+          onLogout={doLogout} />}
     </>
   );
 }
