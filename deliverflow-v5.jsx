@@ -5903,7 +5903,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.5";
+var DF_VERSION = "5.5.1";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -7454,6 +7454,40 @@ function DFRingAlert({ user, openCount, onOpen }) {
         <button onClick={function(){ done(true); }} style={{ width:"100%", minHeight:54, marginTop:22, border:"none", borderRadius:16, background:"#2F5BEA", color:"#fff", fontFamily:DF_F, fontSize:16, fontWeight:700, cursor:"pointer" }}>Update now</button>
         <button onClick={function(){ done(false); }} style={{ width:"100%", minHeight:50, marginTop:10, border:"none", borderRadius:16, background:"#EEF1F5", color:"#111317", fontFamily:DF_F, fontSize:15, fontWeight:700, cursor:"pointer" }}>OK</button>
       </div>
+    </div>
+  );
+}
+
+// v5.5.1: tells people who keep the app open that a newer DeliverFlow is ready.
+// It only asks the website for the file's fingerprint (a few bytes), every 10 minutes.
+// The bar waits 6 minutes after a change, because GitHub can hand out the old file for about 5.
+function DFUpdateBar() {
+  const [ready, setReady] = useState(false);
+  useEffect(function() {
+    var first = null, changedAt = 0, last = 0;
+    function check() {
+      if (document.hidden || Date.now() - last < 60000) return;
+      last = Date.now();
+      fetch("/deliverflow-v5.jsx", { method: "HEAD", cache: "no-store" }).then(function(r) {
+        var tag = r.ok ? String(r.headers.get("etag") || "").replace(/^W\//, "") : "";
+        if (!tag) return;
+        if (!first) { first = tag; return; }
+        if (tag === first) { changedAt = 0; setReady(false); return; }
+        if (!changedAt) changedAt = Date.now();
+        if (Date.now() - changedAt >= 360000) setReady(true);
+      }).catch(function() {});
+    }
+    check();
+    var iv = setInterval(check, 600000);
+    document.addEventListener("visibilitychange", check);
+    return function() { clearInterval(iv); document.removeEventListener("visibilitychange", check); };
+  }, []);
+  if (!ready) return null;
+  return (
+    <div role="status" style={{ position:"fixed", left:0, right:0, bottom:"calc(env(safe-area-inset-bottom, 0px) + 92px)", zIndex:30, display:"flex", justifyContent:"center", padding:"0 16px", pointerEvents:"none" }}>
+      <button onClick={function(){ location.reload(); }} style={{ pointerEvents:"auto", width:"100%", maxWidth:398, minHeight:52, border:"none", borderRadius:16, background:"#2F5BEA", color:"#fff", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"0 18px", fontFamily:DF_F, fontSize:14, fontWeight:600, cursor:"pointer", boxShadow:"0 8px 24px rgba(20,40,90,.28)" }}>
+        <span>New version available</span><span style={{ fontWeight:800 }}>Tap to update</span>
+      </button>
     </div>
   );
 }
@@ -9152,6 +9186,7 @@ setOrders(function(prev) {
     <>
       <style>{FONT + PULSE_CSS + "* { -webkit-tap-highlight-color:transparent; box-sizing:border-box; } ::-webkit-scrollbar { width:0; } @keyframes fadeIn { from{opacity:0;transform:translateX(-50%) translateY(-6px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }"}</style>
       {!user && <LoginScreen onLogin={setUser} />}
+      {user && <DFUpdateBar />}
       {user?.role === "storeadmin" && <StoreAdminApp user={user} orders={orders} adminNotifs={adminNotifs}
           onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))}
           onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))}
