@@ -5354,7 +5354,7 @@ const STORE_WA_NUMBERS = {
   "ReStore Online":  "96567721947",
 };
 
-function DayClosingTab({ orders, driverId, driverName }) {
+function DayClosingTab({ orders, driverId, driverName, onOpenCollected }) {
   const _todayStr = new Date().toDateString();
   const myOrders = orders.filter(function(o) {
     if (o.driverId !== driverId) return false;
@@ -5370,6 +5370,8 @@ function DayClosingTab({ orders, driverId, driverName }) {
     return myOrders.some(function(o){ return o.store === s; });
   });
   const [sentStores, setSentStores] = useState({});
+  // v5.5: reports can be sent only when every collected order has a status
+  const openOrders = myOrders.filter(function(o){ return o.scanned && o.status === "pending"; }).length;
 
   function getStoreStats(store) {
     var storeOrders = myOrders.filter(function(o){ return o.store === store; });
@@ -5468,6 +5470,14 @@ function DayClosingTab({ orders, driverId, driverName }) {
         </div>
       </div>
 
+      {openOrders > 0 && (
+        <div role="status" style={{ background:"#FFF6E0", border:"1px solid #F0D48A", borderRadius:18, padding:16, marginBottom:16 }}>
+          <div style={{ fontFamily:DF_F, fontSize:16, fontWeight:800, color:"#111317" }}>{openOrders} collected order{openOrders === 1 ? " has" : "s have"} no status</div>
+          <div style={{ fontFamily:DF_F, fontSize:13, color:"#4A505C", marginTop:4, lineHeight:1.45 }}>Mark each one Delivered, Postponed or Cancelled. Then you can send the closing report.</div>
+          <button onClick={onOpenCollected} style={{ width:"100%", minHeight:48, marginTop:12, border:"none", borderRadius:14, background:"#2F5BEA", color:"#fff", fontFamily:DF_F, fontSize:15, fontWeight:700, cursor:"pointer" }}>Update orders</button>
+        </div>
+      )}
+
       {/* Overall summary */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr 1fr", gap:6, marginBottom:16 }}>
         {[
@@ -5545,7 +5555,7 @@ function DayClosingTab({ orders, driverId, driverName }) {
             </div>
 
             {/* Send button - use <a> tag for reliable mobile WA opening */}
-            <a href={getWAUrl(store, stats) || "#"}
+            {openOrders === 0 && <a href={getWAUrl(store, stats) || "#"}
               target="_blank" rel="noopener noreferrer"
               onClick={function(){ setSentStores(function(prev){ var n={...prev}; n[store]=true; return n; }); }}
               style={{ width:"100%", background:"linear-gradient(135deg,#25D366,#128C7E)", border:"none", borderRadius:12, padding:"13px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", textDecoration:"none", boxSizing:"border-box" }}>
@@ -5553,13 +5563,13 @@ function DayClosingTab({ orders, driverId, driverName }) {
               <span style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:13, fontWeight:700 }}>
                 {isSent ? "Resend to " + store : "Send Report to " + store}
               </span>
-            </a>
+            </a>}
           </div>
         );
       })}
 
       {/* Send all button */}
-      {stores.length > 1 && (
+      {openOrders === 0 && stores.length > 1 && (
         <button onClick={sendAllWhatsApp}
           style={{ width:"100%", background:"rgba(37,211,102,.1)", border:"1px solid rgba(37,211,102,.3)", borderRadius:12, padding:"14px", display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", marginTop:4 }}>
           <DFIcon name="send" size={18} color="#25D366" />
@@ -5893,7 +5903,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.4.1";
+var DF_VERSION = "5.5";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -6914,7 +6924,15 @@ function AdminCivilIdTab() {
 }
 
 function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onClearNotifs, expenses, onAddExpense, onOrdersAdd, onStatusUpdate, onApproveTransfer, onRejectTransfer, driverProfiles, onUpdateDriver, onAddDriver, onClearData, onClearCollected, onRemoveOrderAdmin, onEditOrder, saveStatus, dbConnected, syncing, onlineDrivers, activeDrivers, clearConfirm, onConfirmClear, onCancelClear, history, passwords, onSetPassword, selectedDate, onSetSelectedDate, onLogout, onOrdersRefresh }) {
-  const [tab, setTab] = useState("upload");
+  const [tab, setTab] = useState(function() { return dfTakeOpenParam("alerts") ? "notifs" : "upload"; });
+  const lateDrivers = useLateDrivers(); // v5.5
+  const lateCount = (lateDrivers || []).filter(function(r) { return r.late; }).length;
+  useEffect(function() {
+    if (!dfPushSupported()) return;
+    function onMsg(e) { if (e.data && e.data.df === "open" && e.data.kind === "admin") setTab("notifs"); }
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return function() { navigator.serviceWorker.removeEventListener("message", onMsg); };
+  }, []);
   const isDesktop = useIsDesktop();
   const [toast, setToast] = useState(null);
   const [filterDate, setFilterDate] = useState("all");
@@ -7008,7 +7026,7 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
         var NAV = [
           { id:"upload", label:"Upload",   icon:"upload" },
           { id:"orders", label:"Orders",   icon:"box" },
-          { id:"notifs", label:unreadHelp > 0 ? "SOS!" : "Alerts", icon:"bell", badge:unreadNotifs },
+          { id:"notifs", label:unreadHelp > 0 ? "SOS!" : "Alerts", icon:"bell", badge:unreadNotifs + lateCount },
           { id:"map",    label:"Live map", icon:"pin" },
           { id:"more",   label:"More",     icon:inMore && moreTab ? moreTab.icon : "more", badge:pendingTransfers.length, badgeTone:"blue" },
         ];
@@ -7054,6 +7072,8 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
         })()}
 
         <div style={{ display:"flex", flexDirection:"column", flex:1, paddingTop:4, paddingBottom: tab==="orders" ? 0 : 110 }}>
+        {(tab==="upload" || tab==="notifs") && <DFAlertSetup user={user} />}
+        {(tab==="upload" || tab==="notifs") && <DFLateDrivers rows={lateDrivers} onlyLate={tab==="upload"} />}
         {tab==="upload" && <AdminUploadTab allOrders={orders} onOrdersParsed={handleOrdersAssign} onAssignDriver={() => {}} onStatusUpdate={onStatusUpdate} onOrdersRefresh={onOrdersRefresh} />}
         {tab==="orders" && <AdminOrdersTab orders={filteredOrders} onStatusUpdate={onStatusUpdate} onRemoveOrder={onRemoveOrderAdmin} onEditOrder={onEditOrder}
           allOrders={orders} selectedDate={selectedDate} onSetSelectedDate={onSetSelectedDate} topBar={adminTop} presence={presence} />}
@@ -7269,6 +7289,231 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 }
 
 // ============================================================
+// SECTION 17B: DRIVER REMINDERS (v5.5)
+// Phone alert when collected orders have had no status update for 1 hour.
+// The server decides when to alert (supabase/functions/driver-reminder); sw.js shows it.
+// If the server part is not set up, or the phone does not support alerts, nothing here shows
+// and the app works as before. No error in this section may reach the rest of the app.
+// ============================================================
+function dfPushRpc(name, args) {
+  return new Promise(function(resolve) {
+    loadSupabaseSDK(function() {
+      try {
+        var sb = getSupabase();
+        if (!sb) { resolve(null); return; }
+        sb.rpc(name, args || {}).then(function(r) { resolve(r && !r.error ? r.data : null); }, function() { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
+  });
+}
+function dfPushSupported() {
+  try { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; } catch (e) { return false; }
+}
+function dfKeyBytes(k) {
+  var t = atob(k.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(t, function(c) { return c.charCodeAt(0); });
+}
+function dfPushReg() {
+  if (!dfPushSupported()) return Promise.resolve(null);
+  return navigator.serviceWorker.getRegistration("/").then(function(r) { return r || null; }).catch(function() { return null; });
+}
+async function dfPushConnect(user, key) {
+  await navigator.serviceWorker.register("/sw.js");
+  var reg = await navigator.serviceWorker.ready;
+  var sub = await reg.pushManager.getSubscription();
+  var saved = null;
+  try { saved = localStorage.getItem("df_push_key"); } catch (e) {}
+  if (sub && saved !== key) { await sub.unsubscribe(); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: dfKeyBytes(key) });
+  try { localStorage.setItem("df_push_key", key); } catch (e) {}
+  var j = sub.toJSON();
+  var ok = await dfPushRpc("df_push_register", { p_person: user.id, p_role: user.role, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  return ok === true;
+}
+// off = signed out on this phone. Otherwise: the driver pressed a button.
+function dfPushAck(off) {
+  return dfPushReg().then(function(reg) {
+    if (!reg) return;
+    reg.getNotifications().then(function(list) { list.forEach(function(n) { n.close(); }); }).catch(function() {});
+    return reg.pushManager.getSubscription().then(function(sub) {
+      if (sub) return dfPushRpc("df_push_ack", { p_endpoint: sub.endpoint, p_off: !!off });
+    });
+  }).catch(function() {});
+}
+function dfTakeOpenParam(want) {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get("df") !== want) return false;
+    q.delete("df");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash);
+    return true;
+  } catch (e) { return false; }
+}
+function dfAgo(iso) {
+  var m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (!iso || isNaN(m)) return "not known";
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  var h = Math.floor(m / 60);
+  return h + " h" + (m % 60 ? " " + (m % 60) + " min" : "") + " ago";
+}
+
+// "Turn on alerts" card. Hidden once this phone is connected.
+function DFAlertSetup({ user }) {
+  const [state, setState] = useState("off"); // off | ask | blocked | busy | failed | on
+  const cfg = useRef(null);
+  function connect(first) {
+    dfPushConnect(user, cfg.current.key).then(function(ok) {
+      setState(ok ? "on" : "failed");
+      if (ok && first) navigator.serviceWorker.ready.then(function(reg) {
+        return reg.showNotification("DeliverFlow alerts are on", { body: "This is how a reminder will reach this phone.", tag: "df-info", vibrate: [300, 150, 300] });
+      }).catch(function() {});
+    }, function(e) { console.warn("alerts:", e && e.message); setState("failed"); });
+  }
+  useEffect(function() {
+    var gone = false;
+    if (!dfPushSupported()) return;
+    dfPushRpc("df_push_config", { p_person: user.id, p_role: user.role }).then(function(c) {
+      if (gone || !c || !c.on || !c.key) return;
+      cfg.current = c;
+      if (Notification.permission === "granted") connect(false);
+      else setState(Notification.permission === "denied" ? "blocked" : "ask");
+    });
+    return function() { gone = true; };
+  }, [user.id]);
+  function turnOn() {
+    setState("busy");
+    Promise.resolve(Notification.requestPermission()).then(function(p) {
+      if (p === "granted") connect(true); else setState(p === "denied" ? "blocked" : "ask");
+    }).catch(function() { setState("failed"); });
+  }
+  if (state === "off" || state === "on") return null;
+  var text = state === "blocked" ? "Alerts are blocked on this phone. In Chrome, tap the icon beside the web address, then Permissions, and allow Notifications. Then open DeliverFlow again."
+    : state === "failed" ? "Alerts could not be turned on. Check the internet and try again."
+    : user.role === "admin" ? "Get an alert when a driver is not updating orders." : "Get a reminder when collected orders have no status update.";
+  return (
+    <div style={{ margin:"0 16px 10px", background:"#FFF6E0", border:"1px solid #F0D48A", borderRadius:18, padding:14, display:"flex", gap:12, alignItems:"center" }}>
+      <DFIcon name="bell" size={24} color="#8A5200" />
+      <div style={{ flex:1, minWidth:0 }}>
+        <div style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#111317" }}>Turn on alerts</div>
+        <div style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C", marginTop:2, lineHeight:1.4 }}>{text}</div>
+      </div>
+      {state !== "blocked" && (
+        <button onClick={turnOn} disabled={state === "busy"} style={{ minHeight:44, border:"none", borderRadius:12, padding:"0 16px", background:"#2F5BEA", color:"#fff", fontFamily:DF_F, fontSize:14, fontWeight:700, cursor:"pointer", opacity:state === "busy" ? .6 : 1 }}>
+          {state === "busy" ? "Wait…" : state === "failed" ? "Try again" : "Turn on"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Full-screen ringing alert while DeliverFlow is open on the driver's phone.
+function DFRingAlert({ user, openCount, onOpen }) {
+  const [ring, setRing] = useState(null);
+  const quietUntil = useRef(0);
+  const openRef = useRef(onOpen);
+  openRef.current = onOpen;
+  const lastOpen = useRef(openCount);
+  useEffect(function() {
+    if (!dfPushSupported()) return;
+    function onMsg(e) {
+      var d = e.data || {};
+      if (d.df === "ring" && Date.now() > quietUntil.current) setRing({ body: d.body, at: Date.now() });
+      if (d.df === "stop") { quietUntil.current = Date.now() + 120000; setRing(null); }
+      if (d.df === "open" && d.kind === "driver") { quietUntil.current = Date.now() + 120000; setRing(null); openRef.current(); }
+    }
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return function() { navigator.serviceWorker.removeEventListener("message", onMsg); };
+  }, []);
+  // an order was updated: stop, and clear the alert from the phone
+  useEffect(function() {
+    if (openCount < lastOpen.current) { quietUntil.current = Date.now() + 120000; setRing(null); dfPushAck(false); }
+    lastOpen.current = openCount;
+  }, [openCount]);
+  var on = !!ring;
+  useEffect(function() {
+    if (!on) return;
+    function beep() { playSound("help"); try { if (navigator.vibrate) navigator.vibrate([700, 300]); } catch (e) {} }
+    beep();
+    var iv = setInterval(beep, 1500);
+    var stop = setTimeout(function() { clearInterval(iv); }, 120000); // silent after 2 minutes, the message stays
+    return function() { clearInterval(iv); clearTimeout(stop); try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} };
+  }, [on]);
+  if (!ring) return null;
+  function done(open) { quietUntil.current = Date.now() + 120000; setRing(null); dfPushAck(false); if (open) onOpen(); }
+  return (
+    <div role="alertdialog" aria-modal="true" aria-label="Order update reminder" style={{ position:"fixed", inset:0, zIndex:10001, background:"rgba(17,19,23,.7)", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
+      <div style={{ background:"#FFFFFF", borderRadius:26, padding:"28px 22px 22px", width:"100%", maxWidth:360, textAlign:"center" }}>
+        <div className="df-live" style={{ width:76, height:76, borderRadius:"50%", background:"#2F5BEA", margin:"0 auto 18px", display:"flex", alignItems:"center", justifyContent:"center" }}>
+          <DFIcon name="bell" size={36} color="#FFFFFF" />
+        </div>
+        <div style={{ fontFamily:DF_F, fontSize:20, fontWeight:800, color:"#111317", lineHeight:1.35 }}>
+          {ring.body || ("Hi " + String(user.name || "").split(" ")[0] + ", your collected orders have no status update.")}
+        </div>
+        <div style={{ fontFamily:DF_F, fontSize:14, color:"#4A505C", marginTop:8, lineHeight:1.45 }}>Please update them now, not only on paper.</div>
+        <button onClick={function(){ done(true); }} style={{ width:"100%", minHeight:54, marginTop:22, border:"none", borderRadius:16, background:"#2F5BEA", color:"#fff", fontFamily:DF_F, fontSize:16, fontWeight:700, cursor:"pointer" }}>Update now</button>
+        <button onClick={function(){ done(false); }} style={{ width:"100%", minHeight:50, marginTop:10, border:"none", borderRadius:16, background:"#EEF1F5", color:"#111317", fontFamily:DF_F, fontSize:15, fontWeight:700, cursor:"pointer" }}>OK</button>
+      </div>
+    </div>
+  );
+}
+
+// Admin: who still holds collected orders, and since when. null = server part not set up.
+function useLateDrivers() {
+  const [rows, setRows] = useState(null);
+  const after = useRef(2);
+  const heard = useRef({});
+  useEffect(function() {
+    var gone = false;
+    function load() {
+      if (document.hidden) return;
+      dfPushRpc("df_reminder_status").then(function(r) {
+        if (gone || !Array.isArray(r)) return;
+        var isNew = false;
+        var list = r.map(function(x) {
+          var late = x.rounds >= after.current;
+          var k = x.driver_id + "|" + x.round_at;
+          if (late && !heard.current[k]) { heard.current[k] = true; isNew = true; }
+          return { id: x.driver_id, open: x.open_count, last: x.last_activity, rounds: x.rounds, phoneOn: x.phone_on, late: late };
+        }).sort(function(a, b) { return (b.late - a.late) || (new Date(a.last || 0) - new Date(b.last || 0)); });
+        setRows(list);
+        if (isNew) playSound("notify");
+      });
+    }
+    dfPushRpc("df_push_config", { p_person: "admin", p_role: "admin" }).then(function(c) {
+      if (c && c.adminAfter) after.current = c.adminAfter;
+      if (!gone) load();
+    });
+    var iv = setInterval(load, 60000);
+    document.addEventListener("visibilitychange", load);
+    return function() { gone = true; clearInterval(iv); document.removeEventListener("visibilitychange", load); };
+  }, []);
+  return rows;
+}
+function DFLateDrivers({ rows, onlyLate }) {
+  var list = (rows || []).filter(function(r) { return !onlyLate || r.late; });
+  if (!list.length) return null;
+  return (
+    <div style={{ margin:"0 16px 12px", background:"#FFFFFF", borderRadius:20, padding:"14px 16px" }}>
+      <div style={{ fontFamily:DF_F, fontSize:15, fontWeight:700, color:"#111317", marginBottom:4 }}>{onlyLate ? "Not updating orders" : "Collected orders with no status"}</div>
+      {list.map(function(r) {
+        var name = (DRIVERS.find(function(d) { return d.id === r.id; }) || {}).name || r.id;
+        return (
+          <div key={r.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 0", borderTop:"1px solid #EEF1F5" }}>
+            <div style={{ minWidth:40, height:40, borderRadius:12, background:r.late ? "#FDE2E0" : "#EEF2FD", color:r.late ? "#A3261B" : "#2546C4", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:DF_F, fontSize:16, fontWeight:800 }}>{r.open}</div>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#111317" }}>{name}</div>
+              <div style={{ fontFamily:DF_F, fontSize:12, color:"#4A505C", marginTop:1 }}>Last update {dfAgo(r.last)}{r.rounds > 0 ? " · " + r.rounds + " alert" + (r.rounds === 1 ? "" : "s") + " sent" : ""}</div>
+            </div>
+            <span style={{ fontFamily:DF_F, fontSize:11, fontWeight:700, color:r.phoneOn ? "#136C3A" : "#8A5200" }}>{r.phoneOn ? "Alerts on" : "Alerts off"}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ============================================================
 // SECTION 18: DRIVER APP SHELL
 // Lines: DriverApp — receives orders, expenses, callbacks
 // Fix driver dashboard issues here — allMyOrders filter at ~line 5757
@@ -7276,7 +7521,8 @@ function AdminApp({ user, orders, transfers, adminNotifs, onMarkNotifRead, onCle
 /*  Driver App  */
 function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDeleteExpense, onScan, onStatusUpdate, onLogout, onRequestTransfer, onRemoveOrder, onRequestHelp, orderTags, onSetTag, onAddOrder, selectedDate, onSetSelectedDate, onEditOrder, onRefresh }) {
   // Wrapper: driver manual orders go through addOrders but also mark as scanned
-  const [tab, setTab]               = useState("warehouse");
+  // v5.5: tapping "Update now" on a phone alert opens the collected orders
+  const [tab, setTab]               = useState(function() { return dfTakeOpenParam("collected") ? "delivery" : "warehouse"; });
   const isDesktop = useIsDesktop();
   // Shim so updateOrderDetails is always in scope
   function updateOrderDetails(idOrInvoice, fields) {
@@ -7327,6 +7573,9 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
     showToast("🔄 Transfer request sent!", "warn");
   }
 
+  var openToday = allMyOrders.filter(function(o){ return o.scanned && o.status === "pending" && dfIsTodayOrder(o); }).length;
+  function openCollected() { if (onSetSelectedDate) onSetSelectedDate(new Date().toDateString()); setTab("delivery"); }
+
   const NAV = [
     { id:"warehouse", label:"Warehouse", icon:"warehouse", badge:pending,   badgeTone:"blue" },
     { id:"delivery",  label:"Delivery",  icon:"truck",     badge:collected, badgeTone:"blue" },
@@ -7357,6 +7606,8 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
       <style>{DF_UI_CSS}</style>
       {toast && <Toast msg={toast.msg} toastKind={toast.ttype} />}
 
+      <DFRingAlert user={user} openCount={openToday} onOpen={openCollected} />
+
       {tab==="preview" && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
 
       {transferOrder && (
@@ -7370,6 +7621,8 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
             {hero.date ? dateDrop : null}
           </DFHero>
         )}
+
+        {tab !== "delivery" && tab !== "preview" && <DFAlertSetup user={user} />}
 
         {myOrders.length === 0 && tab !== "delivery" && tab !== "preview" && (
           <div style={{ margin:"0 16px 10px", background:"#FFFFFF", borderRadius:16, padding:"12px 14px", fontFamily:DF_F, color:"#4A505C", fontSize:13 }}>
@@ -7399,7 +7652,7 @@ function DriverApp({ user, orders, expenses, onAddExpense, onUpdateExpense, onDe
         />}
         {tab==="report"    && <DriverReportTab   orders={myOrders} driverId={user.id} expenses={myExpenses} onOpenReport={(data) => { setReportData(data); setTab("preview"); }} />}
         {tab==="preview"   && reportData && <ReportPreview data={reportData} onClose={() => setTab("report")} />}
-        {tab==="dayclose"  && <DayClosingTab orders={allMyOrders} driverId={user.id} driverName={user.name} />}
+        {tab==="dayclose"  && <DayClosingTab orders={allMyOrders} driverId={user.id} driverName={user.name} onOpenCollected={openCollected} />}
         {tab==="expenses"  && <DriverExpensesTab  driverId={user.id} driverName={user.name} expenses={myExpenses} orders={myOrders} onAddExpense={onAddExpense} onUpdateExpense={onUpdateExpense} onDeleteExpense={onDeleteExpense} />}
         {tab==="profile"   && <DriverProfileTab   user={user} orders={myOrders} expenses={myExpenses} />}
         </div>
@@ -8903,8 +9156,8 @@ setOrders(function(prev) {
           onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))}
           onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))}
           onlineDrivers={onlineDrivers} activeDrivers={activeDrivers}
-          onLogout={function(){ lsSet(LS_KEYS.session, null); setUser(null); }} />}
-      {user?.role === "admin"  && <AdminApp  user={user} orders={orders} transfers={transfers} adminNotifs={adminNotifs} onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))} onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))} expenses={expenses} onAddExpense={function(exp){ const e={...exp,id:uid(),createdAt:new Date().toISOString()}; setExpenses(function(p){const n=[...p,e]; lsSet(LS_KEYS.expenses,n); return n;}); dbInsertExpense(e); }} onOrdersAdd={addOrders} onStatusUpdate={updateStatus} onApproveTransfer={approveTransfer} onRejectTransfer={rejectTransfer} driverProfiles={driverProfiles} onUpdateDriver={updateDriverProfile} onAddDriver={addDriver} onClearData={clearAllData} onClearCollected={clearCollected} onRemoveOrderAdmin={removeOrder} onEditOrder={updateOrderDetails} orderTags={orderTags} onSetTag={setTag} saveStatus={saveStatus} dbConnected={dbConnected} syncing={syncing} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} clearConfirm={clearConfirm} onConfirmClear={doClearAllData} onCancelClear={function(){setClearConfirm(false);}} history={history} passwords={passwords} onSetPassword={function(id,pwd){setPasswords(function(prev){var n={...prev};n[id]=pwd;return n;});}} selectedDate={selectedDate} onSetSelectedDate={setSelectedDate} onLogout={function(){ lsSet(LS_KEYS.session, null); setUser(null); }}
+          onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }} />}
+      {user?.role === "admin"  && <AdminApp  user={user} orders={orders} transfers={transfers} adminNotifs={adminNotifs} onMarkNotifRead={(id)=>setAdminNotifs(p=>p.map(n=>n.id===id?{...n,read:true}:n))} onClearNotifs={()=>setAdminNotifs(p=>p.map(n=>({...n,read:true})))} expenses={expenses} onAddExpense={function(exp){ const e={...exp,id:uid(),createdAt:new Date().toISOString()}; setExpenses(function(p){const n=[...p,e]; lsSet(LS_KEYS.expenses,n); return n;}); dbInsertExpense(e); }} onOrdersAdd={addOrders} onStatusUpdate={updateStatus} onApproveTransfer={approveTransfer} onRejectTransfer={rejectTransfer} driverProfiles={driverProfiles} onUpdateDriver={updateDriverProfile} onAddDriver={addDriver} onClearData={clearAllData} onClearCollected={clearCollected} onRemoveOrderAdmin={removeOrder} onEditOrder={updateOrderDetails} orderTags={orderTags} onSetTag={setTag} saveStatus={saveStatus} dbConnected={dbConnected} syncing={syncing} onlineDrivers={onlineDrivers} activeDrivers={activeDrivers} clearConfirm={clearConfirm} onConfirmClear={doClearAllData} onCancelClear={function(){setClearConfirm(false);}} history={history} passwords={passwords} onSetPassword={function(id,pwd){setPasswords(function(prev){var n={...prev};n[id]=pwd;return n;});}} selectedDate={selectedDate} onSetSelectedDate={setSelectedDate} onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }}
           onOrdersRefresh={function() {
             dbLoadOrders().then(function(data) {
               if (data && data.length > 0) {
@@ -8941,7 +9194,7 @@ setOrders(function(prev) {
               if (cb) cb();
             }).catch(function() { if (cb) cb(); });
           }}
-          onLogout={function(){ lsSet(LS_KEYS.session, null); setUser(null); }} />}
+          onLogout={function(){ dfPushAck(true); lsSet(LS_KEYS.session, null); setUser(null); }} />}
     </>
   );
 }
