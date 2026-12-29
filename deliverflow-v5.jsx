@@ -5914,7 +5914,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.6";
+var DF_VERSION = "5.6.1";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -7372,8 +7372,7 @@ function DFVehicleSheet({ user, onClose }) {
   const list = ((S.data && S.data.vehicles) || []).filter(function(v) { return v.status === "active"; });
   const past = dfChoices(user.id), last = past[past.length - 1], cur = dfVehToday(user.id);
   const lastOwn = past.filter(function(c) { return c.own_plate; }).slice(-1)[0];
-  const [ask, setAsk] = useState(null);
-  const [own, setOwn] = useState(false);
+  const [sel, setSel] = useState(cur ? (cur.own ? "own" : cur.vehicleId) : ""); // chosen in the dropdown
   const [plate, setPlate] = useState(lastOwn ? lastOwn.own_plate : "");
   const [type, setType] = useState(lastOwn ? lastOwn.own_type || "Car" : "Car");
   const [err, setErr] = useState("");
@@ -7385,42 +7384,32 @@ function DFVehicleSheet({ user, onClose }) {
     dfPickVehicle(user, { own_plate:p, own_type:type }); onClose(true);
   }
   var sorted = list.slice().sort(function(a, b) { return (last && b.id === last.vehicle_id ? 1 : 0) - (last && a.id === last.vehicle_id ? 1 : 0); });
-  var row = { width:"100%", minHeight:62, border:"none", background:"#FFFFFF", borderRadius:16, marginBottom:8, padding:"10px 12px", display:"flex", alignItems:"center", gap:12, textAlign:"left", cursor:"pointer" };
+  var v = list.find(function(x) { return x.id === sel; }), who = v && taken[v.id], own = sel === "own", same = v && cur && cur.vehicleId === v.id;
+  function name(x) {
+    var tag = cur && cur.vehicleId === x.id ? "in use" : taken[x.id] ? "with " + taken[x.id] : last && last.vehicle_id === x.id ? "last used" : "";
+    return [x.plate, [x.brand, x.model, x.color].filter(Boolean).join(" ")].filter(Boolean).join(" · ") + (tag ? " (" + tag + ")" : "");
+  }
   return (
     <DFSheet title="Which vehicle today?" onClose={function() { onClose(false); }}>
       <DFSmall style={{ marginBottom:12 }}>Your expenses today are saved to this vehicle. You can change it later.</DFSmall>
-      {list.length === 0 && <DFSmall style={{ marginBottom:12 }}>No company vehicles to show. Use your own vehicle below, or ask your admin.</DFSmall>}
-      {sorted.map(function(v) {
-        var who = taken[v.id], isCur = cur && cur.vehicleId === v.id;
-        return (
-          <div key={v.id}>
-            <button style={Object.assign({}, row, isCur ? { boxShadow:"inset 0 0 0 2px #2F5BEA" } : null)} onClick={function() { if (isCur) onClose(false); else if (who) setAsk(ask === v.id ? null : v.id); else pick(v); }}>
-              <DF3DIcon name={dfVehIcon(v.type)} size={36} />
-              <span style={{ flex:1, minWidth:0 }}><DFStrong>{v.plate}</DFStrong><DFSmall>{[v.brand, v.model, v.color].filter(Boolean).join(" ")}</DFSmall></span>
-              {isCur ? <DFMini tone="blue">In use</DFMini> : who ? <DFMini tone="amber">With {who}</DFMini> : last && last.vehicle_id === v.id ? <DFMini tone="green">Last used</DFMini> : null}
-            </button>
-            {ask === v.id && who && (
-              <div style={{ background:"#FFF1D6", borderRadius:14, padding:12, margin:"-2px 0 10px" }}>
-                <DFSmall color="#7A4F00" style={{ marginBottom:10 }}>{who} chose this vehicle today. Use it anyway?</DFSmall>
-                <div style={{ display:"flex", gap:8 }}><DFBtn small kind="plain" onClick={function() { setAsk(null); }}>No</DFBtn><DFBtn small kind="dark" onClick={function() { pick(v); }}>Yes, use it</DFBtn></div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <button style={row} aria-expanded={own} onClick={function() { setOwn(!own); }}>
-        <DF3DIcon name="user" size={36} />
-        <span style={{ flex:1 }}><DFStrong>My own vehicle</DFStrong><DFSmall>{lastOwn ? lastOwn.own_plate : "Enter the plate number"}</DFSmall></span>
-        <span style={{ display:"flex", transform:"rotate(" + (own ? 180 : 0) + "deg)" }}><DFIcon name="chev" size={16} /></span>
-      </button>
+      {list.length === 0 && <DFSmall style={{ marginBottom:12 }}>No company vehicles to show. Use your own vehicle, or ask your admin.</DFSmall>}
+      <label style={{ display:"block", marginBottom:12 }}>
+        <DFSmall color="#4A505C" style={{ fontWeight:600, marginBottom:5 }}>Vehicle</DFSmall>
+        <select value={v || own ? sel : ""} onChange={function(e) { setSel(e.target.value); setErr(""); }} style={DF_FIELD}>
+          <option value="" disabled>Select a vehicle</option>
+          {sorted.map(function(x) { return <option key={x.id} value={x.id}>{name(x)}</option>; })}
+          <option value="own">My own vehicle{lastOwn ? " · " + lastOwn.own_plate : ""}</option>
+        </select>
+      </label>
       {own && (
         <div style={DF_CARD}>
           <label style={{ display:"block", marginBottom:10 }}><DFSmall style={{ marginBottom:5 }}>Plate number</DFSmall><input value={plate} maxLength={20} onChange={function(e) { setPlate(e.target.value); setErr(""); }} style={DF_FIELD} /></label>
-          <label style={{ display:"block", marginBottom:12 }}><DFSmall style={{ marginBottom:5 }}>Type</DFSmall><select value={type} onChange={function(e) { setType(e.target.value); }} style={DF_FIELD}>{["Car","Van","Bike"].map(function(t) { return <option key={t}>{t}</option>; })}</select></label>
-          {err && <DFSmall color="#A3261B" style={{ marginBottom:10 }}>{err}</DFSmall>}
-          <DFBtn full onClick={pickOwn}>Use my vehicle</DFBtn>
+          <label style={{ display:"block" }}><DFSmall style={{ marginBottom:5 }}>Type</DFSmall><select value={type} onChange={function(e) { setType(e.target.value); }} style={DF_FIELD}>{["Car","Van","Bike"].map(function(t) { return <option key={t}>{t}</option>; })}</select></label>
         </div>
       )}
+      {who && !same && <div role="status" style={{ background:"#FFF1D6", borderRadius:14, padding:12, marginBottom:12 }}><DFSmall color="#7A4F00">{who} chose this vehicle today. Check that it is the right one.</DFSmall></div>}
+      {err && <div role="alert"><DFSmall color="#A3261B" style={{ marginBottom:10 }}>{err}</DFSmall></div>}
+      <DFBtn full disabled={!v && !own} onClick={function() { if (own) pickOwn(); else if (same) onClose(false); else if (v) pick(v); }}>{who && !same ? "Use it anyway" : "Use this vehicle"}</DFBtn>
     </DFSheet>
   );
 }
@@ -7693,7 +7682,7 @@ function DFVehiclesPage({ user, expenses, onToast }) {
           <button key={r.id || "none"} onClick={function() { setOpen(r.id); }} style={Object.assign({}, DF_CARD, { width:"100%", border:"none", display:"flex", alignItems:"center", gap:12, textAlign:"left", cursor:"pointer", opacity:st === "sold" ? .6 : 1 })}>
             <DF3DIcon name={r.id ? dfVehIcon(r.type) : "receipt"} size={38} />
             <span style={{ flex:1, minWidth:0 }}><DFStrong>{r.title}</DFStrong><DFSmall>{r.sub}</DFSmall>
-              {(today[r.id] || st === "garage" || st === "sold") && <span style={{ display:"flex", gap:6, marginTop:6, flexWrap:"wrap" }}>{today[r.id] && <DFMini tone="green">Today: {today[r.id]}</DFMini>}{st === "garage" && <DFMini tone="amber">In garage</DFMini>}{st === "sold" && <DFMini>Sold</DFMini>}</span>}
+              {(today[r.id] || st === "garage" || st === "workshop" || st === "sold") && <span style={{ display:"flex", gap:6, marginTop:6, flexWrap:"wrap" }}>{today[r.id] && <DFMini tone="green">Today: {today[r.id]}</DFMini>}{st === "garage" && <DFMini tone="amber">In Garage</DFMini>}{st === "workshop" && <DFMini tone="amber">In Workshop</DFMini>}{st === "sold" && <DFMini>Sold</DFMini>}</span>}
             </span>
             <span style={{ fontFamily:DF_F, fontSize:14, fontWeight:700, color:"#111317", whiteSpace:"nowrap" }}>{fmt(sum(by[r.id] || []))}</span>
           </button>
@@ -7714,7 +7703,7 @@ function DFVehiclesPage({ user, expenses, onToast }) {
       {edit && <DFForm title={edit.id ? "Edit vehicle" : "Add vehicle"} start={Object.assign({ type:"Car", status:"active", company_id:(comps[0] || [""])[0] }, edit, edit.id ? { company_id:edit.company_id || "" } : null)} onClose={function() { setEdit(null); }}
         fields={[{ k:"plate", label:"Plate number", max:20 }, { k:"brand", label:"Brand", max:40 }, { k:"model", label:"Model", max:40 }, { k:"color", label:"Colour", max:30 }, { k:"type", label:"Type", type:"select", options:[["Car","Car"],["Van","Van"],["Bike","Bike"],["Truck","Truck"]] },
           { k:"company_id", label:"Company", type:"select", options:[["", "Not set"]].concat(comps) }, { k:"daftar_expiry", label:"Daftar expiry", type:"date" }, { k:"insurance_expiry", label:"Insurance expiry", type:"date" },
-          { k:"status", label:"Status", type:"select", options:[["active","Active"],["garage","In garage"],["sold","Sold"]] }]}
+          { k:"status", label:"Status", type:"select", options:[["active","Active"],["garage","In Garage"],["workshop","In Workshop"],["sold","Sold"]] }]}
         onSave={function(v) { return dfSaveAnd(user, "df_vehicle_save", { p:{ id:v.id || "", plate:v.plate, brand:v.brand, model:v.model, color:v.color, type:v.type, company_id:v.company_id, daftar_expiry:v.daftar_expiry || "", insurance_expiry:v.insurance_expiry || "", status:v.status } }).then(function(r) { if (r.ok) onToast("Vehicle saved"); return r; }); }} />}
     </div>
   );
