@@ -4729,12 +4729,6 @@ function DriverProfileTab({ user, orders, expenses, onPickVehicle }) {
   const totalExpAmt = expenses.reduce((a,e) => a + Number(e.amount), 0);
   const comm        = calcCommission(orders.filter(o => o.status === "delivered" && !isExchange(o.paymentType) && !isExchange(o.originalPaymentType)).length);
 
-  // Daftar expiry warning
-  const _daftar       = mine ? mine.daftar_expiry : driver.daftarExpiry;
-  const daftarDate    = _daftar ? new Date(_daftar) : null;
-  const daysToExpiry  = daftarDate ? Math.ceil((daftarDate - new Date()) / 86400000) : null;
-  const daftarWarning = daysToExpiry !== null && daysToExpiry <= 60;
-  const daftarExpired = daysToExpiry !== null && daysToExpiry <= 0;
 
   const vehicleIcon = dfVehIcon(veh ? veh.type : driver.vehicleType);
 
@@ -4777,27 +4771,10 @@ function DriverProfileTab({ user, orders, expenses, onPickVehicle }) {
         <Row icon="id"          label="License No."    value={mine ? mine.license_no : driver.licenseNo} />
         {mine && <Row icon="calendar" label="License expiry" value={dfNiceDate(mine.license_expiry)} />}
         {mine && <Row icon="id" label="Civil ID expiry" value={dfNiceDate(mine.civil_id_expiry)} />}
-        <Row icon="doc"          label="Daftar Renewal"
-          value={daftarDate ? daftarDate.toLocaleDateString("en-KW",{day:"numeric",month:"short",year:"numeric"}) + (daysToExpiry !== null ? " (" + (daftarExpired ? "EXPIRED" : daysToExpiry+" days") + ")" : "") : "-"}
-          highlight={daftarExpired ? "#D12F2F" : daftarWarning ? "#A86400" : undefined}
-        />
       </div>
 
       {/* v5.6: today's vehicle, chosen by the driver */}
       <div style={{ margin:"0 -16px 2px" }}><DFVehicleBar user={user} onChange={onPickVehicle} /></div>
-
-      {/* Daftar expiry alert */}
-      {(daftarWarning || daftarExpired) && (
-        <div style={{ background: daftarExpired?"rgba(209,47,47,.1)":"rgba(168,100,0,.1)", border:"1px solid " + (daftarExpired?"rgba(209,47,47,.3)":"rgba(168,100,0,.3)"), borderRadius:12, padding:"12px 14px", marginBottom:14, display:"flex", gap:10, alignItems:"center" }}>
-          <DF3DIcon name="alert" size={32} tone={daftarExpired ? "red" : "amber"} />
-          <div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: daftarExpired?"#D12F2F":"#A86400", fontSize:13, fontWeight:700 }}>
-              {daftarExpired ? "Daftar EXPIRED!" : "Daftar expires in " + (daysToExpiry) + " days"}
-            </div>
-            <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.65)", fontSize:12 }}>Please renew vehicle registration immediately</div>
-          </div>
-        </div>
-      )}
 
       {/* Today's Performance */}
       <div style={{ background:"#FFFFFF", border:"1px solid rgba(17,19,23,.088)", borderRadius:16, padding:"0 16px", marginBottom:14 }}>
@@ -5914,7 +5891,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.6.1";
+var DF_VERSION = "5.6.2";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -7444,7 +7421,7 @@ function dfExpiring() {
     var d = DRIVERS.find(function(x) { return x.id === p.driver_id; }) || {};
     if (d.status === "inactive") return;
     var n = d.name || p.driver_id;
-    add(n, "Driving licence", p.license_expiry, "drivers"); add(n, "Civil ID", p.civil_id_expiry, "drivers"); add(n, "Daftar", p.daftar_expiry, "drivers");
+    add(n, "Driving licence", p.license_expiry, "drivers"); add(n, "Civil ID", p.civil_id_expiry, "drivers");
   });
   (D.vehicles || []).forEach(function(v) { if (v.status === "sold") return; add(dfVehLabel(v), "Daftar", v.daftar_expiry, "vehicles"); add(dfVehLabel(v), "Insurance", v.insurance_expiry, "vehicles"); });
   return out.sort(function(a, b) { return a.days - b.days; });
@@ -7587,7 +7564,7 @@ function DFDriversPage({ user, orders, spots, onDriverSaved, onToast }) {
     }
     var id = isNew ? v.newId : edit.id;
     var p = { id:id, name:v.name, avatar:v.avatar, photo:v.photo || "", phone:v.phone, nationality:v.nationality, license_no:v.license_no, license_expiry:v.license_expiry || "", civil_id_expiry:v.civil_id_expiry || "",
-      daftar_expiry:v.daftar_expiry || "", join_date:v.join_date || "", company_id:v.company_id || "", emergency_contact:v.emergency_contact, status:v.status, password:isNew ? String(v.password).trim() : "" };
+      join_date:v.join_date || "", company_id:v.company_id || "", emergency_contact:v.emergency_contact, status:v.status, password:isNew ? String(v.password).trim() : "" };
     return dfSaveAnd(user, "df_driver_save", { p:p, p_new:isNew }).then(function(r) {
       if (r.ok) {
         onDriverSaved(id, { id:id, name:String(p.name || "").trim(), avatar:(String(p.avatar || "").trim() || String(p.name || "").trim()).slice(0, 2).toUpperCase(), phone:p.phone || "", status:p.status, nationality:p.nationality || "", joinDate:p.join_date, licenseNo:"" });
@@ -7599,7 +7576,7 @@ function DFDriversPage({ user, orders, spots, onDriverSaved, onToast }) {
   var fields = [{ k:"photo", label:"photo", type:"photo", initials:"avatar" }]
     .concat(isNew ? [{ k:"newId", label:"Driver ID (to sign in)", lower:true, max:30, hint:"Small letters and numbers, no spaces. It cannot be changed later." }, { k:"password", label:"Password", type:"password", max:72, hint:"At least 6 characters" }] : [])
     .concat([{ k:"name", label:"Full name" }, { k:"avatar", label:"Initials (2 letters)", max:2 }, { k:"phone", label:"Mobile number", type:"tel", max:40 }, { k:"nationality", label:"Nationality", max:40 },
-      { k:"license_no", label:"Driving licence number", max:40 }, { k:"license_expiry", label:"Driving licence expiry", type:"date" }, { k:"civil_id_expiry", label:"Civil ID expiry", type:"date" }, { k:"daftar_expiry", label:"Daftar expiry", type:"date" },
+      { k:"license_no", label:"Driving licence number", max:40 }, { k:"license_expiry", label:"Driving licence expiry", type:"date" }, { k:"civil_id_expiry", label:"Civil ID expiry", type:"date" },
       { k:"join_date", label:"Joining date", type:"date" }, { k:"company_id", label:"Company", type:"select", options:[["", "Not set"]].concat(comps) }, { k:"emergency_contact", label:"Emergency contact", max:120 },
       { k:"status", label:"Status", type:"select", options:[["active","Active"],["inactive","Inactive (cannot sign in)"]] }]);
   var rows = DRIVERS.slice().sort(function(a, b) { return (a.status === "inactive") - (b.status === "inactive"); });
