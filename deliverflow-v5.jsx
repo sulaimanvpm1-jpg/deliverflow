@@ -3787,9 +3787,10 @@ function EditOrderModal({ order, onSave, onClose }) {
   const inputStyle = { width:"100%", boxSizing:"border-box", background:"rgba(17,19,23,.077)", border:"1px solid rgba(8,115,154,.25)", borderRadius:12, padding:"12px 14px", color:"#111317", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:14, outline:"none" };
   const labelStyle = { fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"rgba(17,19,23,.725)", fontSize:11, marginBottom:5, textTransform:"uppercase", letterSpacing:.5, display:"block" };
 
-  return (
+  // v5.6.3: drawn on <body>. Inside the order card, its animation and overflow:hidden cut the window off.
+  var modalEl = (
     <div style={{ position:"fixed", inset:0, background:"rgba(17,19,23,.55)", zIndex:9100, display:"flex", alignItems:"flex-end" }} onClick={onClose}>
-      <div style={{ width:"100%", maxWidth:560, margin:"0 auto", background:"#FFFFFF", borderRadius:"24px 24px 0 0", padding:"24px 20px 32px", maxHeight:"90dvh", overflowY:"auto" }} onClick={function(e){ e.stopPropagation(); }}>
+      <div style={{ width:"100%", maxWidth:430, margin:"0 auto", background:"#FFFFFF", borderRadius:"24px 24px 0 0", padding:"24px 20px 32px", maxHeight:"90dvh", overflowY:"auto" }} onClick={function(e){ e.stopPropagation(); }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
           <div style={{ fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color:"#111317", fontSize:17, fontWeight:700 }}>✏️ Edit Order Details</div>
           <button onClick={onClose} style={{ background:"rgba(17,19,23,.088)", border:"none", borderRadius:20, padding:"5px 12px", color:"rgba(17,19,23,.9)", fontFamily:"Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", fontSize:12, cursor:"pointer" }}>✕</button>
@@ -3882,6 +3883,12 @@ function EditOrderModal({ order, onSave, onClose }) {
       </div>
     </div>
   );
+  try {
+    if (typeof ReactDOM !== "undefined" && ReactDOM.createPortal && typeof document !== "undefined" && document.body) {
+      return ReactDOM.createPortal(modalEl, document.body);
+    }
+  } catch (e) {}
+  return modalEl;
 }
 
 
@@ -5891,7 +5898,7 @@ function performLogin(u_raw, p_raw, setErr, onLogin) {
   doLogin({ name:found.name, id:found.id, avatar:found.avatar, status:found.status, vehicleType:found.vehicleType, role:"driver" });
 }
 
-var DF_VERSION = "5.6.2";
+var DF_VERSION = "5.6.3";
 var DF_WELCOME_IMG = "/assets/van-welcome-hd.jpg";
 var DF_WELCOME_IMG_OLD = "/assets/van-welcome.jpg"; // v5.2: fallback if the HD file is missing
 var DF_WELCOME_CSS = "@keyframes dfZoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes dfUp{from{transform:translateY(20px)}to{transform:translateY(0)}}@keyframes dfSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}.df-zoom{animation:dfZoom 2.4s cubic-bezier(.2,.7,.2,1) both}.df-up1{animation:dfUp .6s .25s ease-out both}.df-up2{animation:dfUp .6s .4s ease-out both}.df-up3{animation:dfUp .6s .55s ease-out both}.df-sheet{animation:dfSheet .45s cubic-bezier(.2,.8,.2,1) both}@media (prefers-reduced-motion: reduce){.df-zoom,.df-up1,.df-up2,.df-up3,.df-sheet{animation:none}}";
@@ -7491,6 +7498,10 @@ function DFSettingsHome({ user, onOpen, pendingTransfers }) {
         {row("civilids", "id", "Civil IDs", "Collected at delivery")}
         {row("history", "calendar", "History", "Past days")}
         {row("transfers", "send", "Transfers", "Driver transfer requests", pendingTransfers ? <DFMini tone="blue">{pendingTransfers} waiting</DFMini> : null)}
+      </div>
+      <div style={{ textAlign:"center", fontFamily:DF_F, fontSize:12, color:"#5B6270", lineHeight:1.6, margin:"18px 0 4px" }}>
+        <div style={{ fontWeight:600 }}>DeliverFlow v{DF_VERSION}</div>
+        <div>Developed by Sulaiman</div>
       </div>
     </div>
   );
